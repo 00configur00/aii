@@ -328,6 +328,76 @@ mark{background:rgba(var(--acrgb),.4);color:#fff;border-radius:3px}
 .tgrid button{background:var(--p2);border:1px solid var(--line);border-radius:calc(18px*var(--rk,1));padding:14px 4px 10px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11.5px;min-width:0}
 .tgrid button svg{color:var(--ac2)}.tgrid button.on{border-color:var(--ac);background:rgba(var(--acrgb),.16)}.tgrid button.warn{border-color:rgba(255,90,90,.7)}
 @media(max-height:620px){.ui-new .nav button span{display:none}.ui-new .nav button{padding:7px 2px}.welcome h1{font-size:21px}.welcome p{margin-bottom:9px}.wg span{display:none}.wg button{flex-direction:row;align-items:center;padding:9px}}
+/* ───── Рудный край ───── */
+.g-area.cf{position:relative;background:#06080e;padding:0;display:block}
+.cf-cv{position:absolute;left:0;top:0;touch-action:none;image-rendering:pixelated;border:0!important;border-radius:0!important;background:#000!important}
+.cf-ui{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:var(--font)}
+.cf-ui>*{pointer-events:none}
+.cf-ui canvas.cf-hud{position:absolute;left:6px;top:6px;background:none!important;border:0!important;border-radius:0!important}
+.cf-top{position:absolute;top:6px;right:6px;display:flex;gap:6px}
+.cf-top>*{pointer-events:auto}
+.cf-ib{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(14,16,24,.72);color:#fff;font-size:19px;padding:0;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.cf-info{position:absolute;left:8px;top:66px;font:11px var(--mono);color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cf-chat{position:absolute;left:8px;bottom:128px;max-width:62%;font-size:12px;color:#fff;text-shadow:0 1px 3px #000,0 0 5px #000;line-height:1.35}
+.cf-chat div{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:6px;margin-top:2px;width:fit-content;max-width:100%;word-break:break-word}
+.cf-boss{display:none;position:absolute;left:50%;top:86px;transform:translateX(-50%);width:min(76%,380px);height:16px;border:1px solid #b36bff;border-radius:8px;background:rgba(10,5,20,.8);overflow:hidden}
+.cf-boss i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#7d4fe0,#ff4fd8)}
+.cf-boss span{position:relative;z-index:1;font-size:11px;font-weight:700;display:block;text-align:center;line-height:16px;text-shadow:0 1px 2px #000}
+.cf-save{position:absolute;right:8px;top:50px;font-size:11px;background:rgba(0,0,0,.6);padding:2px 8px;border-radius:8px;opacity:0;transition:opacity .25s;color:#9fffb0}
+.cf-save.show{opacity:1}
+.cf-bar{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:min(calc(100% - 12px),420px);display:flex;gap:3px;pointer-events:auto!important}
+.cf-sl{position:relative;flex:1 1 0;min-width:0;aspect-ratio:1;background:rgba(18,20,30,.8);border:2px solid #4a5060;border-radius:8px;display:grid;place-items:center}
+.cf-sl.sel{border-color:var(--ac,#ff9f1a);box-shadow:0 0 0 1px #fff3,0 0 12px rgba(var(--acrgb,255,159,26),.7);background:rgba(40,36,30,.9)}
+.cf-sl i{position:absolute;inset:12%;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+.cf-sl b{position:absolute;right:2px;bottom:0;font-size:11px;text-shadow:0 1px 2px #000,0 0 3px #000}
+.cf-sl u{position:absolute;left:2px;top:0;font-size:9px;color:#d9b6ff;text-decoration:none}
+.cf-sl.ench{border-color:#a874ff}
+.cf-sl.pick{outline:2px solid #ffd23f}
+.cf-sl.hb{background:rgba(40,34,24,.8)}
+.cf-sl.big{width:48px;flex:0 0 48px}
+.cf-sl em{font-size:9px;color:#889;font-style:normal;text-align:center}
+.cf-ctl{position:absolute;left:0;right:0;bottom:50px;display:flex;justify-content:space-between;padding:0 10px}
+.cf-cl,.cf-cr{display:flex;gap:10px;align-items:flex-end}
+.cf-cb{pointer-events:auto;width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(14,16,24,.55);color:#fff;font-size:22px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center}
+.cf-cb.sm{width:46px;height:46px;font-size:17px}
+.cf-cb.on{background:rgba(var(--acrgb,255,159,26),.55);border-color:var(--ac,#ff9f1a)}
+.cf-panel{position:absolute;left:6px;right:6px;top:6px;bottom:6px;background:rgba(12,14,22,.97);border:1px solid var(--line2);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;pointer-events:auto!important;z-index:5;overflow:hidden}
+.cf-panel>*{pointer-events:auto}
+.cf-x{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line2);background:var(--p2);color:#fff;padding:0;z-index:2}
+.cf-tabs{display:flex;gap:6px;padding-right:42px;flex-shrink:0}
+.cf-tabs button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--p2);color:#fff;font-size:13px;font-weight:600}
+.cf-tabs button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--onac);border-color:transparent}
+.cf-pc{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.cf-panel>.cf-pc:first-of-type{padding-right:0}
+.cf-eq{display:flex;gap:8px;align-items:center}
+.cf-def{margin-left:6px;font-size:14px;color:#ffd23f;line-height:1.3}.cf-def small{color:#99a;font-size:11px}
+.cf-grid{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+.cf-nm{font-size:13px;line-height:1.45;color:#fff;padding:2px 2px}.cf-nm.dim,.dim{color:var(--dim)}
+.cf-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cf-act{min-height:62px}
+.cf-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1;min-height:80px}
+.cf-rec{display:flex;align-items:center;gap:10px;background:var(--p2);border:1px solid var(--line);border-radius:12px;padding:7px 8px}
+.cf-rec.no{opacity:.62}
+.cf-rec .btn{flex:0 0 auto;padding:8px 12px}
+.cf-out{position:relative;width:38px;height:38px;flex:0 0 38px;background:rgba(0,0,0,.35);border-radius:8px}
+.cf-out i,.chip i{display:block;background-size:contain;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+.cf-out i{position:absolute;inset:4px}.cf-out b{position:absolute;right:2px;bottom:0;font-size:11px}
+.cf-rn{flex:1;min-width:0;font-size:13px;font-weight:600}.cf-rn small{color:var(--dim);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:500;background:rgba(255,255,255,.08);border-radius:6px;padding:1px 6px 1px 2px;color:#cfe}
+.chip i{width:16px;height:16px}.chip.no{color:#ff9a9a;background:rgba(255,80,80,.12)}
+.cf-clog{flex:1;min-height:80px;overflow-y:auto;font-size:13px;line-height:1.5;background:rgba(0,0,0,.3);border-radius:10px;padding:8px}
+.cf-sec{font:700 11px var(--mono);letter-spacing:.1em;color:var(--ac2);text-transform:uppercase;margin-top:4px}
+.cf-seg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cf-seg>span{flex:0 0 100%;font-size:12px;color:var(--mid)}
+.cf-seg button{flex:1 1 0;min-width:0;padding:8px 4px;border-radius:10px;border:1px solid var(--line2);background:var(--p2);color:#fff;font-size:12.5px}
+.cf-seg button.on{background:rgba(var(--acrgb),.28);border-color:var(--ac)}
+.cf-help p{margin:0 0 9px;font-size:13px;line-height:1.5;color:#dfe3ee}
+.cf-start{position:absolute;inset:0;z-index:6;background:rgba(6,8,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;pointer-events:auto!important;text-align:center}
+.cf-start>*{pointer-events:auto}
+.cf-start b{font-size:26px;text-shadow:0 0 20px var(--ac)}
+.cf-start p{margin:0 0 6px;color:var(--mid);font-size:13px;max-width:320px;line-height:1.45}
+.cf-start .btn{width:100%;max-width:330px;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -682,7 +752,7 @@ function refreshSheet() {
 }
 function closeSheet() { scrim.classList.remove('open'); curSheet = null; if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); }
 scrim.addEventListener('click', function (e) { if (e.target === scrim) closeSheet(); });
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSheet(); closeDrawer(); closeGames(); } });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSheet(); closeDrawer(); if (!cfActive) closeGames(); } });
 function confirmSheet(title, text, yes, fn) {
   openSheet(title, function (b) {
     b.appendChild(el('p', 'note', esc(text)));
@@ -1759,7 +1829,7 @@ function setupDC(dc) {
   };
   dc.onmessage = function (e) {
     var j; try { j = JSON.parse(e.data); } catch (x) { return; }
-    if (j.t === 'hi') { rtc.peer = String(j.n || 'Друг').slice(0, 24); updateUI(); }
+    if (j.t === 'cf') { cfRecv(j); } else if (j.t === 'hi') { rtc.peer = String(j.n || 'Друг').slice(0, 24); updateUI(); }
     else if (j.t === 'm') {
       p2pLog.push({ me: false, text: String(j.x || '').slice(0, 4000), ts: Date.now(), name: rtc.peer }); if (p2pLog.length > 400) p2pLog.splice(0, p2pLog.length - 400); saveP2P();
       if (mode === 'p2p') { renderChat(true); updateUI(); vib(15); } else { unread++; vib([20, 40, 20]); updateUI(); toast((rtc.peer || 'Друг') + ': ' + String(j.x).slice(0, 40)); }
@@ -3414,7 +3484,1270 @@ function gBreakout(g) {
   g.loop(function (dt) { step(dt / 2); if (g.running()) step(dt / 2); c.paint(); }, 'Ведите пальцем по полю, чтобы двигать платформу. Отпустите, чтобы запустить мяч.');
 }
 function recText(k, label, unit) { return function () { return gRec[k] != null ? label + ': ' + gRec[k] + (unit || '') : 'ещё не играли'; }; }
+/* ═════════ Рудный край ═════════ */
+var cfHandler = null, cfJoin = false, cfActive = false;
+function cfRecv(j) {
+  if (j.k === 'invite') { cfInvite(j); return; }
+  if (cfHandler) cfHandler(j);
+}
+function cfInvite(j) {
+  var nm = String(j.n || 'Друг').slice(0, 24); vib([30, 40, 30]);
+  openSheet('Приглашение в игру', function (b) {
+    b.appendChild(el('div', 'banner ok', '<span>👥 ' + esc(nm) + ' зовёт вас играть в «Рудный край» в своём мире.</span>'));
+    var r = el('div', 'row'), y = el('button', 'btn main', 'Принять'), n = el('button', 'btn', 'Позже');
+    y.onclick = function () { closeSheet(); closeDrawer(); cfJoin = true; if (!gameOpen) openGames(); var d = GAMES.filter(function (x) { return x.id === 'craft'; })[0]; gStart(d); };
+    n.onclick = closeSheet; r.appendChild(y); r.appendChild(n); b.appendChild(r);
+  });
+}
+
+/* ───── данные: блоки, предметы, рецепты ───── */
+var TW = 440, TH = 180, DAYLEN = 600;
+var B = [], BK = {}, IT = {};
+function blk(k, n, o) { o = o || {}; o.k = k; o.n = n; o.id = B.length; if (o.s == null) o.s = 1; if (o.h == null) o.h = 1; o.t = o.t || 0; if (o.d === undefined) o.d = k; B.push(o); BK[k] = o.id; }
+function item(k, n, o) { o = o || {}; o.k = k; o.n = n; o.st = o.st || 99; IT[k] = o; return o; }
+blk('air', 'Воздух', { s: 0, d: null });
+blk('grass', 'Дёрн', { h: .7, d: 'dirt', c: '#7a5236' });
+blk('dirt', 'Земля', { h: .6, c: '#7a5236' });
+blk('snow', 'Снежный дёрн', { h: .6, c: '#7a6656' });
+blk('stone', 'Камень', { h: 2.6, t: 1, d: 'cobble', c: '#747a85' });
+blk('cobble', 'Булыжник', { h: 2.8, t: 1, c: '#676d77' });
+blk('moss', 'Замшелый камень', { h: 2.8, t: 1, c: '#5f6d60' });
+blk('sand', 'Песок', { h: .55, fall: 1, c: '#e0c27a' });
+blk('sandst', 'Песчаник', { h: 2, t: 1, c: '#c79c58' });
+blk('gravel', 'Гравий', { h: .8, fall: 1, c: '#8d8780' });
+blk('ice', 'Лёд', { h: .8, c: '#a9d8f2', glassy: 1 });
+blk('log', 'Бревно', { s: 0, h: 1.9, c: '#8a5a30' });
+blk('leaves', 'Листва', { s: 0, h: .25, d: null, c: '#3f8f4e' });
+blk('planks', 'Доски', { h: 1.7, c: '#b98450' });
+blk('coal_ore', 'Угольная руда', { h: 3, t: 1, d: 'coal', xp: 2, c: '#747a85', ore: '#202228' });
+blk('copper_ore', 'Медная руда', { h: 3.4, t: 2, d: 'copper_raw', xp: 2, c: '#747a85', ore: '#e8854a' });
+blk('iron_ore', 'Железная руда', { h: 3.8, t: 2, d: 'iron_raw', xp: 3, c: '#747a85', ore: '#f0d2bd' });
+blk('gold_ore', 'Золотая руда', { h: 4.2, t: 4, d: 'gold_raw', xp: 4, c: '#747a85', ore: '#ffd23f' });
+blk('diamond_ore', 'Алмазная руда', { h: 4.8, t: 4, d: 'diamond', xp: 8, c: '#747a85', ore: '#5ff2e8' });
+blk('ash', 'Пепельный камень', { h: 2.2, t: 1, c: '#4d3b44' });
+blk('ash_ore', 'Пепельная руда', { h: 6, t: 5, d: 'ash_shard', xp: 10, c: '#4d3b44', ore: '#ff5a7a' });
+blk('basalt', 'Базальтовая кора', { h: 8, t: 5, c: '#2d2b38' });
+blk('obsidian', 'Обсидиан', { h: 9, t: 5, c: '#251a36' });
+blk('bedrock', 'Основа мира', { h: 1e9, t: 99, d: null, c: '#17161b' });
+blk('water', 'Вода', { s: 0, h: 1e9, d: null, liquid: 1, c: '#3a7fd8' });
+blk('lava', 'Лава', { s: 0, h: 1e9, d: null, liquid: 1, l: 13, c: '#ff6a1f' });
+blk('torch', 'Факел', { s: 0, h: .1, l: 14 });
+blk('ladder', 'Лестница', { s: 0, h: .4 });
+blk('platform', 'Помост', { s: 0, plat: 1, h: .5 });
+blk('bench', 'Верстак', { s: 0, h: 1.2, use: 1 });
+blk('furnace', 'Печь', { s: 0, h: 2.2, t: 1, use: 1, l: 6 });
+blk('chest', 'Сундук', { s: 0, h: 1.2, use: 1 });
+blk('bed', 'Кровать', { s: 0, h: .6, use: 1 });
+blk('runetable', 'Рунный стол', { s: 0, h: 2, t: 1, use: 1, l: 7 });
+blk('altar', 'Алтарь Бездны', { s: 0, h: 1e9, t: 99, d: null, use: 1, l: 10 });
+blk('spawner', 'Клетка призыва', { h: 6, t: 2, d: null, xp: 25, l: 5 });
+blk('brick', 'Кирпич', { h: 3, t: 1, c: '#a8574a' });
+blk('ancient', 'Древний кирпич', { h: 6, t: 4, c: '#56607a' });
+blk('glass', 'Стекло', { h: .4, glassy: 1, c: '#bfe6ee' });
+blk('wool', 'Шерсть', { h: .5, c: '#e9e6df' });
+blk('cactus', 'Кактус', { s: 0, h: .5, hurt: 1 });
+blk('flower', 'Цветок', { s: 0, h: .05 });
+blk('tallgrass', 'Густая трава', { s: 0, h: .05, d: null });
+blk('mushroom', 'Гриб', { s: 0, h: .05 });
+blk('glowcap', 'Светогриб', { s: 0, h: .05, l: 8 });
+blk('crystal', 'Кристалл', { h: 1.5, t: 1, l: 7, c: '#9b6bff' });
+blk('web', 'Паутина', { s: 0, h: .6, d: 'string' });
+blk('shelf', 'Книжная полка', { s: 0, h: 1 });
+blk('sapling', 'Саженец', { s: 0, h: .05 });
+blk('wheat0', 'Всходы', { s: 0, h: .05, d: 'seeds' });
+blk('wheat1', 'Колосья', { s: 0, h: .05, d: 'seeds' });
+blk('wheat2', 'Спелая пшеница', { s: 0, h: .05, d: 'wheat' });
+blk('tnt', 'Динамит', { h: .3, use: 1 });
+B.forEach(function (b) { if (b.id && !b.liquid && !/^(altar|spawner|bedrock|wheat\d|tallgrass|leaves|web)$/.test(b.k)) item(b.k, b.n, { block: b.id }); });
+
+var TIER = [
+  { k: 'wood', n: 'Деревянн', c: '#b98450', mat: 'planks', tier: 1, spd: 2, dmg: 4 },
+  { k: 'stone', n: 'Каменн', c: '#9aa0ab', mat: 'cobble', tier: 2, spd: 3, dmg: 5 },
+  { k: 'copper', n: 'Медн', c: '#e8854a', mat: 'copper_ingot', tier: 3, spd: 4.2, dmg: 6 },
+  { k: 'iron', n: 'Железн', c: '#dfe3ea', mat: 'iron_ingot', tier: 4, spd: 5.6, dmg: 8 },
+  { k: 'diamond', n: 'Алмазн', c: '#5ff2e8', mat: 'diamond', tier: 5, spd: 7.6, dmg: 10 },
+  { k: 'ash', n: 'Пепельн', c: '#ff5a7a', mat: 'ash_ingot', tier: 6, spd: 10, dmg: 14 }
+];
+TIER.forEach(function (t) {
+  item(t.k + '_pick', t.n + 'ая кирка', { st: 1, tool: { tier: t.tier, spd: t.spd, dmg: t.tier + 2, cd: .45 }, draw: ['pick', t.c] });
+  item(t.k + '_sword', t.n + 'ый меч', { st: 1, weapon: { dmg: t.dmg, cd: .38 }, draw: ['sword', t.c] });
+});
+[['copper', [1, 2, 1]], ['iron', [2, 3, 2]], ['diamond', [3, 4, 3]], ['ash', [4, 5, 4]]].forEach(function (a) {
+  var t = TIER.filter(function (x) { return x.k === a[0]; })[0];
+  [['helm', 'шлем', 0], ['chest', 'нагрудник', 1], ['legs', 'поножи', 2]].forEach(function (p) {
+    item(a[0] + '_' + p[0], t.n + (p[2] === 2 ? 'ые ' : 'ый ') + p[1], { st: 1, armor: { slot: p[2], def: a[1][p[2]] }, draw: [p[0], t.c] });
+  });
+});
+item('mace', 'Булава', { st: 1, weapon: { dmg: 11, cd: .75, mace: 1 }, draw: ['mace', '#c9ced8'] });
+item('bow', 'Лук', { st: 1, bow: { dmg: 7, cd: .65 }, draw: ['bow', '#b98450'] });
+item('arrow', 'Стрела', { draw: ['arrow', '#dfe3ea'] });
+item('stick', 'Палка', { draw: ['stick', '#b98450'] });
+item('coal', 'Уголь', { draw: ['lump', '#33363f'] });
+item('copper_raw', 'Сырая медь', { draw: ['lump', '#d9743c'] });
+item('iron_raw', 'Сырое железо', { draw: ['lump', '#d8b49c'] });
+item('gold_raw', 'Сырое золото', { draw: ['lump', '#f2c230'] });
+item('copper_ingot', 'Медный слиток', { draw: ['ingot', '#e8854a'] });
+item('iron_ingot', 'Железный слиток', { draw: ['ingot', '#dfe3ea'] });
+item('gold_ingot', 'Золотой слиток', { draw: ['ingot', '#ffd23f'] });
+item('diamond', 'Алмаз', { draw: ['gem', '#5ff2e8'] });
+item('ash_shard', 'Пепельный осколок', { draw: ['gem', '#ff5a7a'] });
+item('ash_ingot', 'Пеплосталь', { draw: ['ingot', '#ff5a7a'] });
+item('coin', 'Монета', { st: 999, draw: ['coin', '#ffd23f'] });
+item('bone', 'Кость', { draw: ['bone', '#ece8da'] });
+item('string', 'Нить', { draw: ['string', '#e8e8f0'] });
+item('gel', 'Слизь', { draw: ['drop', '#6fe08a'] });
+item('seeds', 'Семена', { seeds: 1, draw: ['seeds', '#b9d15a'] });
+item('wheat', 'Пшеница', { draw: ['wheat', '#e8c65a'] });
+item('apple', 'Яблоко', { food: 4, draw: ['apple', '#e5484d'] });
+item('rotten', 'Тухлое мясо', { food: 2, draw: ['meat', '#7d8f55'] });
+item('meat', 'Сырое мясо', { food: 3, draw: ['meat', '#e87a80'] });
+item('steak', 'Жареное мясо', { food: 9, draw: ['meat', '#9a5a32'] });
+item('bread', 'Хлеб', { food: 7, draw: ['bread', '#d9a04f'] });
+item('potion', 'Зелье здоровья', { st: 16, heal: 14, draw: ['potion', '#ff4f78'] });
+item('seal_sand', 'Печать Песков', { st: 1, draw: ['seal', '#ffcf5a'], key: 1 });
+item('seal_deep', 'Печать Глубин', { st: 1, draw: ['seal', '#5ab4ff'], key: 1 });
+item('seal_ash', 'Печать Пламени', { st: 1, draw: ['seal', '#ff6a3d'], key: 1 });
+IT.torch.n = 'Факел';
+
+var REC = [];
+function addRec(out, n, need, st) { REC.push({ out: out, n: n, need: need, st: st || null }); }
+addRec('planks', 4, { log: 1 }); addRec('stick', 4, { planks: 2 }); addRec('bench', 1, { planks: 6 });
+addRec('torch', 4, { coal: 1, stick: 1 }); addRec('ladder', 4, { stick: 3 }); addRec('platform', 4, { planks: 2 });
+addRec('wood_pick', 1, { planks: 3, stick: 2 }, 'bench'); addRec('wood_sword', 1, { planks: 2, stick: 1 }, 'bench');
+addRec('furnace', 1, { cobble: 8 }, 'bench'); addRec('chest', 1, { planks: 8 }, 'bench');
+TIER.slice(1).forEach(function (t) { var m = {}, s = {}; m[t.mat] = 3; m.stick = 2; s[t.mat] = 2; s.stick = 1; addRec(t.k + '_pick', 1, m, 'bench'); addRec(t.k + '_sword', 1, s, 'bench'); });
+['copper', 'iron', 'diamond', 'ash'].forEach(function (k) {
+  var mat = k === 'diamond' ? 'diamond' : k + '_ingot', c = k === 'ash' ? [3, 5, 4] : [4, 6, 5];
+  ['helm', 'chest', 'legs'].forEach(function (p, i) { var m = {}; m[mat] = c[i]; addRec(k + '_' + p, 1, m, 'bench'); });
+});
+addRec('mace', 1, { iron_ingot: 6, stick: 2, diamond: 1 }, 'bench'); addRec('bow', 1, { stick: 3, string: 3 }, 'bench'); addRec('arrow', 8, { stick: 1, cobble: 1 }, 'bench');
+addRec('wool', 1, { string: 4 }, 'bench'); addRec('bed', 1, { planks: 3, wool: 3 }, 'bench');
+addRec('bread', 1, { wheat: 3 }, 'bench'); addRec('potion', 1, { glowcap: 2, glass: 1 }, 'bench');
+addRec('tnt', 1, { sand: 3, coal: 2, gel: 1 }, 'bench'); addRec('runetable', 1, { planks: 4, gold_ingot: 2, crystal: 2 }, 'bench');
+addRec('copper_ingot', 2, { copper_raw: 2, coal: 1 }, 'furnace'); addRec('iron_ingot', 2, { iron_raw: 2, coal: 1 }, 'furnace');
+addRec('gold_ingot', 2, { gold_raw: 2, coal: 1 }, 'furnace'); addRec('ash_ingot', 1, { ash_shard: 2, gold_ingot: 1, coal: 1 }, 'furnace');
+addRec('coal', 1, { log: 2 }, 'furnace'); addRec('glass', 2, { sand: 2, coal: 1 }, 'furnace');
+addRec('stone', 4, { cobble: 4, coal: 1 }, 'furnace'); addRec('brick', 4, { cobble: 4, coal: 1 }, 'furnace');
+addRec('steak', 2, { meat: 2, coal: 1 }, 'furnace');
+
+var TRADES = {
+  farmer: ['Фермер', [[{ wheat: 4 }, 'coin', 2], [{ coin: 2 }, 'bread', 2], [{ coin: 1 }, 'seeds', 6], [{ coin: 2 }, 'apple', 4]]],
+  smith: ['Кузнец', [[{ coal: 8 }, 'coin', 2], [{ iron_raw: 3 }, 'coin', 3], [{ coin: 5 }, 'iron_ingot', 2], [{ coin: 18 }, 'diamond', 1], [{ coin: 30 }, 'mace', 1]]],
+  hunter: ['Охотник', [[{ bone: 4 }, 'coin', 2], [{ string: 4 }, 'coin', 2], [{ coin: 2 }, 'arrow', 12], [{ coin: 6 }, 'bow', 1], [{ coin: 2 }, 'steak', 2]]],
+  sage: ['Мудрец', [[{ coin: 4 }, 'potion', 1], [{ coin: 2 }, 'torch', 20], [{ crystal: 2 }, 'coin', 3], [{ coin: 6 }, 'wool', 3]]]
+};
+
+var MOBS = {
+  zombie: { n: 'Мертвяк', hp: 22, dmg: 4, spd: 2.2, w: .7, h: 1.7, xp: 6, loot: [['rotten', .6, 1, 2], ['coin', .4, 1, 2]] },
+  skeleton: { n: 'Скелет', hp: 18, dmg: 3, spd: 2.1, w: .65, h: 1.7, xp: 7, shoot: 'arrow', loot: [['bone', .9, 1, 2], ['arrow', .7, 1, 4]] },
+  spider: { n: 'Паук', hp: 15, dmg: 3, spd: 3.4, w: 1.1, h: .7, xp: 6, climb: 1, loot: [['string', .9, 1, 3]] },
+  slime: { n: 'Слизень', hp: 12, dmg: 2, spd: 2.6, w: .9, h: .75, xp: 4, hop: 1, loot: [['gel', .9, 1, 2]] },
+  bat: { n: 'Летучая мышь', hp: 7, dmg: 2, spd: 3.2, w: .6, h: .45, xp: 3, fly: 1, loot: [['coin', .25, 1, 1]] },
+  scorpion: { n: 'Скорпион', hp: 20, dmg: 4, spd: 2.8, w: 1.1, h: .7, xp: 7, loot: [['string', .4, 1, 2], ['coin', .5, 1, 3]] },
+  wraith: { n: 'Тень', hp: 26, dmg: 5, spd: 1.8, w: .8, h: 1.4, xp: 12, fly: 1, ghost: 1, loot: [['coin', .8, 2, 4], ['crystal', .3, 1, 1]] },
+  imp: { n: 'Огневик', hp: 24, dmg: 5, spd: 2.4, w: .8, h: .9, xp: 12, fly: 1, shoot: 'fire', loot: [['coal', .8, 1, 3], ['ash_shard', .12, 1, 1]] },
+  knight: { n: 'Пепельный рыцарь', hp: 55, dmg: 8, spd: 2, w: .85, h: 1.8, xp: 22, loot: [['iron_ingot', .7, 1, 2], ['gold_ingot', .4, 1, 1], ['coin', .8, 3, 6]] },
+  hen: { n: 'Курица', hp: 6, spd: 1.2, w: .6, h: .6, xp: 1, calm: 1, loot: [['meat', 1, 1, 1], ['arrow', .3, 1, 2]] },
+  sheep: { n: 'Овца', hp: 10, spd: 1, w: 1.1, h: .9, xp: 2, calm: 1, loot: [['meat', 1, 1, 2], ['wool', 1, 1, 2]] },
+  villager: { n: 'Житель', hp: 999, spd: .8, w: .7, h: 1.7, xp: 0, calm: 1, npc: 1, loot: [] },
+  boss: { n: 'Хранитель Бездны', hp: 650, dmg: 9, spd: 7, w: 2.2, h: 2.2, xp: 400, fly: 1, ghost: 1, boss: 1, loot: [['diamond', 1, 12, 16], ['coin', 1, 60, 80], ['potion', 1, 4, 4]] }
+};
+
+/* ───── генерация мира по зерну ───── */
+function mulberry(a) { return function () { a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function h2(x, y, s) { var n = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
+function vnoise(x, y, s) { var xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), a = h2(xi, yi, s), b = h2(xi + 1, yi, s), c = h2(xi, yi + 1, s), d = h2(xi + 1, yi + 1, s); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
+function biomeAt(x) { return x < 80 ? 'snow' : x < 165 ? 'forest' : x < 265 ? 'plain' : x < 305 ? 'lake' : x < 385 ? 'desert' : 'hills'; }
+
+function genWorld(seed) {
+  var R = mulberry(seed), g = new Uint8Array(TW * TH), wl = new Uint8Array(TW * TH), surf = new Int16Array(TW);
+  var W = { seed: seed, g: g, wall: wl, surf: surf, chests: {}, spawners: {}, structs: [], villagers: [] };
+  function ri(a, b) { return a + Math.floor(R() * (b - a + 1)); }
+  function get(x, y) { return x < 0 || y < 0 || x >= TW || y >= TH ? BK.bedrock : g[y * TW + x]; }
+  function set(x, y, k) { if (x >= 0 && y >= 0 && x < TW && y < TH) { g[y * TW + x] = BK[k]; } }
+  function wall(x, y, v) { if (x >= 0 && y >= 0 && x < TW && y < TH) wl[y * TW + x] = v; }
+  function struct(k, n, x, y) { W.structs.push({ k: k, n: n, x: x, y: y }); }
+  function chest(x, y, list) {
+    set(x, y, 'chest'); var s = []; for (var i = 0; i < 18; i++) s.push(null);
+    list.forEach(function (l) { var n = l.length > 2 ? ri(l[1], l[2]) : l[1]; if (n <= 0) return; var j = ri(0, 17); while (s[j]) j = (j + 1) % 18; s[j] = { k: l[0], n: n }; });
+    W.chests[y * TW + x] = s;
+  }
+  function spawner(x, y, type) { set(x, y, 'spawner'); W.spawners[y * TW + x] = type; }
+  function room(x0, y0, w, h, bk, wv, mix) {
+    for (var y = y0; y < y0 + h; y++) for (var x = x0; x < x0 + w; x++) {
+      var edge = x === x0 || y === y0 || x === x0 + w - 1 || y === y0 + h - 1;
+      set(x, y, edge ? (mix && R() < .35 ? mix : bk) : 'air'); wall(x, y, wv);
+    }
+  }
+  var x, y, i;
+  /* рельеф */
+  var raw = [];
+  for (x = 0; x < TW; x++) {
+    var b = biomeAt(x), amp = b === 'hills' ? 20 : b === 'snow' ? 11 : b === 'forest' ? 8 : b === 'desert' ? 6 : 4;
+    raw[x] = 52 + (vnoise(x / 22, 0, seed) - .5) * amp + (vnoise(x / 7, 3, seed) - .5) * amp * .35 - (b === 'hills' ? 4 : 0);
+  }
+  for (var pass = 0; pass < 3; pass++) { var nx = raw.slice(); for (x = 2; x < TW - 2; x++) nx[x] = (raw[x - 2] + raw[x - 1] + raw[x] + raw[x + 1] + raw[x + 2]) / 5; raw = nx; }
+  function flatten(a, b, lv) { for (var x = a - 8; x <= b + 8; x++) { if (x < 0 || x >= TW) continue; var k = x < a ? (x - a + 8) / 8 : x > b ? (b + 8 - x) / 8 : 1; raw[x] = raw[x] * (1 - k) + lv * k; } }
+  flatten(214, 254, 52); flatten(406, 432, 49); flatten(330, 362, 53); flatten(24, 46, 52); flatten(118, 136, 52);
+  var lakeL = 52; flatten(262, 268, lakeL); flatten(300, 306, lakeL);
+  for (x = 268; x <= 300; x++) raw[x] = lakeL + Math.sin((x - 268) / 32 * Math.PI) * 10;
+  for (x = 0; x < TW; x++) surf[x] = Math.round(raw[x]);
+  /* слои */
+  for (x = 0; x < TW; x++) {
+    var bm = biomeAt(x), s = surf[x], depth = 4 + Math.floor(vnoise(x / 9, 8, seed) * 4);
+    for (y = s; y < TH; y++) {
+      var k = 'stone';
+      if (bm === 'desert') k = y < s + 6 ? 'sand' : y < s + 14 ? 'sandst' : 'stone';
+      else if (bm === 'lake') k = y < s + 3 ? 'sand' : y < s + depth ? 'dirt' : 'stone';
+      else if (y === s) k = bm === 'snow' ? 'snow' : 'grass'; else if (y < s + depth) k = 'dirt';
+      if (k === 'stone') { if (vnoise(x / 6, y / 5, seed + 9) > .8) k = 'gravel'; else if (vnoise(x / 8, y / 6, seed + 21) > .78) k = 'dirt'; }
+      var bas = 140 + Math.round(vnoise(x / 11, 0, seed + 5) * 2 - 1);
+      if (y >= bas && y < bas + 4) k = 'basalt'; else if (y >= bas + 4) k = 'ash';
+      if (y >= 177 || (y === 176 && R() < .5)) k = 'bedrock';
+      set(x, y, k);
+    }
+  }
+  /* пещеры */
+  for (x = 1; x < TW - 1; x++) for (y = surf[x] + 7; y < 139; y++) {
+    if (vnoise(x / 15, y / 9, seed + 1) * .72 + vnoise(x / 6, y / 5, seed + 2) * .28 > .665) set(x, y, 'air');
+  }
+  function worm(x, y, len, rad, ang) {
+    for (var i = 0; i < len; i++) {
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var yy = Math.round(y + dy), xx = Math.round(x + dx); if (dx * dx + dy * dy <= rad * rad && yy < 139 && get(xx, yy) !== BK.bedrock) set(xx, yy, 'air'); }
+      ang += (R() - .5) * .7; x += Math.cos(ang); y += Math.sin(ang) * .65; if (y > 137) ang = -Math.abs(ang);
+    }
+  }
+  for (i = 0; i < 24; i++) worm(ri(10, TW - 10), ri(68, 132), ri(20, 55), 1.6 + R() * .5, R() * 6.28);
+  [62, 188, 322, 398].forEach(function (cx) { worm(cx, surf[cx], 46, 1.7, 1.15 + R() * .5); });
+  /* преисподняя пепла */
+  for (x = 1; x < TW - 1; x++) for (y = 146; y < 176; y++) if (get(x, y) === BK.ash && vnoise(x / 17, y / 8, seed + 31) > .52) set(x, y, 'air');
+  for (x = 0; x < TW; x++) for (y = 169; y < 177; y++) if (get(x, y) === BK.air) set(x, y, 'lava');
+  /* руды */
+  function veins(k, count, y0, y1, size, base) {
+    for (var i = 0; i < count; i++) {
+      var x = ri(2, TW - 3), y = ri(y0, y1), n = ri(Math.ceil(size / 2), size), guard = 0;
+      while (get(x, y) !== BK[base] && guard++ < 12) { x = ri(2, TW - 3); y = ri(y0, y1); }
+      while (n-- > 0) { if (get(x, y) === BK[base]) set(x, y, k); if (R() < .5) x += R() < .5 ? -1 : 1; else y += R() < .5 ? -1 : 1; }
+    }
+  }
+  veins('coal_ore', 460, 52, 138, 9, 'stone'); veins('copper_ore', 290, 56, 105, 7, 'stone'); veins('iron_ore', 280, 66, 134, 6, 'stone');
+  veins('gold_ore', 110, 88, 138, 5, 'stone'); veins('diamond_ore', 100, 104, 139, 4, 'stone');
+  veins('ash_ore', 110, 147, 175, 4, 'ash'); veins('coal_ore', 60, 147, 168, 6, 'ash'); veins('gold_ore', 30, 147, 172, 4, 'ash');
+  for (i = 0; i < 26; i++) { var lx = ri(6, TW - 8), ly = ri(112, 137); for (x = lx; x < lx + 7; x++) if (get(x, ly) === BK.air && B[get(x, ly + 1)].s) set(x, ly, 'lava'); }
+  /* озеро */
+  for (x = 266; x <= 302; x++) for (y = lakeL + 1; y < surf[x]; y++) set(x, y, 'water');
+  /* декор пещер */
+  for (x = 1; x < TW - 1; x++) for (y = 66; y < 176; y++) if (get(x, y) === BK.air && B[get(x, y + 1)].s) { var r = R(); if (r < (y > 92 ? .035 : .012)) set(x, y, y > 90 && y < 140 ? 'glowcap' : 'mushroom'); }
+  /* деревья и растения */
+  function tree(x, y) {
+    var h = ri(4, 6), i, dx, dy;
+    for (i = 1; i <= h; i++) set(x, y - i, 'log');
+    for (dy = -2; dy <= 1; dy++) for (dx = -2; dx <= 2; dx++) if (Math.abs(dx) + Math.abs(dy) < 4 && get(x + dx, y - h + dy) === BK.air) set(x + dx, y - h + dy, 'leaves');
+  }
+  var last = -9;
+  for (x = 3; x < TW - 3; x++) {
+    var t = biomeAt(x), top = surf[x];
+    if (t === 'lake' || (x > 212 && x < 256) || (x > 404 && x < 434) || (x > 326 && x < 366) || (x > 22 && x < 48) || (x > 116 && x < 138)) continue;
+    if (t === 'desert') { if (x - last > 6 && R() < .14) { var ch = ri(2, 3); for (i = 1; i <= ch; i++) set(x, top - i, 'cactus'); last = x; } continue; }
+    if (get(x, top) === BK.air) continue;
+    if (x - last > 3 && R() < (t === 'forest' ? .32 : t === 'plain' ? .09 : .17)) { tree(x, top); last = x; }
+    else if (t !== 'snow' && R() < .3) set(x, top - 1, R() < .72 ? 'tallgrass' : R() < .8 ? 'flower' : 'mushroom');
+  }
+  tree(206, surf[206]); tree(199, surf[199]); tree(193, surf[193]); tree(211, surf[211]);
+  /* ── деревни ── */
+  function house(x0, gy, kind) {
+    var x, y;
+    for (x = x0; x < x0 + 7; x++) { for (y = gy - 7; y < gy; y++) set(x, y, 'air'); set(x, gy, 'planks'); for (y = gy - 4; y < gy; y++) wall(x, y, 1); set(x, gy - 5, 'planks'); }
+    for (x = x0 + 1; x < x0 + 6; x++) set(x, gy - 6, 'planks'); for (x = x0 + 2; x < x0 + 5; x++) set(x, gy - 7, 'brick');
+    set(x0, gy - 4, 'planks'); set(x0 + 6, gy - 4, 'planks'); set(x0 + 3, gy - 3, 'torch');
+    if (kind === 0) { set(x0 + 1, gy - 1, 'bed'); chest(x0 + 5, gy - 1, [['bread', 2, 4], ['apple', 2, 5], ['seeds', 3, 8], ['coin', 3, 8]]); }
+    else if (kind === 1) { set(x0 + 1, gy - 1, 'furnace'); set(x0 + 2, gy - 1, 'bench'); chest(x0 + 5, gy - 1, [['coal', 6, 12], ['iron_ingot', 1, 3], ['torch', 6, 10], ['copper_ingot', 1, 4]]); }
+    else { set(x0 + 1, gy - 1, 'shelf'); set(x0 + 1, gy - 2, 'shelf'); set(x0 + 2, gy - 1, 'shelf'); chest(x0 + 5, gy - 1, [['potion', 1, 2], ['coin', 4, 9], ['glass', 2, 4]]); }
+  }
+  function village(x0, n) {
+    var gy = surf[x0 + 12], x, i;
+    for (x = x0 - 1; x < x0 + 30; x++) { surf[x] = gy; for (i = gy - 8; i < gy; i++) set(x, i, 'air'); set(x, gy, biomeAt(x) === 'snow' ? 'snow' : 'grass'); for (i = gy + 1; i < gy + 5; i++) if (!B[get(x, i)].s) set(x, i, 'dirt'); }
+    house(x0, gy, 0); house(x0 + 9, gy, 1); house(x0 + 22, gy, 2);
+    for (x = x0 + 16; x < x0 + 21; x++) { set(x, gy, 'dirt'); set(x, gy - 1, 'wheat' + ri(1, 2)); }
+    ['farmer', 'smith', 'hunter', 'sage'].forEach(function (j, i) { W.villagers.push({ x: x0 + [4, 12, 19, 25][i], y: gy - 2, job: j }); });
+    struct('village', n, x0 + 14, gy - 2);
+  }
+  village(220, 'Деревня Рябинки'); village(405, 'Горная деревня');
+  /* старый колодец-шахта под деревней */
+  var wx = 238; for (y = surf[wx]; y < 94; y++) { set(wx - 1, y, 'cobble'); set(wx + 1, y, 'cobble'); set(wx, y, 'ladder'); wall(wx, y, 5); }
+  set(wx - 1, surf[wx], 'grass'); set(wx + 1, surf[wx], 'grass');
+  /* ── гробница в пустыне ── */
+  (function () {
+    var cx = 346, gy = surf[cx], x, y, h = 11;
+    for (x = cx - 16; x <= cx + 16; x++) { surf[x] = gy; for (y = gy - 13; y < gy; y++) set(x, y, 'air'); set(x, gy, 'sand'); }
+    for (y = 0; y < h; y++) for (x = cx - (h - y) - 1; x <= cx + (h - y) + 1; x++) { set(x, gy - 1 - y, 'sandst'); wall(x, gy - 1 - y, 4); }
+    for (x = cx - 13; x <= cx + 1; x++) for (y = gy - 3; y < gy; y++) set(x, y, 'air');
+    for (y = gy; y < gy + 15; y++) { set(cx - 1, y, 'sandst'); set(cx + 1, y, 'sandst'); set(cx, y, 'ladder'); wall(cx, y, 4); }
+    room(cx - 9, gy + 14, 19, 7, 'sandst', 4); set(cx, gy + 14, 'ladder'); for (y = gy + 15; y < gy + 20; y++) set(cx, y, 'ladder');
+    chest(cx + 7, gy + 19, [['seal_sand', 1], ['gold_ingot', 3, 5], ['coin', 8, 15], ['diamond', 1, 2]]);
+    chest(cx - 7, gy + 19, [['arrow', 12, 20], ['bread', 3, 5], ['torch', 8, 12], ['tnt', 2, 4]]);
+    spawner(cx - 4, gy + 19, 'scorpion'); set(cx - 8, gy + 16, 'torch'); set(cx + 8, gy + 16, 'torch'); set(cx - 3, gy - 2, 'torch');
+    struct('tomb', 'Гробница песков', cx, gy + 18);
+  })();
+  /* ── ледяная хижина ── */
+  (function () {
+    var cx = 34, gy = surf[cx], x, y;
+    for (x = cx - 7; x <= cx + 7; x++) { surf[x] = gy; for (y = gy - 8; y < gy; y++) set(x, y, 'air'); set(x, gy, 'snow'); }
+    for (x = -5; x <= 5; x++) for (y = 0; y <= 5; y++) { var d = x * x / 30 + y * y / 28; if (d <= 1.05) { set(cx + x, gy - 1 - y, d > .52 && !(y < 3 && Math.abs(x) > 2) ? 'ice' : 'air'); wall(cx + x, gy - 1 - y, 2); } }
+    chest(cx, gy - 1, [['steak', 3, 6], ['coal', 8, 14], ['iron_ingot', 2, 4], ['wool', 3, 4], ['coin', 4, 8]]); set(cx - 2, gy - 1, 'bed'); set(cx + 2, gy - 2, 'torch'); set(cx + 2, gy - 1, 'furnace');
+    struct('igloo', 'Ледяная хижина', cx, gy - 2);
+  })();
+  /* ── башня чародея ── */
+  (function () {
+    var cx = 127, gy = surf[cx], x, y, f;
+    for (x = cx - 6; x <= cx + 6; x++) { surf[x] = gy; for (y = gy - 24; y < gy; y++) set(x, y, 'air'); set(x, gy, 'grass'); }
+    room(cx - 4, gy - 20, 9, 21, 'brick', 2, 'moss');
+    for (y = gy - 3; y < gy; y++) { set(cx - 4, y, 'air'); set(cx + 4, y, 'air'); }
+    for (f = 1; f <= 3; f++) for (x = cx - 3; x <= cx + 3; x++) set(x, gy - f * 5, 'platform');
+    for (y = gy - 15; y < gy; y++) set(cx, y, 'ladder');
+    chest(cx + 2, gy - 16, [['diamond', 2, 3], ['potion', 2, 3], ['arrow', 10, 16], ['gold_ingot', 1, 3]]);
+    set(cx - 2, gy - 16, 'runetable'); set(cx - 3, gy - 11, 'shelf'); set(cx + 3, gy - 11, 'shelf'); spawner(cx + 2, gy - 6, 'slime');
+    for (f = 0; f < 4; f++) set(cx - 2, gy - 3 - f * 5, 'torch');
+    for (x = cx - 4; x <= cx + 4; x += 2) set(x, gy - 21, 'brick');
+    struct('tower', 'Башня чародея', cx, gy - 6);
+  })();
+  /* ── небесный остров ── */
+  (function () {
+    var cx = 178, cy = 22, x, y;
+    for (x = -10; x <= 10; x++) { var d = Math.round(Math.sqrt(1 - x * x / 110) * 5); for (y = 0; y < d; y++) set(cx + x, cy + y, y === 0 ? 'grass' : y < 2 ? 'dirt' : 'stone'); }
+    tree(cx - 5, cy); chest(cx + 4, cy - 1, [['mace', 1], ['bow', 1], ['arrow', 24, 32], ['diamond', 2, 4], ['apple', 4, 6]]); set(cx + 1, cy - 1, 'flower'); set(cx + 7, cy - 1, 'crystal');
+    struct('sky', 'Небесный остров', cx, cy - 2);
+  })();
+  /* ── затонувший корабль ── */
+  (function () {
+    var cx = 284, gy = surf[cx] - 1, x, y;
+    for (x = -6; x <= 6; x++) { set(cx + x, gy, 'planks'); if (Math.abs(x) >= 5) { set(cx + x, gy - 1, 'planks'); set(cx + x, gy - 2, 'planks'); } }
+    for (y = 1; y < 6; y++) set(cx - 1, gy - y, 'log');
+    chest(cx + 3, gy - 1, [['gold_ingot', 2, 4], ['coin', 10, 20], ['iron_ingot', 2, 5]]);
+    struct('wreck', 'Затонувший корабль', cx, gy - 2);
+  })();
+  /* ── руины ── */
+  [72, 150, 318, 392].forEach(function (cx) {
+    var gy = surf[cx], x, y;
+    for (x = -4; x <= 4; x++) { set(cx + x, gy, 'cobble'); for (y = 1; y <= 4; y++) { if (Math.abs(x) === 4 && y > 2 && R() < .8 - y * .1) set(cx + x, gy - y, 'moss'); else set(cx + x, gy - y, 'air'); if (R() < .55) wall(cx + x, gy - y, 2); } surf[cx + x] = gy; }
+    chest(cx, gy - 1, [['coal', 3, 8], ['bread', 1, 3], ['coin', 2, 6], ['copper_ingot', 0, 3], ['arrow', 0, 8]]);
+    struct('ruin', 'Руины', cx, gy - 2);
+  });
+  /* ── подземелья с клетками призыва ── */
+  var dtypes = ['zombie', 'skeleton', 'spider'];
+  [[52, 86], [112, 74], [178, 104], [300, 82], [372, 116], [420, 92], [200, 128], [40, 122]].forEach(function (p, i) {
+    var x0 = p[0] + ri(-6, 6), y0 = p[1] + ri(-4, 4);
+    room(x0, y0, 12, 7, 'cobble', 5, 'moss'); spawner(x0 + 6, y0 + 5, dtypes[i % 3]);
+    chest(x0 + 1, y0 + 5, [['iron_ingot', 1, 4], ['coin', 3, 10], ['bread', 1, 3], ['torch', 4, 8], ['diamond', 0, 1]]);
+    chest(x0 + 10, y0 + 5, [['arrow', 4, 14], ['string', 1, 4], ['bone', 2, 5], ['gold_ingot', 0, 3], ['potion', 0, 1]]);
+    struct('dungeon', 'Подземелье', x0 + 6, y0 + 3);
+  });
+  /* ── заброшенные штольни ── */
+  [[66, 98], [150, 86], [318, 102], [356, 130]].forEach(function (p) {
+    var x0 = p[0], y0 = p[1] + ri(-3, 3), len = ri(36, 48), x, y;
+    for (x = x0; x < x0 + len; x++) {
+      for (y = y0; y < y0 + 4; y++) { set(x, y, 'air'); wall(x, y, 5); }
+      if (!B[get(x, y0 + 4)].s) set(x, y0 + 4, 'planks');
+      if ((x - x0) % 7 === 3) { set(x, y0, 'planks'); set(x - 1, y0, 'planks'); set(x + 1, y0, 'planks'); wall(x, y0 + 1, 1); wall(x, y0 + 2, 1); wall(x, y0 + 3, 1); if (R() < .7) set(x + 1, y0 + 1, 'torch'); }
+      else if (R() < .1) set(x, y0 + (R() < .6 ? 0 : 1), 'web');
+    }
+    chest(x0 + 5, y0 + 3, [['iron_raw', 2, 6], ['coal', 5, 10], ['bread', 1, 3], ['tnt', 0, 2]]);
+    chest(x0 + len - 4, y0 + 3, [['gold_raw', 1, 4], ['diamond', 0, 2], ['ladder', 6, 12], ['coin', 2, 8]]);
+    spawner(x0 + Math.floor(len / 2), y0 + 3, 'spider');
+    struct('mine', 'Старая штольня', x0 + Math.floor(len / 2), y0 + 2);
+  });
+  /* ── кристальные пещеры ── */
+  [[90, 66], [196, 76], [296, 126], [396, 70]].forEach(function (p) {
+    var cx = p[0] + ri(-5, 5), cy = p[1] + ri(-3, 3), x, y;
+    for (y = -7; y <= 7; y++) for (x = -8; x <= 8; x++) { var d = Math.sqrt(x * x / 1.3 + y * y) + R() * .6; if (d < 4.3) { set(cx + x, cy + y, 'air'); wall(cx + x, cy + y, 3); } else if (d < 5.4) set(cx + x, cy + y, R() < .55 ? 'crystal' : 'stone'); else if (d < 6.3) set(cx + x, cy + y, 'obsidian'); }
+    for (x = -7; x <= -4; x++) for (y = 0; y < 3; y++) set(cx + x, cy + y, 'air');
+    struct('geode', 'Кристальная пещера', cx, cy);
+  });
+  /* ── затерянная библиотека (печать глубин) ── */
+  (function () {
+    var x0 = 98, y0 = 118, x, y;
+    room(x0, y0, 34, 12, 'ancient', 3);
+    for (y = y0 + 8; y < y0 + 11; y++) { set(x0, y, 'air'); set(x0 + 33, y, 'air'); }
+    for (x = x0 + 3; x < x0 + 31; x++) if (x % 5 !== 0) { set(x, y0 + 10, 'shelf'); if (x % 3) set(x, y0 + 9, 'shelf'); }
+    for (x = x0 + 4; x < x0 + 30; x++) set(x, y0 + 5, 'platform');
+    for (x = x0 + 5; x < x0 + 32; x += 5) { set(x, y0 + 8, 'torch'); set(x, y0 + 2, 'torch'); }
+    for (y = y0 + 5; y < y0 + 11; y++) set(x0 + 15, y, 'ladder');
+    set(x0 + 17, y0 + 4, 'runetable');
+    chest(x0 + 30, y0 + 4, [['seal_deep', 1], ['diamond', 2, 4], ['potion', 2, 3], ['coin', 8, 14]]);
+    chest(x0 + 3, y0 + 4, [['gold_ingot', 2, 5], ['arrow', 14, 22], ['glass', 3, 5]]);
+    spawner(x0 + 10, y0 + 4, 'skeleton'); spawner(x0 + 24, y0 + 4, 'skeleton');
+    struct('library', 'Затерянная библиотека', x0 + 17, y0 + 6);
+  })();
+  /* ── цитадель с алтарём ── */
+  (function () {
+    var x0 = 218, y0 = 94, x, y;
+    room(x0, y0, 42, 20, 'ancient', 3);
+    for (y = y0 + 15; y < y0 + 19; y++) { set(x0, y, 'air'); set(x0 + 41, y, 'air'); }
+    set(238, y0, 'ladder'); for (y = y0 + 1; y < y0 + 19; y++) set(238, y, 'ladder');
+    for (x = x0 + 5; x < x0 + 13; x++) { set(x, y0 + 13, 'platform'); set(x + 24, y0 + 13, 'platform'); set(x + 4, y0 + 8, 'platform'); set(x + 20, y0 + 8, 'platform'); }
+    for (x = x0 + 3; x < x0 + 40; x += 6) { set(x, y0 + 4, 'torch'); set(x, y0 + 16, 'torch'); }
+    for (x = 242; x <= 246; x++) set(x, y0 + 18, 'obsidian');
+    set(244, y0 + 17, 'altar'); set(242, y0 + 17, 'crystal'); set(246, y0 + 17, 'crystal');
+    chest(x0 + 2, y0 + 18, [['potion', 3, 4], ['arrow', 30, 40], ['steak', 5, 8]]);
+    chest(x0 + 39, y0 + 18, [['iron_ingot', 4, 8], ['torch', 12, 20], ['bow', 1]]);
+    W.altar = { x: 244, y: y0 + 17, x0: x0, y0: y0, w: 42, h: 20 };
+    struct('citadel', 'Цитадель Бездны', 244, y0 + 14);
+  })();
+  /* ── пепельная крепость (печать пламени) ── */
+  (function () {
+    var x0 = 296, y0 = 152, x, y;
+    room(x0, y0, 56, 13, 'brick', 2, 'ancient');
+    for (x = x0 + 1; x < x0 + 55; x++) set(x, y0 + 12, 'ancient');
+    for (y = y0 + 8; y < y0 + 12; y++) { set(x0, y, 'air'); set(x0 + 55, y, 'air'); }
+    [x0 + 18, x0 + 37].forEach(function (px) { for (y = y0 + 1; y < y0 + 8; y++) set(px, y, 'brick'); });
+    for (x = x0 + 4; x < x0 + 54; x += 7) set(x, y0 + 6, 'torch');
+    spawner(x0 + 10, y0 + 11, 'knight'); spawner(x0 + 28, y0 + 11, 'imp'); spawner(x0 + 46, y0 + 11, 'knight');
+    chest(x0 + 52, y0 + 11, [['seal_ash', 1], ['ash_shard', 4, 7], ['diamond', 2, 4], ['potion', 2, 3]]);
+    chest(x0 + 3, y0 + 11, [['gold_ingot', 3, 6], ['steak', 4, 6], ['coal', 8, 14]]);
+    struct('fortress', 'Пепельная крепость', x0 + 28, y0 + 8);
+  })();
+  for (y = 0; y < TH; y++) { set(0, y, 'bedrock'); set(TW - 1, y, 'bedrock'); }
+  W.spawn = { x: 214.5, y: surf[214] - 2 };
+  return W;
+}
+
+/* ───── свои пиксельные текстуры (рисуются кодом) ───── */
+var TEXC = {};
+function mk(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c: c, x: x }; }
+function shade(hex, f) { var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16); r = Math.max(0, Math.min(255, Math.round(r * f))); g = Math.max(0, Math.min(255, Math.round(g * f))); b = Math.max(0, Math.min(255, Math.round(b * f))); return 'rgb(' + r + ',' + g + ',' + b + ')'; }
+function paintBlock(b, v) {
+  var m = mk(16, 16), x = m.x, R = mulberry(b.id * 977 + v * 131 + 7), i, j, k = b.k, base = b.c || '#888888';
+  function px(a, c, col) { x.fillStyle = col; x.fillRect(a, c, 1, 1); }
+  function rc(a, c, w, h, col) { x.fillStyle = col; x.fillRect(a, c, w, h); }
+  function noise(col, amp, y0, y1) { for (j = y0 || 0; j < (y1 == null ? 16 : y1); j++) for (i = 0; i < 16; i++) px(i, j, shade(col, 1 + (R() - .5) * amp)); }
+  function blobs(col, n, hi) { for (var q = 0; q < n; q++) { var a = 1 + Math.floor(R() * 12), c = 1 + Math.floor(R() * 12), w = 1 + Math.floor(R() * 2), h = 1 + Math.floor(R() * 2); rc(a, c, w + 1, h + 1, col); if (hi) px(a, c, hi); } }
+  if (/_ore$/.test(k) && k !== 'ash_ore') { noise(base, .22); blobs(b.ore, 5, '#ffffff'); for (i = 0; i < 6; i++) px(Math.floor(R() * 16), Math.floor(R() * 16), shade(base, .7)); return m.c; }
+  switch (k) {
+    case 'grass': noise('#7a5236', .3); rc(0, 0, 16, 4, '#58b53b'); for (i = 0; i < 16; i++) { var d = 4 + Math.floor(R() * 3); rc(i, 4, 1, d - 3, '#4a9e30'); px(i, 0, '#76cf4e'); } for (i = 0; i < 5; i++) px(Math.floor(R() * 16), 1 + Math.floor(R() * 3), '#3f8a29'); break;
+    case 'snow': noise('#7a5236', .3); rc(0, 0, 16, 4, '#f3f8ff'); for (i = 0; i < 16; i++) rc(i, 4, 1, Math.floor(R() * 3), '#e1ecf8'); break;
+    case 'dirt': noise(base, .32); blobs('#5d3f29', 4); blobs('#926747', 3); break;
+    case 'stone': case 'moss': noise(base, .2); for (i = 0; i < 7; i++) { var a = Math.floor(R() * 14), c = Math.floor(R() * 15); rc(a, c, 2 + Math.floor(R() * 3), 1, shade(base, .78)); } blobs(shade(base, 1.14), 3); if (k === 'moss') blobs('#4f9a4f', 7, '#7fd37f'); break;
+    case 'cobble': noise(base, .1); for (j = 0; j < 4; j++) for (i = 0; i < 4; i++) { var ox = (j % 2) * 2, w = 4; rc((i * 4 + ox) % 16, j * 4, 3, 3, shade(base, .95 + R() * .25)); } x.fillStyle = 'rgba(0,0,0,.3)'; for (i = 0; i < 16; i += 4) { x.fillRect(0, i + 3, 16, 1); } break;
+    case 'sand': noise(base, .16); blobs('#c9a964', 5); break;
+    case 'sandst': noise(base, .12); for (j = 3; j < 16; j += 5) rc(0, j, 16, 1, '#a87f41'); for (j = 0; j < 16; j += 5) rc(0, j, 16, 1, '#e0bd7c'); break;
+    case 'gravel': noise('#7e7973', .35); blobs('#a8a39b', 6); blobs('#55524e', 6); break;
+    case 'ice': noise(base, .1); for (i = 0; i < 4; i++) { var a = Math.floor(R() * 12); rc(a, a % 12 + 1, 4, 1, 'rgba(255,255,255,.55)'); } break;
+    case 'log': noise('#8a5a30', .1); for (i = 0; i < 16; i += 3) rc(i + (R() < .5 ? 0 : 1), 0, 1, 16, '#5e3a1c'); for (j = 0; j < 8; j++) px(Math.floor(R() * 16), Math.floor(R() * 16), '#a97543'); break;
+    case 'leaves': for (j = 0; j < 16; j++) for (i = 0; i < 16; i++) { var r = R(); if (r < .14) continue; px(i, j, shade('#3f8f4e', .75 + R() * .5)); } break;
+    case 'planks': noise(base, .1); for (j = 3; j < 16; j += 4) rc(0, j, 16, 1, '#7d5530'); rc(5, 0, 1, 4, '#7d5530'); rc(11, 4, 1, 4, '#7d5530'); rc(3, 8, 1, 4, '#7d5530'); rc(12, 12, 1, 4, '#7d5530'); break;
+    case 'ash': noise(base, .22); blobs('#2e2230', 5); blobs('#6e5361', 3); break;
+    case 'ash_ore': noise(base, .22); blobs('#ff5a7a', 5, '#ffd0da'); blobs('#2e2230', 3); break;
+    case 'basalt': noise(base, .25); for (i = 0; i < 16; i += 4) rc(i, 0, 1, 16, '#1b1a24'); break;
+    case 'obsidian': noise(base, .35); blobs('#4a2d78', 4, '#8f6bd6'); break;
+    case 'bedrock': noise(base, .5); blobs('#050507', 8); blobs('#3a3944', 6); break;
+    case 'torch': rc(7, 6, 2, 10, '#7a4c24'); rc(6, 2, 4, 4, '#ff9d2a'); rc(7, 1, 2, 2, '#ffe36e'); rc(7, 3, 2, 2, '#fff7c0'); break;
+    case 'ladder': rc(2, 0, 2, 16, '#9a6a38'); rc(12, 0, 2, 16, '#9a6a38'); for (j = 1; j < 16; j += 4) rc(4, j, 8, 2, '#c08b4d'); break;
+    case 'platform': rc(0, 0, 16, 4, '#b98450'); rc(0, 3, 16, 1, '#7d5530'); for (i = 0; i < 16; i += 5) rc(i, 1, 1, 2, '#8d6035'); break;
+    case 'bench': rc(0, 5, 16, 3, '#b98450'); rc(0, 8, 16, 1, '#7d5530'); rc(1, 9, 3, 7, '#8a5a30'); rc(12, 9, 3, 7, '#8a5a30'); rc(3, 2, 4, 3, '#cfd5df'); rc(9, 3, 4, 2, '#4a5565'); rc(10, 1, 2, 2, '#8a5a30'); break;
+    case 'furnace': noise('#6b7079', .2); rc(2, 2, 12, 12, '#3b3f47'); rc(4, 7, 8, 6, '#15151a'); rc(5, 9, 6, 3, '#ff8a2a'); rc(6, 10, 4, 2, '#ffd46a'); rc(1, 1, 14, 1, '#8b919b'); break;
+    case 'chest': rc(1, 3, 14, 12, '#a06a35'); rc(1, 3, 14, 1, '#d09a58'); rc(1, 7, 14, 1, '#5e3a1c'); rc(7, 6, 2, 4, '#e8c65a'); rc(1, 14, 14, 1, '#5e3a1c'); rc(0, 3, 1, 12, '#6f4624'); rc(15, 3, 1, 12, '#6f4624'); break;
+    case 'bed': rc(0, 8, 16, 5, '#c43b44'); rc(0, 6, 5, 3, '#f1f1f1'); rc(0, 13, 16, 3, '#8a5a30'); rc(0, 8, 16, 1, '#e0646c'); break;
+    case 'runetable': noise('#2a2540', .15); rc(0, 0, 16, 5, '#4a3b78'); rc(2, 5, 12, 11, '#1b1830'); rc(6, 1, 4, 3, '#b58cff'); px(8, 2, '#fff'); rc(4, 8, 8, 1, '#7d5cff'); rc(7, 10, 2, 4, '#7d5cff'); break;
+    case 'altar': noise('#251a36', .3); rc(0, 0, 16, 3, '#4a2d78'); rc(3, 3, 10, 10, '#150e22'); rc(6, 5, 4, 4, '#b36bff'); rc(7, 6, 2, 2, '#fff'); rc(2, 13, 12, 3, '#4a2d78'); break;
+    case 'spawner': noise('#171a22', .2); for (i = 0; i < 16; i += 4) { rc(i, 0, 1, 16, '#59627a'); rc(0, i, 16, 1, '#59627a'); } rc(5, 5, 6, 6, '#12131a'); rc(6, 6, 4, 4, '#ff3b5c'); px(7, 7, '#ffd0da'); break;
+    case 'brick': noise(base, .12); x.fillStyle = '#6e3b33'; for (j = 0; j < 16; j += 4) { x.fillRect(0, j + 3, 16, 1); for (i = (j / 4 % 2) * 4; i < 16; i += 8) x.fillRect(i, j, 1, 4); } break;
+    case 'ancient': noise(base, .2); rc(0, 0, 16, 1, '#7d88a8'); rc(0, 15, 16, 1, '#3a4258'); rc(5, 5, 6, 6, '#3a4258'); rc(7, 7, 2, 2, '#8fa6ff'); break;
+    case 'glass': rc(0, 0, 16, 16, 'rgba(200,235,245,.22)'); rc(0, 0, 16, 1, 'rgba(255,255,255,.7)'); rc(0, 0, 1, 16, 'rgba(255,255,255,.7)'); rc(15, 0, 1, 16, 'rgba(160,200,220,.7)'); rc(0, 15, 16, 1, 'rgba(160,200,220,.7)'); rc(4, 4, 3, 1, 'rgba(255,255,255,.8)'); break;
+    case 'wool': noise(base, .08); for (i = 0; i < 16; i += 4) rc(i, 0, 1, 16, 'rgba(0,0,0,.07)'); break;
+    case 'cactus': noise('#2f8a3b', .15); rc(0, 0, 1, 16, '#1f6a2b'); rc(15, 0, 1, 16, '#1f6a2b'); rc(7, 0, 2, 16, '#58c25f'); for (j = 2; j < 16; j += 5) { px(3, j, '#f3f3d0'); px(12, j + 2, '#f3f3d0'); } break;
+    case 'flower': rc(7, 6, 2, 10, '#3f8f2e'); var fc = ['#ff5a7a', '#ffd23f', '#6ab8ff', '#ffffff'][v % 4]; rc(5, 3, 6, 4, fc); rc(7, 4, 2, 2, '#ffe36e'); break;
+    case 'tallgrass': for (i = 0; i < 5; i++) { var a = 2 + Math.floor(R() * 12), h = 5 + Math.floor(R() * 9); rc(a, 16 - h, 1, h, shade('#5bbd3a', .75 + R() * .5)); } break;
+    case 'mushroom': rc(7, 10, 2, 6, '#e8dcc0'); rc(4, 6, 8, 5, '#c4443f'); rc(5, 7, 2, 2, '#fff'); rc(9, 8, 2, 1, '#fff'); break;
+    case 'glowcap': rc(7, 10, 2, 6, '#b8ece8'); rc(4, 6, 8, 5, '#2ee0d0'); rc(6, 7, 2, 2, '#c6fffa'); rc(10, 8, 1, 2, '#c6fffa'); break;
+    case 'crystal': noise('#4a2d78', .2); rc(6, 1, 4, 14, '#9b6bff'); rc(7, 0, 2, 3, '#c8a8ff'); rc(3, 6, 3, 9, '#7d4fe0'); rc(10, 8, 3, 7, '#b58cff'); rc(7, 2, 1, 8, '#fff'); break;
+    case 'web': x.strokeStyle = 'rgba(235,235,245,.85)'; x.lineWidth = 1; x.beginPath(); x.moveTo(0, 0); x.lineTo(16, 16); x.moveTo(16, 0); x.lineTo(0, 16); x.moveTo(8, 0); x.lineTo(8, 16); x.moveTo(0, 8); x.lineTo(16, 8); x.stroke(); break;
+    case 'shelf': rc(0, 0, 16, 16, '#8a5a30'); rc(1, 1, 14, 6, '#4a2f18'); rc(1, 9, 14, 6, '#4a2f18'); for (i = 1; i < 15; i += 2) { rc(i, 2, 1, 5, ['#c43b44', '#3b7dc4', '#4aa94f', '#d9a04f'][(i + v) % 4]); rc(i, 10, 1, 5, ['#d9a04f', '#9b4ac4', '#3b7dc4', '#c43b44'][(i + v) % 4]); } break;
+    case 'sapling': rc(7, 8, 2, 8, '#7a4c24'); rc(4, 3, 8, 6, '#3f8f4e'); rc(6, 1, 4, 3, '#56b867'); break;
+    case 'wheat0': for (i = 3; i < 14; i += 4) rc(i, 11, 1, 5, '#6fc24a'); break;
+    case 'wheat1': for (i = 2; i < 15; i += 3) { rc(i, 6, 1, 10, '#8fc24a'); rc(i, 5, 1, 2, '#c9c25a'); } break;
+    case 'wheat2': for (i = 2; i < 15; i += 3) { rc(i, 4, 1, 12, '#d9b04a'); rc(i - 1, 2, 3, 3, '#f0cf5a'); } break;
+    case 'tnt': rc(0, 0, 16, 16, '#d63b3b'); rc(0, 6, 16, 5, '#f1ede0'); rc(1, 7, 3, 3, '#222'); rc(6, 7, 3, 3, '#222'); rc(11, 7, 3, 3, '#222'); rc(0, 0, 16, 1, '#9e2424'); rc(0, 15, 16, 1, '#9e2424'); break;
+    case 'water': rc(0, 0, 16, 16, '#3a7fd8'); break;
+    case 'lava': noise('#ff6a1f', .4); blobs('#ffd06a', 4); break;
+    default: noise(base, .18);
+  }
+  return m.c;
+}
+function blockTex(id, v) { var key = id + '_' + v; return TEXC[key] || (TEXC[key] = paintBlock(B[id], v)); }
+/* значки предметов */
+function paintItem(spec) {
+  var m = mk(16, 16), x = m.x, t = spec[0], c = spec[1];
+  function rc(a, b, w, h, col) { x.fillStyle = col; x.fillRect(a, b, w, h); }
+  function px(a, b, col) { x.fillStyle = col; x.fillRect(a, b, 1, 1); }
+  var d = shade(c, .65), l = shade(c, 1.25);
+  function dg(x0, y0, n, w, col) { for (var i = 0; i < n; i++) rc(x0 + i, y0 - i, w, 1, col); }
+  switch (t) {
+    case 'pick': dg(3, 14, 10, 1, '#7a4c24'); dg(4, 14, 9, 1, '#a9703a'); rc(2, 2, 11, 2, c); rc(2, 4, 2, 2, c); rc(11, 4, 2, 2, c); rc(3, 2, 9, 1, l); rc(1, 5, 1, 1, d); rc(14, 5, 1, 1, d); break;
+    case 'sword': dg(3, 13, 2, 2, '#7a4c24'); rc(3, 10, 5, 1, d); rc(5, 8, 1, 4, d); dg(6, 11, 8, 2, c); dg(7, 11, 7, 1, l); px(13, 2, '#fff'); break;
+    case 'mace': dg(2, 14, 8, 2, '#7a4c24'); rc(8, 1, 6, 6, c); rc(9, 2, 4, 4, l); rc(7, 3, 1, 2, d); rc(14, 3, 1, 2, d); rc(10, 0, 2, 1, d); rc(10, 7, 2, 1, d); px(10, 3, '#fff'); break;
+    case 'bow': rc(4, 1, 2, 2, c); rc(3, 3, 2, 10, c); rc(4, 13, 2, 2, c); rc(11, 2, 1, 12, '#e8e8f0'); rc(6, 7, 6, 1, '#cfcfd8'); px(12, 7, '#ff5a5a'); break;
+    case 'arrow': dg(3, 13, 10, 1, '#b98450'); rc(11, 2, 3, 3, '#dfe3ea'); rc(1, 13, 3, 2, '#e8e8f0'); break;
+    case 'stick': dg(3, 14, 10, 2, '#b98450'); dg(4, 14, 9, 1, '#d9a76b'); break;
+    case 'lump': rc(3, 5, 10, 8, c); rc(2, 7, 12, 4, c); rc(4, 5, 4, 2, l); rc(10, 11, 3, 2, d); px(5, 6, '#fff'); break;
+    case 'ingot': rc(2, 6, 12, 6, c); rc(3, 5, 10, 1, l); rc(2, 11, 12, 1, d); rc(12, 7, 2, 4, d); rc(3, 7, 4, 1, '#fff'); break;
+    case 'gem': rc(5, 2, 6, 2, l); rc(3, 4, 10, 4, c); rc(4, 8, 8, 2, c); rc(6, 10, 4, 2, d); rc(7, 12, 2, 1, d); rc(5, 4, 2, 2, '#fff'); break;
+    case 'coin': rc(4, 3, 8, 10, c); rc(3, 5, 10, 6, c); rc(5, 4, 6, 8, l); rc(7, 5, 2, 6, d); break;
+    case 'bone': rc(3, 7, 10, 2, c); rc(2, 5, 3, 2, c); rc(2, 9, 3, 2, c); rc(11, 5, 3, 2, c); rc(11, 9, 3, 2, c); rc(4, 8, 6, 1, '#bdb9a6'); break;
+    case 'string': for (var i = 0; i < 12; i++) px(2 + i, 3 + (i * 3) % 10, c); rc(3, 12, 10, 1, c); break;
+    case 'drop': rc(6, 2, 4, 3, c); rc(4, 5, 8, 6, c); rc(5, 11, 6, 2, c); rc(5, 6, 2, 2, '#fff'); break;
+    case 'seeds': px(4, 6, c); px(8, 4, c); px(10, 9, c); px(6, 11, c); px(12, 6, c); px(3, 10, c); break;
+    case 'wheat': for (var j = 0; j < 3; j++) { rc(4 + j * 3, 3, 1, 11, '#c9a24a'); rc(3 + j * 3, 1, 3, 4, c); } break;
+    case 'apple': rc(4, 5, 8, 8, c); rc(5, 4, 6, 1, c); rc(5, 13, 6, 1, c); rc(7, 2, 2, 3, '#5b3a1c'); rc(9, 2, 3, 2, '#4aa94f'); rc(5, 6, 2, 2, '#fff'); break;
+    case 'meat': rc(3, 4, 9, 8, c); rc(2, 6, 11, 4, c); rc(10, 9, 4, 4, '#f1ede0'); rc(4, 5, 3, 2, shade(c, 1.3)); break;
+    case 'bread': rc(2, 6, 12, 6, c); rc(3, 5, 10, 1, shade(c, 1.2)); rc(2, 11, 12, 1, shade(c, .7)); rc(5, 7, 1, 3, shade(c, .7)); rc(9, 7, 1, 3, shade(c, .7)); break;
+    case 'potion': rc(6, 1, 4, 3, '#cfcfd8'); rc(7, 4, 2, 2, '#e8e8f0'); rc(4, 6, 8, 8, c); rc(5, 14, 6, 1, c); rc(5, 7, 2, 3, '#fff'); break;
+    case 'seal': rc(3, 3, 10, 10, '#2a2a36'); rc(4, 4, 8, 8, c); rc(6, 6, 4, 4, '#ffffff'); rc(7, 7, 2, 2, d); break;
+    case 'helm': rc(3, 3, 10, 5, c); rc(3, 8, 3, 4, c); rc(10, 8, 3, 4, c); rc(4, 4, 8, 1, l); rc(5, 8, 1, 2, d); break;
+    case 'chest': rc(2, 2, 12, 12, c); rc(5, 2, 6, 3, '#00000000'); x.clearRect(5, 2, 6, 3); rc(4, 6, 8, 1, l); rc(2, 13, 12, 1, d); rc(6, 7, 4, 5, d); break;
+    case 'legs': rc(3, 2, 10, 4, c); rc(3, 6, 4, 8, c); rc(9, 6, 4, 8, c); rc(3, 2, 10, 1, l); rc(7, 6, 2, 3, d); break;
+    default: rc(4, 4, 8, 8, c);
+  }
+  return m.c;
+}
+var ICONU = {};
+function iconURL(k) {
+  if (ICONU[k]) return ICONU[k]; var it = IT[k], c;
+  if (!it) return ''; if (it.block != null) c = blockTex(it.block, 0); else c = paintItem(it.draw || ['lump', '#888']);
+  var big = mk(32, 32); big.x.imageSmoothingEnabled = false; big.x.drawImage(c, 0, 0, 32, 32); return ICONU[k] = big.c.toDataURL();
+}
+
+function gCraft(g) {
+  var area = g.area, gbody = area.parentNode; gbody.style.padding = '0'; gbody.style.gap = '0'; area.style.alignItems = 'stretch'; area.style.justifyContent = 'flex-start'; area.classList.add('cf');
+  var SET = Object.assign({ diff: 1, zoom: 1, vol: .6, auto: 15, swap: 0, hints: 1, part: 1, name: '' }, jget('wh_craft_set', {}));
+  function saveSet() { jset('wh_craft_set', SET); }
+  var S = null, W = null, P = null, mobs = [], drops = [], parts = [], projs = [], tnts = [], friend = null, chatLog = [], mp = null;
+  var cv = el('canvas', 'cf-cv'), cx = cv.getContext('2d'), ui = el('div', 'cf-ui'), vw = 0, vh = 0, dpr = Math.min(window.devicePixelRatio || 1, 2), ts = 32;
+  area.appendChild(cv); area.appendChild(ui);
+  var keys = {}, aim = null, hold = { l: 0, r: 0, j: 0, d: 0 }, camx = 0, camy = 0, running = false, raf = 0, last = 0, saveT = 0, netT = 0, uiOpen = null, msgEl = null, lightC = null, lightX = null, lightT = 0, LW = 0, LH = 0, LX = 0, LY = 0, light = null, skyTop = null, tickT = 0, toastT = 0, fpsN = 0;
+  var SOLID = function (id) { return B[id].s === 1; };
+  function nowTime() { return S ? S.time : 0; }
+  function mkInv() { var a = []; for (var i = 0; i < 36; i++) a.push(null); return a; }
+  function newPlayer(sp) { return { x: sp.x, y: sp.y, vx: 0, vy: 0, w: .6, h: 1.8, face: 1, hp: 20, food: 20, sat: 5, fd: 0, xp: 0, lvl: 0, inv: mkInv(), arm: [null, null, null], sel: 0, spawn: { x: sp.x, y: sp.y }, fall: 0, onG: false, wet: false, lad: false, cd: 0, hurt: 0, inv_t: 0, mineT: 0, mineX: -1, mineY: -1, dead: 0, walk: 0, swing: 0, regen: 0, air: 10, burn: 0 }; }
+  /* ─── блоки ─── */
+  function gb(x, y) { if (y < 0) return 0; if (x < 0 || y >= TH || x >= TW) return BK.bedrock; return W.g[y * TW + x]; }
+  function wallAt(x, y) { return x < 0 || y < 0 || x >= TW || y >= TH ? 0 : W.wall[y * TW + x]; }
+  function net(o) { if (mp && rtc.dc && rtc.dc.readyState === 'open') { o.t = 'cf'; try { rtc.dc.send(JSON.stringify(o)); } catch (e) {} } }
+  function sb(x, y, id, remote, nc) {
+    if (x < 0 || y < 0 || x >= TW || y >= TH) return; var i = y * TW + x, old = W.g[i];
+    if (old === id) return;
+    W.g[i] = id; S.edits[i] = id; dirtyLight(); if (B[old].k === 'spawner') delete W.spawners[i];
+    if (!remote) net({ k: 'b', i: i, v: id });
+    if (!remote && !nc) {
+      fallCheck(x, y); fallCheck(x, y - 1);
+      var a = gb(x, y - 1); if (a && !B[a].s && /^(torch|flower|tallgrass|mushroom|glowcap|sapling|wheat\d|cactus)$/.test(B[a].k) && !SOLID(id)) sb(x, y - 1, 0);
+    }
+  }
+  function fallCheck(x, y) {
+    for (var yy = y; yy >= 0 && B[gb(x, yy)].fall; yy--) { var cy = yy; while (gb(x, cy + 1) === 0 && cy < TH - 2) { var id = gb(x, cy); sb(x, cy + 1, id, 0, 1); sb(x, cy, 0, 0, 1); cy++; } }
+  }
+  function dirtyLight() { lightT = 0; }
+  /* ─── предметы ─── */
+  function stk(k) { return { k: k, n: 1 }; }
+  function addItem(k, n, e) {
+    var it = IT[k]; if (!it) return n; var i, s;
+    if (it.st > 1) for (i = 0; i < 36 && n > 0; i++) { s = P.inv[i]; if (s && s.k === k && s.n < it.st) { var t = Math.min(n, it.st - s.n); s.n += t; n -= t; } }
+    for (i = 0; i < 36 && n > 0; i++) if (!P.inv[i]) { var t2 = Math.min(n, it.st); P.inv[i] = { k: k, n: t2 }; if (e) P.inv[i].e = e; n -= t2; }
+    return n;
+  }
+  function count(k) { var c = 0; P.inv.forEach(function (s) { if (s && s.k === k) c += s.n; }); return c; }
+  function has(need) { for (var k in need) if (count(k) < need[k]) return false; return true; }
+  function take(k, n) { for (var i = 35; i >= 0 && n > 0; i--) { var s = P.inv[i]; if (s && s.k === k) { var t = Math.min(n, s.n); s.n -= t; n -= t; if (!s.n) P.inv[i] = null; } } }
+  function spend(need) { for (var k in need) take(k, need[k]); }
+  function held() { return P.inv[P.sel]; }
+  function heldItem() { var s = P.inv[P.sel]; return s ? IT[s.k] : null; }
+  function giveXp(n) { P.xp += n; var need; while (P.xp >= (need = 8 + P.lvl * 5)) { P.xp -= need; P.lvl++; say('Уровень ' + P.lvl + '!'); beep(660, .12, 'triangle'); } }
+  function xpNeed() { return 8 + P.lvl * 5; }
+  function armorDef() { var d = 0; P.arm.forEach(function (s) { if (s) d += IT[s.k].armor.def + (s.e || 0); }); return d; }
+  function say(t) { toast(t); }
+  /* ─── звук ─── */
+  var AC = null;
+  function beep(f, d, type, v) {
+    if (!SET.vol) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); var o = AC.createOscillator(), gn = AC.createGain(); o.type = type || 'square'; o.frequency.value = f; gn.gain.value = (v || .08) * SET.vol; o.connect(gn); gn.connect(AC.destination); o.start(); gn.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch (e) {}
+  }
+  /* ─── сохранение ─── */
+  function saveKey() { return mp && !mp.host ? 'wh_craft_mp' : 'wh_craft'; }
+  function packEdits() { var o = []; for (var i in S.edits) o.push(+i, S.edits[i]); return o; }
+  function pack() {
+    return { v: 1, seed: W.seed, time: S.time, boss: S.boss, edits: packEdits(), chests: W.chests, found: S.found, kills: S.kills, p: { x: P.x, y: P.y, hp: P.hp, food: P.food, xp: P.xp, lvl: P.lvl, inv: P.inv, arm: P.arm, sel: P.sel, spawn: P.spawn }, mp: mp ? 1 : 0, saved: Date.now() };
+  }
+  function save(quiet) { if (!S || !W) return; var ok = jset(saveKey(), pack()); if (!quiet) { saveFlash(ok); } return ok; }
+  var saveEl = null;
+  function saveFlash(ok) { if (!saveEl) return; saveEl.textContent = ok ? '💾 сохранено' : '⚠ не сохранилось'; saveEl.classList.add('show'); clearTimeout(saveEl._t); saveEl._t = setTimeout(function () { saveEl.classList.remove('show'); }, 1200); }
+  function load(d) {
+    S = { time: d.time || DAYLEN * .08, edits: {}, boss: d.boss || 0, found: d.found || {}, kills: d.kills || 0 };
+    W = genWorld(d.seed);
+    for (var i = 0; i < d.edits.length; i += 2) { W.g[d.edits[i]] = d.edits[i + 1]; S.edits[d.edits[i]] = d.edits[i + 1]; }
+    if (d.chests) W.chests = d.chests; Object.keys(W.spawners).forEach(function (i) { if (B[W.g[i]].k !== 'spawner') delete W.spawners[i]; });
+    P = newPlayer(W.spawn);
+    if (d.p) { var q = d.p; P.x = q.x; P.y = q.y; P.hp = q.hp; P.food = q.food; P.xp = q.xp; P.lvl = q.lvl; P.inv = q.inv; P.arm = q.arm; P.sel = q.sel; P.spawn = q.spawn; if (P.hp <= 0) P.hp = 20; }
+    spawnVillagers();
+  }
+  function spawnVillagers() { mobs = []; W.villagers.forEach(function (v) { var m = mkMob('villager', v.x + .5, v.y); m.job = v.job; m.home = v.x; mobs.push(m); }); }
+  function fresh(seed) {
+    var d = { seed: seed, edits: [], time: DAYLEN * .08, boss: 0 };
+    load(d);
+    addItem('wood_pick', 1); addItem('torch', 6); addItem('bread', 3);
+  }
+
+  /* ─── физика ─── */
+  function hitsSolid(e, x, y) {
+    var x0 = Math.floor(x - e.w / 2 + 1e-4), x1 = Math.floor(x + e.w / 2 - 1e-4), y0 = Math.floor(y), y1 = Math.floor(y + e.h - 1e-4), a, b;
+    for (b = y0; b <= y1; b++) for (a = x0; a <= x1; a++) if (SOLID(gb(a, b))) return true; return false;
+  }
+  function body(e, dt, ghost) {
+    var dx = e.vx * dt, dy = e.vy * dt, n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / .35)), i;
+    e.onG = false; e.hitX = false;
+    for (i = 0; i < n; i++) {
+      var sx = dx / n, sy = dy / n;
+      if (!ghost && hitsSolid(e, e.x + sx, e.y)) { e.hitX = true; e.vx = 0; sx = 0; } else e.x += sx;
+      var ny = e.y + sy;
+      if (!ghost && hitsSolid(e, e.x, ny)) { if (sy > 0) { e.onG = true; e.y = Math.floor(ny + e.h) - e.h - 1e-3; } else e.y = Math.floor(ny) + 1 + 1e-3; e.vy = 0; dy = 0; }
+      else {
+        if (sy > 0 && !ghost && !e.drop) {
+          var yb = Math.floor(ny + e.h), x0 = Math.floor(e.x - e.w / 2 + 1e-4), x1 = Math.floor(e.x + e.w / 2 - 1e-4), a, land = false;
+          for (a = x0; a <= x1; a++) if (B[gb(a, yb)].plat && e.y + e.h <= yb + .12) land = true;
+          if (land) { e.onG = true; e.y = yb - e.h - 1e-3; e.vy = 0; dy = 0; continue; }
+        }
+        e.y = ny;
+      }
+    }
+    e.x = Math.max(1, Math.min(TW - 1, e.x)); if (e.y > TH + 20) e.y = TH - 4;
+  }
+  function inBlk(e, pred) { var x0 = Math.floor(e.x - e.w / 2), x1 = Math.floor(e.x + e.w / 2), y0 = Math.floor(e.y), y1 = Math.floor(e.y + e.h - .01), a, b; for (b = y0; b <= y1; b++) for (a = x0; a <= x1; a++) if (pred(B[gb(a, b)])) return true; return false; }
+  function ov(a, b, pad) { pad = pad || 0; return Math.abs(a.x - b.x) < (a.w + b.w) / 2 + pad && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad; }
+  /* ─── враги ─── */
+  var MID = 1;
+  function mkMob(t, x, y) { var d = MOBS[t], hp = d.hp * (t === 'boss' ? 1 : 1); return { id: MID++, t: t, x: x, y: y, vx: 0, vy: 0, w: d.w, h: d.h, hp: hp, max: hp, face: 1, cd: 1, onG: false, wt: 0, wd: 0, hurt: 0, anim: Math.random() * 6, hop: 0, age: 0, shot: 0 }; }
+  function hostileCount() { var c = 0; mobs.forEach(function (m) { if (!MOBS[m.t].calm && !MOBS[m.t].boss) c++; }); return c; }
+  function dayF() { var d = Math.sin(2 * Math.PI * ((S.time / DAYLEN) % 1)); return Math.max(0, Math.min(1, (d + .2) / .6)); }
+  function skyAt(x, y) { if (wallAt(x, y)) return false; for (var yy = y - 1; yy >= 0; yy--) { var b = B[gb(x, yy)]; if (b.s === 1 || wallAt(x, yy)) return false; } return true; }
+  function lightAt(x, y) { if (!light) return 15; var a = x - LX, b = y - LY; if (a < 0 || b < 0 || a >= LW || b >= LH) return 15; return light[b * LW + a]; }
+  function freeSpot(x, y, w, h) { var e = { x: x, y: y, w: w, h: h }; return !hitsSolid(e, x, y) && !inBlk(e, function (b) { return b.liquid; }); }
+  function trySpawn(t, x, y) { var d = MOBS[t]; for (var k = 0; k < 4; k++) { if (freeSpot(x, y - k, d.w, d.h)) { var m = mkMob(t, x, y - k); mobs.push(m); return m; } } return null; }
+  function spawnTick() {
+    var df = dayF(), px = P.x, py = P.y, n = 0, i, hs = hostileCount(), calm = mobs.filter(function (m) { return MOBS[m.t].calm && !MOBS[m.t].npc; }).length;
+    for (i = 0; i < 6; i++) {
+      var side = Math.random() < .5 ? -1 : 1, x = Math.floor(px + side * (13 + Math.random() * 20)); if (x < 3 || x > TW - 4) continue;
+      var sy = W.surf[x], bm = biomeAt(x), under = py > sy + 9;
+      if (under || Math.random() < .35) {
+        if (SET.diff === 0 || hs >= 11) continue; var y = Math.floor(py + (Math.random() - .5) * 24); if (y < 3 || y > TH - 6) continue;
+        if (!under) y = sy - 2; else { while (y < TH - 3 && gb(x, y) !== 0) y++; if (!SOLID(gb(x, y + 1))) continue; y -= 1; }
+        if (y > sy && lightAt(x, y) > 6) continue; if (gb(x, y) !== 0 || gb(x, y - 1) !== 0) continue;
+        if (y < sy + 3 && df > .5) continue;
+        var t; if (y >= 143) t = ['imp', 'wraith', 'knight', 'imp', 'bat'][Math.floor(Math.random() * 5)];
+        else if (y > 100) t = ['zombie', 'skeleton', 'spider', 'wraith', 'slime', 'bat'][Math.floor(Math.random() * 6)];
+        else if (y > sy + 9) t = ['zombie', 'skeleton', 'spider', 'slime', 'bat'][Math.floor(Math.random() * 5)];
+        else t = bm === 'desert' ? 'scorpion' : ['zombie', 'skeleton', 'spider'][Math.floor(Math.random() * 3)];
+        trySpawn(t, x + .5, y - (MOBS[t].h - 1)); hs++;
+      } else if (df < .45) {
+        if (SET.diff === 0 || hs >= 8) continue; var tt = bm === 'desert' ? 'scorpion' : ['zombie', 'skeleton', 'spider', 'zombie'][Math.floor(Math.random() * 4)]; trySpawn(tt, x + .5, sy - 2); hs++;
+      } else if (calm < 5 && (bm === 'plain' || bm === 'forest') && Math.random() < .6) { trySpawn(Math.random() < .5 ? 'hen' : 'sheep', x + .5, sy - 2); calm++; }
+    }
+    /* клетки призыва */
+    for (var k in W.spawners) {
+      var sx = k % TW, sy2 = Math.floor(k / TW), dd = Math.hypot(sx - px, sy2 - py); if (dd > 15 || SET.diff === 0) continue;
+      var near = mobs.filter(function (m) { return !MOBS[m.t].calm && Math.abs(m.x - sx) < 10 && Math.abs(m.y - sy2) < 7; }).length; if (near >= 4) continue;
+      var tx = sx + Math.floor((Math.random() - .5) * 8), m2 = trySpawn(W.spawners[k], tx + .5, sy2 + (Math.random() < .5 ? -1 : 0)); if (m2) { m2.sp = 1; fx(sx + .5, sy2 + .5, '#ff3b5c', 8); }
+    }
+  }
+  function mobAI(m, dt) {
+    var d = MOBS[m.t], dxp = P.x - m.x, dyp = (P.y + .9) - (m.y + d.h / 2), dist = Math.hypot(dxp, dyp), dir = dxp > 0 ? 1 : -1, i;
+    m.anim += dt * 6; m.age += dt; m.cd -= dt; if (m.hurt > 0) m.hurt -= dt;
+    if (d.calm) {
+      m.wt -= dt; if (m.wt <= 0) { m.wd = [-1, 0, 0, 1][Math.floor(Math.random() * 4)]; m.wt = 1.5 + Math.random() * 3.5; }
+      if (d.npc && m.home != null) { if (Math.abs(m.x - m.home) > 5) m.wd = m.x > m.home ? -1 : 1; }
+      var sp = m.flee > 0 ? d.spd * 2.4 : d.spd; m.flee -= dt; var wd = m.flee > 0 ? (m.x > P.x ? 1 : -1) : m.wd;
+      if (!(d.npc && dist < 3)) m.vx = wd * sp; else m.vx = 0; if (m.vx) m.face = m.vx > 0 ? 1 : -1; if (m.hitX && m.onG) m.vy = -8; return;
+    }
+    if (SET.diff === 0) { mobs.splice(mobs.indexOf(m), 1); return; }
+    var df = dayF(); if ((m.t === 'zombie' || m.t === 'skeleton') && df > .75 && m.y < W.surf[Math.floor(m.x)] + 1 && skyAt(Math.floor(m.x), Math.floor(m.y))) { m.hp -= dt * 2.5; m.hurt = .1; m.burn = 1; if (m.hp <= 0) { killMob(m, true); return; } }
+    var range = d.boss ? 60 : 17, mul = SET.diff === 2 ? 1.2 : 1;
+    if (dist < range) {
+      m.face = dir;
+      if (d.boss) bossAI(m, dt, dist, dxp, dyp);
+      else if (d.fly) {
+        var wob = Math.sin(m.age * 3 + m.id) * 1.2, tvx = dir * d.spd * mul, tvy = Math.max(-1, Math.min(1, dyp / 3)) * d.spd * .9 + wob * (m.t === 'bat' ? 1.5 : .3);
+        if (d.shoot && dist < 8) { tvx = dist < 4 ? -dir * d.spd : tvx * .2; }
+        m.vx += (tvx - m.vx) * Math.min(1, dt * 3); m.vy += (tvy - m.vy) * Math.min(1, dt * 3);
+      } else if (d.hop) { if (m.onG) { m.hop -= dt; m.vx = 0; if (m.hop <= 0) { m.vy = -8.5; m.vx = dir * d.spd * 1.5; m.hop = .8 + Math.random() * .8; } } }
+      else {
+        var want = dir * d.spd * mul; if (d.shoot && dist < 6) want = -dir * d.spd * .7; else if (d.shoot && dist < 9) want = 0;
+        m.vx += (want - m.vx) * Math.min(1, dt * 8);
+        if (m.hitX) { if (d.climb) m.vy = -4.5; else if (m.onG) m.vy = -8.8; }
+      }
+      if (d.shoot && dist < 11 && m.cd <= 0 && Math.abs(dyp) < 6) {
+        m.cd = d.shoot === 'fire' ? 2.2 : 1.7; var sp2 = d.shoot === 'fire' ? 7 : 12, ang = Math.atan2(dyp - (d.shoot === 'arrow' ? dist * .05 : 0), dxp);
+        projs.push({ x: m.x, y: m.y + d.h * .35, vx: Math.cos(ang) * sp2, vy: Math.sin(ang) * sp2, dmg: d.dmg * mul, g: d.shoot === 'arrow' ? 4 : 0, t: d.shoot, own: 1, life: 4 });
+      }
+    } else { m.vx *= .9; if (!d.fly) {} else m.vy *= .95; if (m.age > 25 && dist > 45) m.dead = 1; }
+    if (d.dmg && !d.boss && m.cd <= 0 && ov(m, P, .05) && P.dead === 0) { m.cd = .9; hurtP(d.dmg * mul, m.x); }
+  }
+  function bossAI(m, dt, dist, dxp, dyp) {
+    var ph = m.hp < m.max * .5 ? 2 : 1, tx = P.x + Math.sin(m.age * .7) * 6, ty = P.y - 4 + Math.cos(m.age * 1.3) * 1.5;
+    if (m.dash > 0) { m.dash -= dt; m.vx = m.dvx; m.vy = m.dvy; } else {
+      var ax = (tx - m.x) * 1.4, ay = (ty - m.y) * 1.4, l = Math.hypot(ax, ay) || 1, sp = Math.min(l, 5 + ph); m.vx += (ax / l * sp - m.vx) * Math.min(1, dt * 2); m.vy += (ay / l * sp - m.vy) * Math.min(1, dt * 2);
+      m.shot -= dt; if (m.shot <= 0) { m.shot = ph === 2 ? 1.6 : 2.4; var a0 = Math.atan2(dyp, dxp), n = ph === 2 ? 5 : 3; for (var i = 0; i < n; i++) { var a = a0 + (i - (n - 1) / 2) * .22; projs.push({ x: m.x, y: m.y + 1, vx: Math.cos(a) * 8, vy: Math.sin(a) * 8, dmg: 6, g: 0, t: 'fire', own: 1, life: 6 }); } beep(150, .25, 'sawtooth', .1); }
+      m.dt2 = (m.dt2 || 6) - dt; if (m.dt2 <= 0) { m.dt2 = ph === 2 ? 5 : 8; m.dash = .7; var l2 = Math.hypot(dxp, dyp) || 1; m.dvx = dxp / l2 * 13; m.dvy = dyp / l2 * 13; }
+      if (ph === 2) { m.sum = (m.sum || 10) - dt; if (m.sum <= 0) { m.sum = 14; if (mobs.filter(function (q) { return q.t === 'wraith' || q.t === 'imp'; }).length < 3) { trySpawn('wraith', m.x - 3, m.y); trySpawn('imp', m.x + 3, m.y); } } }
+    }
+    if (m.cd <= 0 && ov(m, P, .1) && !P.dead) { m.cd = .8; hurtP(9, m.x); }
+    S.bossHp = m.hp / m.max;
+  }
+  function killMob(m, silent) {
+    var d = MOBS[m.t], i; if (m.dead === 2) return; m.dead = 2;
+    d.loot.forEach(function (l) { if (Math.random() < l[1]) dropItem(l[0], l[2] + Math.floor(Math.random() * (l[3] - l[2] + 1)), m.x, m.y + m.h / 2); });
+    if (!silent) { giveXp(d.xp); S.kills++; } fx(m.x, m.y + m.h / 2, '#ffffff', 10);
+    if (d.boss) { S.boss = 2; S.bossHp = 0; net({ k: 'boss', v: 2 }); showWin(); }
+  }
+  function dropItem(k, n, x, y, e) { drops.push({ k: k, n: n, x: x, y: y, vx: (Math.random() - .5) * 3, vy: -3 - Math.random() * 2, age: 0, e: e }); }
+  function hurtM(m, dmg, kb, from) {
+    var d = MOBS[m.t]; if (d.npc) return; m.hp -= dmg; m.hurt = .3; m.flee = 3; m.vx = (m.x > from ? 1 : -1) * kb; m.vy = Math.min(m.vy, -3.5); if (d.boss) { m.vx *= .1; m.vy = 0; }
+    popup(m.x, m.y - .2, '-' + Math.round(dmg), '#ffd23f'); fx(m.x, m.y + m.h / 2, '#c43b44', 4); beep(180, .06, 'square', .06);
+    if (m.hp <= 0) killMob(m);
+  }
+  function hurtP(dmg, from) {
+    if (P.dead || P.inv_t > 0) return; var def = armorDef(); dmg = Math.max(1, Math.round(dmg * (1 - Math.min(.7, def * .045))));
+    P.hp -= dmg; P.inv_t = .55; P.hurt = .3; P.vx = (P.x > from ? 1 : -1) * 5; P.vy = Math.min(P.vy, -4); vib(30); beep(120, .12, 'sawtooth', .09); popup(P.x, P.y - .3, '-' + dmg, '#ff5a5a');
+    if (P.hp <= 0) { P.hp = 0; P.dead = 1; P.xp = Math.floor(P.xp * .5); showDead(); }
+  }
+  /* ─── частицы, подписи ─── */
+  function fx(x, y, col, n) { if (!SET.part) return; for (var i = 0; i < n; i++) parts.push({ x: x, y: y, vx: (Math.random() - .5) * 5, vy: -Math.random() * 4, life: .5 + Math.random() * .4, c: col, s: .08 + Math.random() * .1 }); if (parts.length > 160) parts.splice(0, parts.length - 160); }
+  var pops = [];
+  function popup(x, y, t, c) { pops.push({ x: x, y: y, t: t, c: c, life: .9 }); }
+  /* ─── действия игрока ─── */
+  function reach(tx, ty) { return Math.hypot(tx + .5 - P.x, ty + .5 - (P.y + .8)) <= 5.6; }
+  function toolFor(b) { var it = heldItem(); if (it && it.tool) return it.tool; return null; }
+  function mineSpeed(b) {
+    var it = heldItem(), s = 1, e = P.inv[P.sel] && P.inv[P.sel].e || 0;
+    if (it && it.tool) { s = it.tool.spd * (1 + e * .22); if (b.t === 0 && b.h < 1.3) s *= 1.5; } else if (it && it.weapon) s = .9; else if (b.t === 0 && b.h < 1.3) s = 2.2;
+    return s;
+  }
+  function canHarvest(b) { var it = heldItem(); var tier = it && it.tool ? it.tool.tier : 0; return tier >= b.t; }
+  function breakBlock(x, y) {
+    var id = gb(x, y), b = B[id]; if (!b || id === 0 || b.liquid || b.h > 1e8) return;
+    var ok = canHarvest(b), drop = b.d;
+    if (ok) {
+      if (b.k === 'leaves') { var r = Math.random(); if (r < .08) dropItem('sapling', 1, x + .5, y + .5); else if (r < .2) dropItem('apple', 1, x + .5, y + .5); else if (r < .32) dropItem('stick', 1 + Math.floor(Math.random() * 2), x + .5, y + .5); }
+      else if (b.k === 'tallgrass') { if (Math.random() < .25) dropItem('seeds', 1, x + .5, y + .5); }
+      else if (b.k === 'chest') { var cs = W.chests[y * TW + x]; if (cs) { cs.forEach(function (s) { if (s) dropItem(s.k, s.n, x + .5, y + .5, s.e); }); delete W.chests[y * TW + x]; net({ k: 'c', i: y * TW + x, v: null }); } dropItem('chest', 1, x + .5, y + .5); drop = null; }
+      else if (drop) dropItem(drop, b.k === 'wheat2' ? 1 : 1 + (b.k === 'copper_ore' ? Math.floor(Math.random() * 3) : 0), x + .5, y + .5);
+      if (b.k === 'wheat2') dropItem('seeds', 1 + Math.floor(Math.random() * 2), x + .5, y + .5);
+      if (b.xp) giveXp(b.xp);
+    }
+    fx(x + .5, y + .5, b.c || '#aaa', 7); beep(b.t > 0 ? 220 : 160, .05, 'square', .05);
+    if (b.k === 'grass' && Math.random() < 0) {}
+    sb(x, y, 0);
+  }
+  function placeAt(tx, ty) {
+    var s = P.inv[P.sel]; if (!s) return false; var it = IT[s.k]; if (!reach(tx, ty)) return false;
+    var cur = B[gb(tx, ty)];
+    if (it.seeds) { if (gb(tx, ty) === 0 && (gb(tx, ty + 1) === BK.dirt || gb(tx, ty + 1) === BK.grass)) { sb(tx, ty, BK.wheat0); s.n--; if (!s.n) P.inv[P.sel] = null; return true; } return false; }
+    if (it.block == null) return false;
+    if (it.k === 'sapling') { if (gb(tx, ty) !== 0 || !(gb(tx, ty + 1) === BK.dirt || gb(tx, ty + 1) === BK.grass)) return false; }
+    if (!(cur.k === 'air' || cur.liquid || /^(tallgrass|flower|mushroom|glowcap|web)$/.test(cur.k))) return false;
+    var blk = B[it.block];
+    if (blk.s === 1 || blk.k === 'bench' || blk.k === 'furnace') { var tb = { x: tx + .5, y: ty, w: 1, h: 1 }; if (blk.s === 1 && (ov(P, tb, -.05) || mobs.some(function (m) { return ov(m, tb, -.05); }))) return false; }
+    var nb = [gb(tx - 1, ty), gb(tx + 1, ty), gb(tx, ty - 1), gb(tx, ty + 1)].some(function (q) { return q !== 0 && !B[q].liquid; }) || wallAt(tx, ty);
+    if (!nb) return false;
+    if (/^(torch|flower|tallgrass|mushroom|glowcap|sapling|cactus)$/.test(blk.k) && !SOLID(gb(tx, ty + 1)) && !(blk.k === 'torch' && (SOLID(gb(tx - 1, ty)) || SOLID(gb(tx + 1, ty))))) return false;
+    sb(tx, ty, it.block); s.n--; if (!s.n) P.inv[P.sel] = null; beep(300, .04, 'square', .04); return true;
+  }
+  function eat(s) {
+    var it = IT[s.k]; if (it.heal) { if (P.hp >= 20) return false; P.hp = Math.min(20, P.hp + it.heal); } else if (it.food) { if (P.food >= 20) return false; P.food = Math.min(20, P.food + it.food); if (s.k === 'rotten' && Math.random() < .4) hurtP(1, P.x); } else return false;
+    s.n--; if (!s.n) P.inv[P.sel] = null; beep(420, .08, 'triangle'); fx(P.x, P.y + .3, '#e5484d', 4); return true;
+  }
+  function attackNear(dirx, tx, ty) {
+    var s = P.inv[P.sel], it = s ? IT[s.k] : null, w = it && it.weapon, base = w ? w.dmg : it && it.tool ? it.tool.dmg : 2, cd = w ? w.cd : .5;
+    if (P.cd > 0) return 'cd'; var best = null, bd = 99;
+    mobs.forEach(function (m) { if (MOBS[m.t].npc || m.dead) return; var mx = m.x, my = m.y + m.h / 2, dd = Math.hypot(mx - P.x, my - (P.y + .9)); var rr = 2.5 + m.w * .5; if (dd < rr && (dirx === 0 || (mx - P.x) * dirx > -.3)) { var td = Math.hypot(mx - tx, my - ty); if (td < bd) { bd = td; best = m; } } });
+    if (!best) return null;
+    var e = s && s.e || 0, dmg = base * (1 + e * .18), crit = P.vy > 2 && !P.onG;
+    if (crit) dmg *= 1.4;
+    if (w && w.mace) { var bonus = Math.min(36, Math.max(0, P.fall) * 3.5); if (bonus > 2) { dmg += bonus; shock(best.x, best.y + .8, bonus); P.fall = 0; } }
+    P.cd = cd; P.swing = .25; P.face = best.x > P.x ? 1 : -1; hurtM(best, dmg, 6, P.x); if (crit) popup(best.x, best.y - .8, 'крит!', '#ffe36e');
+    if (s && it.tool) wear(s, 1);
+    return 'hit';
+  }
+  function shock(x, y, p) { fx(x, y, '#ffffff', 22); beep(80, .3, 'sawtooth', .12); mobs.forEach(function (m) { if (!MOBS[m.t].npc && Math.hypot(m.x - x, m.y - y) < 3 && !m.dead) hurtM(m, Math.min(14, 3 + p * .2), 8, x); }); }
+  function wear() {}
+  function shootBow() {
+    var s = P.inv[P.sel], it = s && IT[s.k]; if (!it || !it.bow || P.cd > 0 || !aim) return false; if (count('arrow') < 1) { say('Нет стрел'); P.cd = .4; return true; }
+    take('arrow', 1); var ax = aim.wx - P.x, ay = aim.wy - (P.y + .7), a = Math.atan2(ay - Math.abs(ax) * .035, ax), e = s.e || 0;
+    projs.push({ x: P.x, y: P.y + .7, vx: Math.cos(a) * 17, vy: Math.sin(a) * 17, dmg: it.bow.dmg * (1 + e * .2), g: 7, t: 'arrow', own: 0, life: 4 }); P.cd = it.bow.cd; P.swing = .2; P.face = ax > 0 ? 1 : -1; beep(520, .07, 'triangle'); return true;
+  }
+  function useBlock(tx, ty) {
+    var id = gb(tx, ty), b = B[id]; if (!b.use) return false; if (!reach(tx, ty) && Math.hypot(tx + .5 - P.x, ty + .5 - P.y) > 6.5) { say('Слишком далеко'); return true; }
+    if (b.k === 'chest') { openChest(tx, ty); return true; }
+    if (b.k === 'bench' || b.k === 'furnace') { openInv('craft'); return true; }
+    if (b.k === 'runetable') { openInv('rune'); return true; }
+    if (b.k === 'bed') { P.spawn = { x: tx + .5, y: ty - 1 }; if (dayF() < .45) { S.time = DAYLEN * 1.02; net({ k: 't', v: S.time }); say('Вы выспались. Утро!'); } else say('Точка возрождения сохранена'); save(true); return true; }
+    if (b.k === 'tnt') { sb(tx, ty, 0); tnts.push({ x: tx + .5, y: ty + .5, t: 2 }); beep(900, .2, 'square'); return true; }
+    if (b.k === 'altar') { useAltar(); return true; }
+    return false;
+  }
+  function useAltar() {
+    if (S.boss === 2) { say('Хранитель уже повержен'); return; } if (mobs.some(function (m) { return m.t === 'boss'; })) { say('Хранитель уже здесь!'); return; }
+    var need = { seal_sand: 1, seal_deep: 1, seal_ash: 1 };
+    if (!has(need)) { say('Нужны три печати: Песков, Глубин и Пламени (' + (count('seal_sand') + count('seal_deep') + count('seal_ash')) + '/3)'); return; }
+    spend(need); S.boss = 1; var a = W.altar, m = mkMob('boss', a.x + .5, a.y - 8); mobs.push(m); say('Хранитель Бездны пробуждается!'); beep(70, 1, 'sawtooth', .15); fx(a.x + .5, a.y - 1, '#b36bff', 30); net({ k: 'boss', v: 1 });
+  }
+  function explode(x, y, r) {
+    var a, b; fx(x, y, '#ffb13b', 30); beep(60, .4, 'sawtooth', .15); vib([30, 30, 60]);
+    for (b = -r; b <= r; b++) for (a = -r; a <= r; a++) if (a * a + b * b <= r * r + 1) { var bx = Math.floor(x) + a, by = Math.floor(y) + b, id = gb(bx, by), bl = B[id]; if (id && !bl.liquid && bl.h < 100 && bl.k !== 'spawner' || bl.k === 'spawner') { if (bl.k === 'tnt') tnts.push({ x: bx + .5, y: by + .5, t: .25 + Math.random() * .3 }); if (bl.k !== 'obsidian' || Math.random() < .3) { if (Math.random() < .35 && bl.d) dropItem(bl.d, 1, bx + .5, by + .5); sb(bx, by, 0, 0, 1); } } }
+    mobs.forEach(function (m) { var d = Math.hypot(m.x - x, m.y - y); if (d < r + 1 && !MOBS[m.t].npc) hurtM(m, 24 * (1 - d / (r + 1.5)), 8, x); });
+    var dp = Math.hypot(P.x - x, P.y + .9 - y); if (dp < r + 1.5) hurtP(Math.round(14 * (1 - dp / (r + 2))) + 1, x);
+    for (a = -r - 2; a <= r + 2; a++) fallCheck(Math.floor(x) + a, Math.floor(y) + r + 1); dirtyLight();
+  }
+
+  /* ─── обновление мира ─── */
+  function keyDown(a) { return !!(keys[a[0]] || keys[a[1]] || keys[a[2]]); }
+  function updateP(dt) {
+    if (P.dead) return;
+    P.cd -= dt; P.inv_t -= dt; P.hurt -= dt; P.swing -= dt;
+    var L = hold.l || keyDown(['KeyA', 'ArrowLeft']), Rr = hold.r || keyDown(['KeyD', 'ArrowRight']), J = hold.j || keyDown(['Space', 'KeyW', 'ArrowUp']), D = hold.d || keyDown(['KeyS', 'ArrowDown']);
+    P.wet = inBlk(P, function (b) { return b.k === 'water'; }); P.lad = inBlk(P, function (b) { return b.k === 'ladder'; });
+    var tv = ((Rr ? 1 : 0) - (L ? 1 : 0)) * 4.5 * (P.wet ? .65 : 1); if (tv) P.face = tv > 0 ? 1 : -1;
+    P.vx += (tv - P.vx) * Math.min(1, dt * (P.onG ? 16 : 7));
+    if (J) { if (P.wet) P.vy = Math.max(P.vy - 40 * dt, -4.2); else if (P.lad) P.vy = -4; else if (P.onG) { P.vy = -9.6; P.onG = false; } }
+    if (D) { if (P.lad) P.vy = 4; else if (P.onG) P.drop = .25; }
+    if (P.lad && !J && !D && !P.onG) P.vy = 0; else P.vy = Math.min(P.wet ? 4 : 24, P.vy + (P.wet ? 7 : 28) * dt);
+    P.drop = (P.drop || 0) - dt; var dr = P.drop > 0; P.dropFlag = dr; var save = P.drop; P.drop = dr ? 1 : 0;
+    var wasG = P.onG, vyBefore = P.vy; body(P, dt); P.drop = save;
+    if (!P.onG && vyBefore > 0 && !P.wet && !P.lad) P.fall += P.vy * dt; if (P.wet || P.lad) P.fall = 0;
+    if (P.onG && !wasG && P.fall > 0) { if (P.fall > 3.6) { var fd = Math.ceil((P.fall - 3.6) * 1.15); P.hp -= fd; P.hurt = .3; vib(40); beep(90, .15, 'sawtooth', .1); popup(P.x, P.y, '-' + fd, '#ff5a5a'); if (P.hp <= 0) { P.hp = 0; P.dead = 1; showDead(); } } P.fall = 0; }
+    if (P.onG) P.fall = 0;
+    if (inBlk(P, function (b) { return b.k === 'lava'; })) { P.hp -= dt * 7; P.hurt = .2; P.fall = 0; if (P.hp <= 0) { P.hp = 0; P.dead = 1; showDead(); } }
+    if (inBlk(P, function (b) { return b.hurt; }) && P.inv_t <= 0) hurtP(2, P.x + (Math.random() - .5));
+    if (P.wet && gb(Math.floor(P.x), Math.floor(P.y + .3)) === BK.water) { P.air -= dt; if (P.air < 0) { P.air = 1; P.hp -= 2; P.hurt = .2; if (P.hp <= 0) { P.hp = 0; P.dead = 1; showDead(); } } } else P.air = Math.min(10, P.air + dt * 4);
+    if (Math.abs(P.vx) > .5 && P.onG) P.walk += dt * 9;
+    /* еда и лечение */
+    P.food -= dt * (.02 + Math.abs(P.vx) * .002 + (P.cd > 0 ? .02 : 0)); if (P.food < 0) P.food = 0;
+    P.regen += dt; if (P.regen > 3) { P.regen = 0; if (P.food >= 14 && P.hp < 20) { P.hp++; P.food -= .6; } else if (P.food <= 0 && P.hp > 1 + (SET.diff === 2 ? -1 : 0)) { P.hp--; P.hurt = .2; if (P.hp <= 0) { P.hp = 0; P.dead = 1; showDead(); } } }
+    P.x = Math.max(1.5, Math.min(TW - 1.5, P.x));
+  }
+  function updateAim(dt) {
+    if (!aim || !aim.down || P.dead || uiOpen) { P.mineT = 0; P.mineX = -1; return; }
+    aim.wx = camx + aim.px / ts; aim.wy = camy + aim.py / ts; aim.dur += dt;
+    var tx = Math.floor(aim.wx), ty = Math.floor(aim.wy), s = P.inv[P.sel], it = s ? IT[s.k] : null, dirx = aim.wx > P.x ? 1 : -1, first = aim.first; aim.first = false;
+    if (first) { var npc = mobs.filter(function (m) { return MOBS[m.t].npc && Math.abs(aim.wx - m.x) < .9 && aim.wy > m.y - .3 && aim.wy < m.y + m.h + .3; })[0]; if (npc) { if (Math.hypot(npc.x - P.x, npc.y - P.y) < 6) openTrade(npc); else say('Подойдите ближе'); aim.down = false; return; } }
+    if (it && it.bow) { P.face = dirx; if (P.cd <= 0) shootBow(); return; }
+    if (it && (it.food || it.heal)) { if (first) eat(s); return; }
+    if (it && it.block != null || (it && it.seeds)) { var tb = B[gb(tx, ty)]; if (tb.k === 'air' || tb.liquid || /^(tallgrass|flower|mushroom|glowcap|web)$/.test(tb.k)) { aim.pt = (aim.pt || 0) - dt; if (first || aim.pt <= 0) { placeAt(tx, ty); aim.pt = .17; P.face = dirx; P.swing = .15; } P.mineT = 0; return; } }
+    if (!(it && it.block != null)) { var r = attackNear(dirx, aim.wx, aim.wy); if (r) { P.mineT = 0; return; } }
+    var id = gb(tx, ty), b = B[id];
+    if (!id || b.liquid || b.h > 1e8 || !reach(tx, ty)) { P.mineT = 0; P.mineX = -1; return; }
+    if (b.use && aim.dur < .4) return;
+    if (P.mineX !== tx || P.mineY !== ty) { P.mineX = tx; P.mineY = ty; P.mineT = 0; if (!canHarvest(b)) { say('Нужна кирка получше'); } }
+    P.face = dirx; P.swing = Math.max(P.swing, .12);
+    var need = b.h / mineSpeed(b); if (!canHarvest(b)) need *= 3.2; P.mineT += dt; P.mineN = P.mineT / need; aim.sf = (aim.sf || 0) - dt; if (aim.sf <= 0) { aim.sf = .18; beep(140 + Math.random() * 60, .03, 'square', .03); fx(tx + .5, ty + .5, b.c || '#aaa', 1); }
+    if (P.mineT >= need) { breakBlock(tx, ty); P.mineT = 0; P.mineX = -1; }
+  }
+  function updateWorld(dt) {
+    S.time += dt; if (mp && mp.host) { netT -= dt; }
+    var i, m;
+    for (i = mobs.length - 1; i >= 0; i--) {
+      m = mobs[i]; var d = MOBS[m.t]; if (m.dead) { mobs.splice(i, 1); continue; }
+      if (Math.abs(m.x - P.x) > 70 && !d.npc) { mobs.splice(i, 1); continue; }
+      if (Math.abs(m.x - P.x) < 60 || d.boss) {
+        mobAI(m, dt); if (m.dead) { mobs.splice(i, 1); continue; }
+        var wet = inBlk(m, function (b) { return b.k === 'water'; });
+        if (d.ghost) { body(m, dt, true); } else {
+          if (!d.fly) m.vy = Math.min(20, m.vy + (wet ? 6 : 28) * dt); if (wet) { m.vy = Math.min(m.vy, 3); if (!d.fly && m.hitX) m.vy = -4; }
+          body(m, dt); if (d.fly && (m.onG || m.hitX)) { m.vy = -2; }
+        }
+        if (inBlk(m, function (b) { return b.k === 'lava'; })) { m.hp -= dt * 12; if (m.hp <= 0) killMob(m, true); }
+        if (m.y > TH - 3) m.dead = 1;
+      }
+    }
+    for (i = drops.length - 1; i >= 0; i--) {
+      var o = drops[i]; o.age += dt; var ob = { x: o.x, y: o.y - .15, w: .3, h: .3, vx: o.vx, vy: o.vy }; ob.vy = Math.min(14, ob.vy + 24 * dt); ob.vx *= (1 - Math.min(1, dt * 3)); body(ob, dt); o.x = ob.x; o.y = ob.y + .15; o.vx = ob.vx; o.vy = ob.vy;
+      var dd = Math.hypot(P.x - o.x, P.y + .9 - o.y);
+      if (!P.dead && o.age > .45 && dd < 2.4) { var tgt = Math.max(.1, dd); o.vx += (P.x - o.x) / tgt * 28 * dt; o.vy += (P.y + .9 - o.y) / tgt * 28 * dt - 20 * dt; if (dd < .7) { var left = addItem(o.k, o.n, o.e); if (left < o.n) { beep(700, .04, 'triangle', .04); say('+' + (o.n - left) + ' ' + IT[o.k].n); } if (left <= 0) { drops.splice(i, 1); continue; } o.n = left; o.age = 0; } }
+      if (o.age > 400 || o.y > TH) drops.splice(i, 1);
+    }
+    for (i = projs.length - 1; i >= 0; i--) {
+      var p = projs[i]; p.life -= dt; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.life <= 0 || SOLID(gb(Math.floor(p.x), Math.floor(p.y)))) { if (p.t === 'fire') fx(p.x, p.y, '#ff8a2a', 5); projs.splice(i, 1); continue; }
+      if (p.own) { if (!P.dead && Math.abs(P.x - p.x) < .4 && p.y > P.y && p.y < P.y + P.h) { hurtP(p.dmg, p.x - Math.sign(p.vx)); projs.splice(i, 1); } }
+      else { for (var q = 0; q < mobs.length; q++) { var mm = mobs[q]; if (!MOBS[mm.t].npc && !mm.dead && Math.abs(mm.x - p.x) < mm.w / 2 + .15 && p.y > mm.y - .1 && p.y < mm.y + mm.h + .1) { hurtM(mm, p.dmg, 4, p.x - Math.sign(p.vx)); projs.splice(i, 1); break; } } }
+    }
+    for (i = tnts.length - 1; i >= 0; i--) { tnts[i].t -= dt; if (tnts[i].t <= 0) { var tn = tnts.splice(i, 1)[0]; explode(tn.x, tn.y, 3.3); } }
+    for (i = parts.length - 1; i >= 0; i--) { var pt = parts[i]; pt.life -= dt; pt.vy += 14 * dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (pt.life <= 0) parts.splice(i, 1); }
+    for (i = pops.length - 1; i >= 0; i--) { pops[i].life -= dt; pops[i].y -= dt * .8; if (pops[i].life <= 0) pops.splice(i, 1); }
+    tickT -= dt; if (tickT <= 0) { tickT = 1; growTick(); spawnTick(); checkFound(); }
+    if (friend) { friend.x += (friend.tx - friend.x) * Math.min(1, dt * 12); friend.y += (friend.ty - friend.y) * Math.min(1, dt * 12); }
+  }
+  function growTick() {
+    var x0 = Math.floor(P.x) - 24, x1 = Math.floor(P.x) + 24, y0 = Math.max(0, Math.floor(P.y) - 18), y1 = Math.min(TH - 1, Math.floor(P.y) + 18), x, y;
+    for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) {
+      var id = gb(x, y); if (id === BK.wheat0 && Math.random() < .03) sb(x, y, BK.wheat1, 1); else if (id === BK.wheat1 && Math.random() < .03) sb(x, y, BK.wheat2, 1);
+      else if (id === BK.sapling && Math.random() < .012) { var h = 4 + Math.floor(Math.random() * 2), i, a, b; for (i = 1; i <= h; i++) sb(x, y - i, BK.log, 1); sb(x, y, BK.log, 1); for (b = -2; b <= 1; b++) for (a = -2; a <= 2; a++) if (Math.abs(a) + Math.abs(b) < 4 && gb(x + a, y - h + b) === 0) sb(x + a, y - h + b, BK.leaves, 1); }
+    }
+  }
+  var STN = { village: 'Деревня', tomb: 'Гробница', igloo: 'Ледяная хижина', tower: 'Башня', sky: 'Небесный остров', wreck: 'Затонувший корабль', ruin: 'Руины', dungeon: 'Подземелье', mine: 'Штольня', geode: 'Кристальная пещера', library: 'Библиотека', citadel: 'Цитадель', fortress: 'Крепость' };
+  function checkFound() { W.structs.forEach(function (s, i) { if (!S.found[i] && Math.hypot(s.x - P.x, s.y - P.y) < 14) { S.found[i] = 1; say('📍 ' + s.n); beep(520, .12, 'triangle'); beep(780, .18, 'triangle'); } }); }
+  function respawn() {
+    P.dead = 0; P.hp = 20; P.food = Math.max(P.food, 14); P.x = P.spawn.x; P.y = P.spawn.y; P.vx = P.vy = 0; P.inv_t = 2; P.fall = 0; closeMsg(); mobs = mobs.filter(function (m) { return MOBS[m.t].npc || MOBS[m.t].calm || MOBS[m.t].boss; }); save(true);
+  }
+
+  /* ─── освещение ─── */
+  function calcLight() {
+    LX = Math.floor(camx) - 12; LY = Math.floor(camy) - 12; LW = Math.ceil(vw / ts) + 26; LH = Math.ceil(vh / ts) + 26;
+    var n = LW * LH, i, x, y, sf = Math.round(15 * (.18 + .82 * dayF())); if (!light || light.length !== n) { light = new Uint8Array(n); } else light.fill(0);
+    var cost = new Uint8Array(n);
+    for (x = 0; x < LW; x++) {
+      var wx = LX + x, open = true, yy = Math.max(0, LY - 1); for (var y2 = 0; y2 < Math.max(0, LY); y2++) { var bb = B[gb(wx, y2)]; if (bb.s === 1 || wallAt(wx, y2)) { open = false; break; } }
+      for (y = 0; y < LH; y++) {
+        var wy = LY + y, id = gb(wx, wy), b = B[id], c = y * LW + x;
+        if (wy < 0) { light[c] = sf; cost[c] = 1; continue; }
+        if (open && (b.s === 1 || wallAt(wx, wy))) open = false;
+        cost[c] = b.s === 1 ? 3 : b.k === 'leaves' ? 2 : b.liquid ? 2 : 1; if (b.l && b.l > light[c]) light[c] = b.l;
+        if (open) light[c] = Math.max(light[c], b.s === 1 ? 0 : sf);
+      }
+    }
+    function src(wx, wy, l) { var a = Math.floor(wx) - LX, b = Math.floor(wy) - LY; if (a >= 0 && b >= 0 && a < LW && b < LH && light[b * LW + a] < l) light[b * LW + a] = l; }
+    var hi = heldItem(); src(P.x, P.y + .6, hi && hi.k === 'torch' ? 13 : 8); if (friend) src(friend.x, friend.y + .6, 6);
+    mobs.forEach(function (m) { var t = m.t; if (t === 'imp') src(m.x, m.y, 10); else if (t === 'boss') src(m.x, m.y + 1, 14); else if (t === 'wraith') src(m.x, m.y, 6); else if (t === 'slime') src(m.x, m.y, 4); }); projs.forEach(function (p) { if (p.t === 'fire') src(p.x, p.y, 9); });
+    for (var it = 0; it < 3; it++) {
+      for (y = 0; y < LH; y++) for (x = 0; x < LW; x++) { var c2 = y * LW + x, v = light[c2], k = cost[c2]; if (x > 0 && light[c2 - 1] - k > v) v = light[c2 - 1] - k; if (y > 0 && light[c2 - LW] - k > v) v = light[c2 - LW] - k; light[c2] = v < 0 ? 0 : v; }
+      for (y = LH - 1; y >= 0; y--) for (x = LW - 1; x >= 0; x--) { var c3 = y * LW + x, v2 = light[c3], k2 = cost[c3]; if (x < LW - 1 && light[c3 + 1] - k2 > v2) v2 = light[c3 + 1] - k2; if (y < LH - 1 && light[c3 + LW] - k2 > v2) v2 = light[c3 + LW] - k2; light[c3] = v2 < 0 ? 0 : v2; }
+    }
+  }
+  /* ─── отрисовка ─── */
+  var BGT = {};
+  function bgTex(wv, x, y) { var id = wv === 0 ? BK.stone : [0, BK.planks, BK.stone, BK.ancient, BK.sandst, BK.cobble][wv] || BK.stone, v = (x * 7 + y * 13) % 3, key = id + '_' + v + '_' + (wv === 0 ? 0 : 1); if (!BGT[key]) { var m = mk(16, 16); m.x.drawImage(blockTex(id, v), 0, 0); m.x.fillStyle = wv === 0 ? 'rgba(6,8,14,.66)' : 'rgba(6,8,14,.5)'; m.x.fillRect(0, 0, 16, 16); BGT[key] = m.c; } return BGT[key]; }
+  function mix2(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
+  function drawSky() {
+    var df = dayF(), ph = (S.time / DAYLEN) % 1, dusk = Math.max(0, 1 - Math.abs(Math.sin(2 * Math.PI * ph)) * 3.2), top = mix2([6, 8, 24], [70, 150, 240], df), bot = mix2([14, 18, 44], [176, 220, 255], df);
+    if (dusk > 0) { bot = mix2(bot, [255, 150, 90], dusk * .75); top = mix2(top, [90, 70, 130], dusk * .4); }
+    var gr = cx.createLinearGradient(0, 0, 0, vh); gr.addColorStop(0, 'rgb(' + top + ')'); gr.addColorStop(1, 'rgb(' + bot + ')'); cx.fillStyle = gr; cx.fillRect(0, 0, vw, vh);
+    if (df < .8) { cx.fillStyle = 'rgba(255,255,255,' + (1 - df) * .85 + ')'; for (var i = 0; i < 70; i++) { var sx = (h2(i, 1, 5) * vw * 1.2 + -camx * 2) % vw, sy = h2(i, 2, 5) * vh * .6; cx.fillRect((sx + vw) % vw, sy, 2, 2); } }
+    var a = ph * Math.PI * 2, sunx = vw * .5 - Math.cos(a) * vw * .42, suny = vh * .55 - Math.sin(a) * vh * .5;
+    if (Math.sin(a) > -.15) { cx.fillStyle = '#ffe9a0'; cx.fillRect(sunx - 16, suny - 16, 32, 32); cx.fillStyle = '#fff6d0'; cx.fillRect(sunx - 10, suny - 10, 20, 20); }
+    var a2 = a + Math.PI, mx = vw * .5 - Math.cos(a2) * vw * .42, my = vh * .55 - Math.sin(a2) * vh * .5; if (Math.sin(a2) > -.15) { cx.fillStyle = '#d8dff0'; cx.fillRect(mx - 12, my - 12, 24, 24); cx.fillStyle = '#b8c0d8'; cx.fillRect(mx - 4, my - 6, 6, 6); cx.fillRect(mx + 3, my + 2, 5, 5); }
+    cx.fillStyle = 'rgba(255,255,255,' + (.35 + df * .4) + ')'; for (var c = 0; c < 7; c++) { var cxp = ((h2(c, 3, 9) * 1600 + S.time * 6 - camx * ts * .3) % (vw + 240)) - 120, cyp = 30 + h2(c, 4, 9) * vh * .22; cx.fillRect(cxp, cyp, 90, 14); cx.fillRect(cxp + 14, cyp - 10, 52, 12); }
+    var bm = biomeAt(Math.floor(camx + vw / ts / 2)), hc = bm === 'snow' ? [210, 225, 245] : bm === 'desert' ? [214, 170, 110] : [70, 120, 90], hcol = mix2([10, 14, 26], hc, .25 + df * .6);
+    cx.fillStyle = 'rgb(' + hcol + ')'; var base = (W.surf[Math.floor(camx + vw / ts / 2)] - camy) * ts;
+    cx.beginPath(); cx.moveTo(0, vh); for (var x = 0; x <= vw; x += 16) { var wx = camx * .5 + x / ts * .5; cx.lineTo(x, base - 40 - (vnoise(wx / 6, 0, W.seed + 4) - .5) * 160 * (ts / 32)); } cx.lineTo(vw, vh); cx.fill();
+  }
+  function drawTiles() {
+    var x0 = Math.floor(camx), y0 = Math.floor(camy), nx = Math.ceil(vw / ts) + 1, ny = Math.ceil(vh / ts) + 1, x, y, t = performance.now() / 1000;
+    for (y = y0; y < y0 + ny + 1; y++) for (x = x0; x < x0 + nx + 1; x++) {
+      if (y < 0 || y >= TH || x < 0 || x >= TW) continue; var id = W.g[y * TW + x], sx = Math.floor((x - camx) * ts), sy = Math.floor((y - camy) * ts), s = ts + 1, v = (x * 7 + y * 13) % 3, b = B[id];
+      if (id === 0 || !(b.s === 1) || b.glassy) { var wv = W.wall[y * TW + x]; if (wv) cx.drawImage(bgTex(wv, x, y), sx, sy, s, s); else if (y > W.surf[x] + 1) cx.drawImage(bgTex(0, x, y), sx, sy, s, s); }
+      if (id === 0) continue;
+      if (b.liquid) {
+        var above = gb(x, y - 1), sw = Math.floor((x + 1 - camx) * ts) - sx, sh = Math.floor((y + 1 - camy) * ts) - sy;
+        if (b.k === 'water') { cx.fillStyle = 'rgba(40,110,210,.55)'; cx.fillRect(sx, sy, sw, sh); if (!B[above].liquid) { cx.fillStyle = 'rgba(190,225,255,.7)'; cx.fillRect(sx, sy + Math.sin(t * 2 + x) * 1.5 + 2, sw, 3); } }
+        else { cx.fillStyle = '#ff6a1f'; cx.fillRect(sx, sy, s, s); cx.fillStyle = 'rgba(255,210,100,.8)'; var o = Math.floor((Math.sin(t * 2 + x * 1.7 + y) + 1) * ts * .22); cx.fillRect(sx + o, sy + ts * .3, ts * .3, ts * .2); cx.fillStyle = 'rgba(255,240,170,.9)'; if (!B[above].liquid) cx.fillRect(sx, sy, s, 3); }
+        continue;
+      }
+      var tex = blockTex(id, b.k === 'flower' ? (x * 5 + y) % 4 : v);
+      if (b.k === 'platform') cx.drawImage(tex, 0, 0, 16, 16, sx, sy, s, s); else cx.drawImage(tex, 0, 0, 16, 16, sx, sy, s, s);
+    }
+    var tx = P.mineX, ty = P.mineY;
+    if (tx >= 0 && P.mineT > 0 && aim && aim.down) { var pr = Math.min(1, P.mineN || 0), sx2 = Math.floor((tx - camx) * ts), sy2 = Math.floor((ty - camy) * ts); cx.fillStyle = 'rgba(0,0,0,' + pr * .5 + ')'; cx.fillRect(sx2, sy2, ts, ts); cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2; cx.strokeRect(sx2 + 1, sy2 + 1, ts - 2, ts - 2); }
+  }
+  function drawHuman(ox, oy, q, o) {
+    var w = Math.sin(o.walk || 0) * 4 * q, f = o.face || 1, sw = o.swing > 0 ? Math.sin((.25 - o.swing) / .25 * 3.14) : 0, A = o.arm || [];
+    function r(x, y, w2, h2, c) { cx.fillStyle = c; cx.fillRect(Math.round(ox + x * q), Math.round(oy + y * q), Math.max(1, Math.round(w2 * q)), Math.max(1, Math.round(h2 * q))); }
+    var pants = A[2] || o.pants, shirt = A[1] || o.shirt, hat = A[0];
+    cx.fillStyle = pants; cx.fillRect(Math.round(ox - 3 * q), Math.round(oy + 20 * q + Math.max(0, w) * .1), 3 * q, 9 * q - Math.max(0, w) * .3); cx.fillRect(Math.round(ox), Math.round(oy + 20 * q + Math.max(0, -w) * .1), 3 * q, 9 * q - Math.max(0, -w) * .3);
+    r(-3, 28, 3, 1, '#2a2a30'); r(0, 28, 3, 1, '#2a2a30');
+    r(-3, 8, 6, 12, shirt); r(-3, 8, 6, 1, shade(shirt.charAt(0) === '#' ? shirt : '#888888', 1.2));
+    var back = f > 0 ? -5 : 3; r(back, 9 + w * .1, 2, 10, o.skin === '#eee' ? '#ddd' : shade(shirt.charAt(0) === '#' ? shirt : '#888888', .8));
+    var ang = (f > 0 ? 1 : -1) * (sw ? -1.8 * sw : 0), ax = f > 0 ? 3 : -5;
+    cx.save(); cx.translate(ox + (f > 0 ? 4 : -4) * q, oy + 9 * q); cx.rotate(ang * f); r(-1 + (f > 0 ? 0 : 0) - 0, -1, 2, 10, o.skin || '#e0b08a'); if (o.item) { cx.imageSmoothingEnabled = false; var ic2 = o.item; cx.save(); cx.translate(0, 9 * q); cx.scale(f, 1); cx.drawImage(ic2, -1 * q, -9 * q, 10 * q, 10 * q); cx.restore(); } cx.restore();
+    r(-4, 0, 8, 8, o.skin || '#e0b08a'); if (o.hair) { r(-4, 0, 8, 3, o.hair); r(f > 0 ? -4 : 2, 0, 2, 6, o.hair); }
+    if (hat) { r(-4.5, -.5, 9, 4, hat); r(-4.5, 3, 2, 3, hat); r(2.5, 3, 2, 3, hat); }
+    r(f > 0 ? 1 : -3, 3, 2, 2, o.eye || '#222'); if (o.mouth) r(f > 0 ? 1 : -3, 6, 3, 1, o.mouth);
+  }
+  function drawMob(m, sx, sy, q) {
+    var d = m.t, ox = sx, oy = sy, f = m.face, t = m.anim, hurtF = m.hurt > 0;
+    function r(x, y, w2, h2, c) { cx.fillStyle = c; cx.fillRect(Math.round(ox + x * q), Math.round(oy + y * q), Math.max(1, Math.round(w2 * q)), Math.max(1, Math.round(h2 * q))); }
+    var w = m.onG ? Math.sin(t) * 3 : 0;
+    switch (d) {
+      case 'zombie': drawHuman(ox, oy, q, { skin: '#6fa060', shirt: '#3b6a8a', pants: '#2c3a6a', walk: t * .7, face: f, hair: '#3a5a34', eye: '#1a1a1a', swing: 0, mouth: '#3a2a2a' }); r(f > 0 ? 3 : -9, 8, 6, 2, '#6fa060'); break;
+      case 'skeleton': drawHuman(ox, oy, q, { skin: '#e8e6dc', shirt: '#cfccbf', pants: '#bfbcaf', walk: t * .7, face: f, eye: '#222', mouth: '#222' }); r(f > 0 ? 5 : -9, 6, 4, 16, '#b98450'); r(f > 0 ? 6 : -9, 6, 1, 16, '#e8e8f0'); break;
+      case 'villager': drawHuman(ox, oy, q, { skin: '#d9a47a', shirt: { farmer: '#7c5a2a', smith: '#4a4a52', hunter: '#3f6a3a', sage: '#6a3a8a' }[m.job] || '#7c5a2a', pants: '#4a3a2a', walk: t * .5, face: f, hair: '#5a3a22', eye: '#222' }); r(f > 0 ? 0 : -3, 4, 3, 4, '#c08a60'); break;
+      case 'knight': drawHuman(ox, oy, q, { skin: '#4d3b44', shirt: '#3a2f3a', pants: '#2a222a', walk: t * .6, face: f, eye: '#ff5a7a', arm: ['#5a4452', '#4a3a4a', '#3a2f3a'] }); r(f > 0 ? 5 : -9, 4, 3, 18, '#9aa0ab'); r(f > 0 ? 4 : -10, 22, 5, 2, '#5a4452'); break;
+      case 'spider': r(-7, 3, 14, 6, '#2a2430'); r(f > 0 ? 3 : -8, 1, 5, 5, '#1c1822'); r(f > 0 ? 6 : -7, 3, 1, 1, '#ff3b3b'); r(f > 0 ? 4 : -6, 3, 1, 1, '#ff3b3b'); for (var i = 0; i < 4; i++) { var l = Math.sin(t + i) * 1.5; r(-7 + i * 3, 8, 1, 4 + l, '#2a2430'); r(-7 + i * 3 - 1, 11 + l, 2, 1, '#2a2430'); } r(-6, 4, 12, 2, '#4a3a58'); break;
+      case 'slime': var sq = m.onG ? 0 : 1.5; r(-7, 3 - sq, 14, 9 + sq, 'rgba(90,220,120,.85)'); r(-5, 1 - sq, 10, 3, 'rgba(120,240,150,.85)'); r(-4, 5, 3, 3, '#14502a'); r(2, 5, 3, 3, '#14502a'); r(-3, 9, 6, 1, '#14502a'); break;
+      case 'bat': var fl = Math.sin(t * 2.5) * 4; r(-2, 3, 4, 4, '#3a2c4a'); r(-9, 2 + fl * .3, 7, 3 + fl * .3, '#2a1f38'); r(2, 2 + fl * .3, 7, 3 + fl * .3, '#2a1f38'); r(-1, 4, 1, 1, '#ff5a5a'); r(1, 4, 1, 1, '#ff5a5a'); r(-2, 1, 1, 2, '#3a2c4a'); r(1, 1, 1, 2, '#3a2c4a'); break;
+      case 'scorpion': r(-8, 5, 12, 5, '#c79c58'); r(f > 0 ? 3 : -8, 3, 6, 5, '#b88a48'); r(f > 0 ? -9 : 6, 0, 3, 7, '#c79c58'); r(f > 0 ? -9 : 7, -2, 3, 3, '#8a3a2a'); for (var j = 0; j < 4; j++) r(-6 + j * 3, 10, 1, 2 + (j % 2), '#8d6a38'); r(f > 0 ? 8 : -9, 3, 3, 2, '#a97a38'); r(f > 0 ? 7 : -5, 5, 1, 1, '#222'); break;
+      case 'wraith': var fl2 = Math.sin(t * .6) * 1.5; r(-5, 2 + fl2, 10, 14, 'rgba(120,90,200,.75)'); r(-4, 0 + fl2, 8, 6, 'rgba(160,130,240,.85)'); for (var k = 0; k < 4; k++) r(-5 + k * 3, 16 + fl2 + (k % 2), 3, 4 - (k % 2), 'rgba(120,90,200,.6)'); r(f > 0 ? 0 : -3, 3 + fl2, 3, 2, '#e6fffd'); break;
+      case 'imp': var fl3 = Math.sin(t * 1.8) * 3; r(-4, 4, 8, 9, '#c43b3b'); r(-3, 0, 6, 5, '#d94a4a'); r(-4, -2, 2, 3, '#4a1a1a'); r(2, -2, 2, 3, '#4a1a1a'); r(-10, 4 + fl3 * .4, 6, 3, '#7a1f2a'); r(4, 4 + fl3 * .4, 6, 3, '#7a1f2a'); r(f > 0 ? 0 : -3, 2, 3, 2, '#ffd23f'); r(-2, 13, 1, 3, '#7a1f2a'); r(1, 13, 1, 3, '#7a1f2a'); break;
+      case 'hen': r(-4, 3, 8, 6, '#f1ede0'); r(f > 0 ? 2 : -5, 0, 4, 4, '#f1ede0'); r(f > 0 ? 5 : -6, 1, 2, 1, '#ffb13b'); r(f > 0 ? 3 : -4, 0, 1, 1, '#222'); r(f > 0 ? 3 : -4, -1, 2, 1, '#e5484d'); r(-1, 9, 1, 2 + (w > 0 ? 1 : 0), '#ffb13b'); r(1, 9, 1, 2 + (w < 0 ? 1 : 0), '#ffb13b'); r(f > 0 ? -5 : 4, 3, 2, 4, '#d8d4c4'); break;
+      case 'sheep': r(-8, 2, 16, 9, '#f0ede4'); r(-7, 1, 14, 2, '#fffdf4'); r(f > 0 ? 5 : -10, 3, 5, 5, '#4a3a2a'); r(f > 0 ? 7 : -9, 4, 1, 1, '#fff'); r(-6, 11, 2, 4 + (w > 0 ? 1 : 0), '#3a2f28'); r(-2, 11, 2, 4 + (w < 0 ? 1 : 0), '#3a2f28'); r(2, 11, 2, 4 + (w > 0 ? 1 : 0), '#3a2f28'); r(5, 11, 2, 4 + (w < 0 ? 1 : 0), '#3a2f28'); break;
+      case 'boss': var pu = Math.sin(t * .5) * 2; r(-16, 0 + pu, 32, 32, '#1c1030'); r(-14, 2 + pu, 28, 28, '#2e1a52'); r(-12, 4 + pu, 24, 24, '#43267a'); r(-8, 10 + pu, 16, 10, '#0c0618'); r(-5, 12 + pu, 3, 5, '#ff4fd8'); r(2, 12 + pu, 3, 5, '#ff4fd8'); r(-1, 22 + pu, 2, 4, '#b36bff'); for (var s2 = 0; s2 < 6; s2++) { var an = t * .25 + s2 * 1.05; r(Math.cos(an) * 21 - 2, 16 + Math.sin(an) * 21 - 2 + pu, 4, 4, '#b36bff'); } r(-18, -2 + pu, 4, 8, '#7d4fe0'); r(14, -2 + pu, 4, 8, '#7d4fe0'); break;
+      default: r(-5, 0, 10, 14, '#f0f');
+    }
+    if (hurtF) { cx.fillStyle = 'rgba(255,60,60,.38)'; cx.fillRect(Math.round(ox - m.w * ts / 2), Math.round(oy), Math.round(m.w * ts), Math.round(m.h * ts)); }
+    if (m.burn && d !== 'x') { cx.fillStyle = 'rgba(255,150,40,.4)'; cx.fillRect(Math.round(ox - m.w * ts / 2), Math.round(oy), Math.round(m.w * ts), Math.round(m.h * ts * .6)); }
+    if (m.hp < m.max && !MOBS[d].npc && !MOBS[d].boss) { var bw = Math.max(18, m.w * ts); cx.fillStyle = 'rgba(0,0,0,.6)'; cx.fillRect(ox - bw / 2, oy - 7, bw, 4); cx.fillStyle = '#e5484d'; cx.fillRect(ox - bw / 2, oy - 7, bw * Math.max(0, m.hp / m.max), 4); }
+    if (MOBS[d].npc) { cx.fillStyle = 'rgba(0,0,0,.5)'; var nm = TRADES[m.job][0]; cx.font = '600 ' + Math.round(ts * .32) + 'px sans-serif'; cx.textAlign = 'center'; var tw = cx.measureText(nm).width + 8; cx.fillRect(ox - tw / 2, oy - ts * .5, tw, ts * .38); cx.fillStyle = '#ffd23f'; cx.fillText(nm, ox, oy - ts * .2); }
+  }
+  function itemIcon(k) { var it = IT[k]; if (!it) return null; var key = '_c' + k; if (!ICONU[key]) ICONU[key] = it.block != null ? blockTex(it.block, 0) : paintItem(it.draw || ['lump', '#888']); return ICONU[key]; }
+  function drawFrame() {
+    var q = ts / 16, i;
+    drawSky(); drawTiles();
+    drops.forEach(function (o) { var ic3 = itemIcon(o.k); if (!ic3) return; var bob = Math.sin(o.age * 4 + o.x) * .05; cx.drawImage(ic3, 0, 0, 16, 16, Math.round((o.x - camx - .22) * ts), Math.round((o.y - camy - .35 + bob) * ts), ts * .44, ts * .44); });
+    tnts.forEach(function (tn) { var bl = Math.floor(tn.t * 6) % 2; cx.drawImage(blockTex(BK.tnt, 0), 0, 0, 16, 16, Math.round((tn.x - .5 - camx) * ts), Math.round((tn.y - .5 - camy) * ts), ts + 1, ts + 1); if (bl) { cx.fillStyle = 'rgba(255,255,255,.7)'; cx.fillRect(Math.round((tn.x - .5 - camx) * ts), Math.round((tn.y - .5 - camy) * ts), ts, ts); } });
+    mobs.forEach(function (m) { var sx = (m.x - camx) * ts, sy = (m.y - camy) * ts; if (sx < -80 || sx > vw + 80 || sy < -80 || sy > vh + 80) return; var big = MOBS[m.t].boss ? 1 : 1; var qq = ts / 16, off = 0; if (m.t === 'boss') { qq = ts / 16 * 2.2 / 2; } drawMob(m, sx, sy + (m.t === 'boss' ? 0 : 0), qq); });
+    if (friend) { var fq = q; drawHuman((friend.x - camx) * ts, (friend.y - camy) * ts, fq, { skin: '#e0b08a', shirt: '#c4503a', pants: '#3a3a5a', hair: '#222', walk: friend.walk || 0, face: friend.face || 1, arm: friend.arm, item: friend.item ? itemIcon(friend.item) : null, swing: 0 }); cx.fillStyle = 'rgba(0,0,0,.55)'; cx.font = '600 ' + Math.round(ts * .34) + 'px sans-serif'; cx.textAlign = 'center'; var nn = friend.name || 'Друг', nw = cx.measureText(nn).width + 10; cx.fillRect((friend.x - camx) * ts - nw / 2, (friend.y - camy) * ts - ts * .55, nw, ts * .4); cx.fillStyle = '#9fffb0'; cx.fillText(nn, (friend.x - camx) * ts, (friend.y - camy) * ts - ts * .24); }
+    if (!P.dead) {
+      var sh = heldItem(), icn = sh ? itemIcon(sh.k) : null;
+      if (P.inv_t > 0 && Math.floor(P.inv_t * 12) % 2) cx.globalAlpha = .45;
+      drawHuman((P.x - camx) * ts, (P.y - camy) * ts + (P.h < 1.9 ? 0 : 0), q, { skin: '#e0b08a', shirt: '#2f9aa8', pants: '#3b4a9a', hair: '#4a2f18', walk: P.walk, face: P.face, arm: P.arm.map(function (s, i) { return s ? IT[s.k].draw[1] : null; }), item: icn, swing: P.swing, mouth: null });
+      cx.globalAlpha = 1; if (P.hurt > 0) { cx.fillStyle = 'rgba(255,60,60,.3)'; cx.fillRect((P.x - P.w / 2 - camx) * ts, (P.y - camy) * ts, P.w * ts, P.h * ts); }
+    }
+    projs.forEach(function (p) { var sx = (p.x - camx) * ts, sy = (p.y - camy) * ts; if (p.t === 'fire') { cx.fillStyle = '#ff8a2a'; cx.fillRect(sx - 5, sy - 5, 10, 10); cx.fillStyle = '#ffe36e'; cx.fillRect(sx - 2, sy - 2, 4, 4); } else { var an = Math.atan2(p.vy, p.vx); cx.save(); cx.translate(sx, sy); cx.rotate(an); cx.fillStyle = '#b98450'; cx.fillRect(-9, -1, 14, 2); cx.fillStyle = '#dfe3ea'; cx.fillRect(5, -2, 4, 4); cx.fillStyle = '#e8e8f0'; cx.fillRect(-10, -2, 4, 4); cx.restore(); } });
+    parts.forEach(function (p) { cx.fillStyle = p.c; cx.globalAlpha = Math.min(1, p.life * 2); cx.fillRect((p.x - camx) * ts, (p.y - camy) * ts, p.s * ts, p.s * ts); }); cx.globalAlpha = 1;
+    /* освещение */
+    if (light) {
+      var cols = Math.ceil(vw / ts) + 3, rows = Math.ceil(vh / ts) + 3, ox = Math.floor(camx) - 1, oy = Math.floor(camy) - 1;
+      if (!lightC || lightC.width !== cols || lightC.height !== rows) { lightC = document.createElement('canvas'); lightC.width = cols; lightC.height = rows; lightX = lightC.getContext('2d'); }
+      var im = lightX.createImageData(cols, rows), dd = im.data, a, b;
+      for (b = 0; b < rows; b++) for (a = 0; a < cols; a++) { var l = lightAt(ox + a, oy + b), dk = 1 - l / 15, al = Math.pow(dk, 1.35) * .95, k = (b * cols + a) * 4; dd[k] = 3; dd[k + 1] = 4; dd[k + 2] = 12; dd[k + 3] = Math.round(al * 255); }
+      lightX.putImageData(im, 0, 0); cx.imageSmoothingEnabled = true; cx.drawImage(lightC, (ox - camx) * ts + ts / 2 - ts / 2, (oy - camy) * ts, cols * ts, rows * ts); cx.imageSmoothingEnabled = false;
+    }
+    if (P.lava) {} cx.font = '700 ' + Math.round(ts * .42) + 'px sans-serif'; cx.textAlign = 'center';
+    pops.forEach(function (p) { cx.globalAlpha = Math.min(1, p.life * 2); cx.fillStyle = '#000'; cx.fillText(p.t, (p.x - camx) * ts + 1, (p.y - camy) * ts + 1); cx.fillStyle = p.c; cx.fillText(p.t, (p.x - camx) * ts, (p.y - camy) * ts); }); cx.globalAlpha = 1;
+    if (aim && aim.down && !uiOpen && !P.dead) { var tx = Math.floor(aim.wx), ty = Math.floor(aim.wy); cx.strokeStyle = reach(tx, ty) ? 'rgba(255,255,255,.7)' : 'rgba(255,90,90,.6)'; cx.lineWidth = 2; cx.strokeRect((tx - camx) * ts + 1, (ty - camy) * ts + 1, ts - 2, ts - 2); }
+    if (P.wet && gb(Math.floor(P.x), Math.floor(P.y + .3)) === BK.water) { cx.fillStyle = 'rgba(30,80,170,.25)'; cx.fillRect(0, 0, vw, vh); }
+    if (P.hurt > 0) { cx.fillStyle = 'rgba(200,0,0,' + P.hurt * .5 + ')'; cx.fillRect(0, 0, vw, vh); }
+  }
+
+  /* ─── интерфейс ─── */
+  var hud = el('canvas', 'cf-hud'), hbar = el('div', 'cf-bar'), ctl = el('div', 'cf-ctl'), top = el('div', 'cf-top'), panel = null, chatBox = el('div', 'cf-chat'), bossBar = el('div', 'cf-boss'), info = el('div', 'cf-info');
+  saveEl = el('div', 'cf-save'); ui.appendChild(hud); ui.appendChild(top); ui.appendChild(info); ui.appendChild(chatBox); ui.appendChild(bossBar); ui.appendChild(hbar); ui.appendChild(ctl); ui.appendChild(saveEl);
+  function mkBtn(cls, html, fn) { var b = el('button', cls, html); b.onclick = fn; return b; }
+  var invBtn = mkBtn('cf-ib', '🎒', function () { uiOpen === 'inv' ? closeUI() : openInv('inv'); }), chatBtn = mkBtn('cf-ib', '💬', function () { uiOpen === 'chat' ? closeUI() : openChat(); }), menuBtn = mkBtn('cf-ib', '⚙', function () { uiOpen === 'menu' ? closeUI() : openMenu(); });
+  top.appendChild(invBtn); top.appendChild(chatBtn); top.appendChild(menuBtn);
+  function holdBtn(label, key, cls) {
+    var b = el('button', 'cf-cb ' + (cls || ''), label); b.setAttribute('aria-label', key);
+    function on(e) { e.preventDefault(); hold[key] = 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (x) {} }
+    function off(e) { hold[key] = 0; b.classList.remove('on'); }
+    b.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { b.addEventListener(n, off); }); b.addEventListener('contextmenu', function (e) { e.preventDefault(); }); return b;
+  }
+  function buildCtl() {
+    ctl.innerHTML = ''; var l = el('div', 'cf-cl'), r = el('div', 'cf-cr'); l.appendChild(holdBtn('◀', 'l')); l.appendChild(holdBtn('▶', 'r')); r.appendChild(holdBtn('▼', 'd', 'sm')); r.appendChild(holdBtn('▲', 'j'));
+    if (SET.swap) { ctl.appendChild(r); ctl.appendChild(l); } else { ctl.appendChild(l); ctl.appendChild(r); }
+  }
+  buildCtl();
+  var hbSig = '';
+  function slotEl(s, cls) {
+    var d = el('div', 'cf-sl ' + (cls || '')); if (s && IT[s.k]) { var im = el('i'); im.style.backgroundImage = 'url(' + iconURL(s.k) + ')'; d.appendChild(im); if (s.n > 1) d.appendChild(el('b', '', s.n)); if (s.e) { d.classList.add('ench'); d.appendChild(el('u', '', '★' + s.e)); } d.title = IT[s.k].n; } return d;
+  }
+  function refreshBar() {
+    var sig = P.sel + '|' + P.inv.slice(0, 9).map(function (s) { return s ? s.k + s.n + (s.e || '') : '-'; }).join(','); if (sig === hbSig) return; hbSig = sig; hbar.innerHTML = '';
+    for (var i = 0; i < 9; i++) (function (i) { var d = slotEl(P.inv[i], i === P.sel ? 'sel' : ''); d.onclick = function () { P.sel = i; hbSig = ''; var s = P.inv[i]; if (s) say(IT[s.k].n); }; hbar.appendChild(d); })(i);
+  }
+  function drawHud() {
+    var k = 2, w = 10 * 9 * k + 4, h = 52 * k / 2 + 8; var sc = Math.min(1.6, Math.max(1, (vw - 120) / 190)); hud.width = 200 * dpr; hud.height = 60 * dpr; hud.style.width = '200px'; hud.style.height = '60px'; var x = hud.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.imageSmoothingEnabled = false;
+    function heart(px, py, full) { x.fillStyle = '#2a0a10'; x.fillRect(px, py + 1, 9, 7); x.fillRect(px + 1, py, 3, 1); x.fillRect(px + 5, py, 3, 1); x.fillStyle = full === 2 ? '#e5484d' : full === 1 ? '#e5484d' : '#4a2028'; x.fillRect(px + 1, py + 1, 3, 2); x.fillRect(px + 5, py + 1, 3, 2); x.fillRect(px + 1, py + 3, 7, 2); x.fillRect(px + 2, py + 5, 5, 1); x.fillRect(px + 3, py + 6, 3, 1); if (full === 1) { x.fillStyle = '#4a2028'; x.fillRect(px + 5, py + 1, 4, 6); } if (full) { x.fillStyle = '#ffa5a8'; x.fillRect(px + 2, py + 1, 1, 1); } }
+    for (var i = 0; i < 10; i++) { var v = P.hp - i * 2; heart(i * 10 + 2, 2, v >= 2 ? 2 : v >= 1 ? 1 : 0); }
+    for (var j = 0; j < 10; j++) { var f = P.food - j * 2, px2 = j * 10 + 2; x.fillStyle = '#2a1608'; x.fillRect(px2, 14, 9, 8); x.fillStyle = f >= 2 ? '#d9873a' : f >= 1 ? '#a8642a' : '#4a3018'; x.fillRect(px2 + 1, 15, 7, 6); if (f >= 1) { x.fillStyle = '#f5c27a'; x.fillRect(px2 + 2, 16, 2, 2); } }
+    if (P.air < 9.9) for (var a = 0; a < 10; a++) if (a < Math.ceil(P.air)) { x.fillStyle = '#8fd8ff'; x.fillRect(a * 10 + 3, 24, 6, 6); x.fillStyle = '#fff'; x.fillRect(a * 10 + 4, 25, 2, 2); }
+    var need = xpNeed(); x.fillStyle = '#0c1a0c'; x.fillRect(2, 33, 96, 6); x.fillStyle = '#6ee05a'; x.fillRect(3, 34, Math.round(94 * P.xp / need), 4); x.fillStyle = '#fff'; x.font = '700 11px sans-serif'; x.textAlign = 'left'; x.shadowColor = '#000'; x.shadowBlur = 3; x.fillText('Ур. ' + P.lvl, 2, 52); x.fillStyle = '#ffd23f'; x.fillText('🛡' + armorDef(), 50, 52); x.shadowBlur = 0;
+  }
+  function timeStr() { var ph = (S.time / DAYLEN) % 1, hh = Math.floor((ph * 24 + 6) % 24), mm = Math.floor(((ph * 24 + 6) % 1) * 60); return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm; }
+  function updateInfo() {
+    var by = Math.floor(P.y), bm = { snow: 'Снега', forest: 'Лес', plain: 'Равнины', lake: 'Озеро', desert: 'Пустыня', hills: 'Горы' }[biomeAt(Math.floor(P.x))], depth = by < W.surf[Math.floor(P.x)] - 14 ? 'небо' : by >= 145 ? 'Пепельные глубины' : by > W.surf[Math.floor(P.x)] + 8 ? 'под землёй' : bm;
+    info.textContent = timeStr() + ' · ' + depth + (SET.hints ? ' · x' + Math.floor(P.x) + ' y' + Math.floor(P.y) : '') + (friend ? ' · 👥 ' + (friend.name || 'друг') : '');
+    if (S.boss === 1) { var bm2 = mobs.filter(function (m) { return m.t === 'boss'; })[0]; if (bm2) { bossBar.style.display = 'block'; bossBar.innerHTML = '<span>' + MOBS.boss.n + '</span><i style="width:' + Math.max(0, bm2.hp / bm2.max * 100) + '%"></i>'; } else bossBar.style.display = 'none'; } else bossBar.style.display = 'none';
+  }
+  function say2(t, mine) { chatLog.push({ t: t, ts: Date.now(), me: mine }); if (chatLog.length > 80) chatLog.shift(); renderChatBox(); }
+  function renderChatBox() { var now = Date.now(); chatBox.innerHTML = chatLog.filter(function (c) { return now - c.ts < 9000 || uiOpen === 'chat'; }).slice(-5).map(function (c) { return '<div>' + esc(c.t) + '</div>'; }).join(''); }
+  /* панели */
+  function closeUI() { if (panel) { panel.remove(); panel = null; } uiOpen = null; ctl.style.display = ''; hbar.style.display = ''; }
+  function openPanel(name, cls) { closeUI(); uiOpen = name; if (aim) aim.down = false; panel = el('div', 'cf-panel ' + (cls || '')); var close = mkBtn('cf-x', '✕', closeUI); panel.appendChild(close); ui.appendChild(panel); return panel; }
+  var invSel = -1, invTab = 'inv', chestAt = -1, tradeNpc = null;
+  function tabs(p, cur) { var t = el('div', 'cf-tabs'); [['inv', 'Рюкзак'], ['craft', 'Создание'], ['rune', 'Руны']].forEach(function (x) { var b = el('button', cur === x[0] ? 'on' : '', x[1]); b.onclick = function () { openInv(x[0]); }; t.appendChild(b); }); p.appendChild(t); }
+  function nearBlk(k, r) { var x0 = Math.floor(P.x), y0 = Math.floor(P.y + .9), a, b, id = BK[k]; for (b = -r; b <= r; b++) for (a = -r; a <= r; a++) if (gb(x0 + a, y0 + b) === id) return true; return false; }
+  function chips(need) { return Object.keys(need).map(function (k) { var ok = count(k) >= need[k]; return '<span class="chip' + (ok ? '' : ' no') + '"><i style="background-image:url(' + iconURL(k) + ')"></i>' + need[k] + '</span>'; }).join(''); }
+  function openInv(tab) {
+    invTab = tab || 'inv'; var p = openPanel('inv'); tabs(p, invTab); var c = el('div', 'cf-pc'); p.appendChild(c);
+    if (invTab === 'inv') {
+      var eq = el('div', 'cf-eq'); ['Шлем', 'Нагрудник', 'Поножи'].forEach(function (nm, i) { var s = P.arm[i], d = slotEl(s, 'big'); if (!s) d.appendChild(el('em', '', nm)); d.onclick = function () { if (!s) return; var left = addItem(s.k, 1, s.e); if (left) { say('Нет места'); return; } P.arm[i] = null; openInv('inv'); }; eq.appendChild(d); });
+      eq.appendChild(el('div', 'cf-def', '🛡 защита ' + armorDef() + '<br><small>−' + Math.round(Math.min(.7, armorDef() * .045) * 100) + '% урона</small>')); c.appendChild(eq);
+      var grid = el('div', 'cf-grid'); var order = []; for (var i = 9; i < 36; i++) order.push(i); for (i = 0; i < 9; i++) order.push(i);
+      order.forEach(function (i) { var d = slotEl(P.inv[i], (i === invSel ? 'pick ' : '') + (i < 9 ? 'hb' : '')); d.onclick = function () { if (invSel < 0) { if (P.inv[i]) invSel = i; } else if (invSel === i) invSel = -1; else { var a = P.inv[invSel], b = P.inv[i]; if (a && b && a.k === b.k && IT[a.k].st > 1) { var m2 = Math.min(a.n, IT[a.k].st - b.n); b.n += m2; a.n -= m2; if (!a.n) P.inv[invSel] = null; } else { P.inv[invSel] = b; P.inv[i] = a; } invSel = -1; } hbSig = ''; openInv('inv'); }; grid.appendChild(d); });
+      c.appendChild(grid);
+      var act = el('div', 'cf-act'); if (invSel >= 0 && P.inv[invSel]) { var s = P.inv[invSel], it = IT[s.k]; act.appendChild(el('div', 'cf-nm', esc(it.n) + (s.e ? ' ★' + s.e : '') + (it.armor ? ' · защита ' + it.armor.def : '') + (it.weapon ? ' · урон ' + it.weapon.dmg : '') + (it.tool ? ' · кирка ур.' + it.tool.tier : '') + (it.food ? ' · сытость +' + it.food : '')));
+        var row = el('div', 'cf-row'); if (it.armor) row.appendChild(mkBtn('btn', 'Надеть', function () { var sl = it.armor.slot, old = P.arm[sl]; P.arm[sl] = s; P.inv[invSel] = old; invSel = -1; openInv('inv'); }));
+        row.appendChild(mkBtn('btn', 'Выбросить', function () { dropItem(s.k, s.n, P.x + P.face * .8, P.y + .5, s.e); drops[drops.length - 1].age = -1.5; P.inv[invSel] = null; invSel = -1; hbSig = ''; openInv('inv'); })); act.appendChild(row); } else act.appendChild(el('div', 'cf-nm dim', 'Нажмите предмет, затем другую ячейку — они поменяются местами. Нижний ряд — быстрая панель.')); c.appendChild(act);
+    } else if (invTab === 'craft') {
+      var bn = nearBlk('bench', 5), fn = nearBlk('furnace', 5);
+      c.appendChild(el('div', 'cf-nm dim', (bn ? '✔ верстак рядом' : '✖ верстака нет рядом') + ' · ' + (fn ? '✔ печь рядом' : '✖ печи нет рядом')));
+      var list = el('div', 'cf-list'), rs = REC.map(function (r) { var okSt = !r.st || (r.st === 'bench' ? bn : fn), okRes = has(r.need); return { r: r, ok: okSt && okRes, res: okRes, st: okSt }; }); rs.sort(function (a, b) { return (b.ok ? 2 : b.res ? 1 : 0) - (a.ok ? 2 : a.res ? 1 : 0); });
+      rs.forEach(function (o) { var r = o.r, row = el('div', 'cf-rec' + (o.ok ? '' : ' no')); row.innerHTML = '<div class="cf-out"><i style="background-image:url(' + iconURL(r.out) + ')"></i><b>' + (r.n > 1 ? '×' + r.n : '') + '</b></div><div class="cf-rn"><span>' + esc(IT[r.out].n) + (r.st ? ' <small>(' + (r.st === 'bench' ? 'верстак' : 'печь') + ')</small>' : '') + '</span><div class="chips">' + chips(r.need) + '</div></div>';
+        var b = mkBtn('btn' + (o.ok ? ' main' : ''), 'Создать', function () { if (!o.ok) { say(!o.st ? 'Подойдите к ' + (r.st === 'bench' ? 'верстаку' : 'печи') : 'Не хватает материалов'); return; } if (addItem(r.out, 0) !== 0) {} spend(r.need); var left = addItem(r.out, r.n); if (left) dropItem(r.out, left, P.x, P.y); beep(600, .06, 'triangle'); hbSig = ''; var sc = c.parentNode.querySelector('.cf-list'), st = sc ? sc.scrollTop : 0; openInv('craft'); var l2 = panel.querySelector('.cf-list'); if (l2) l2.scrollTop = st; }); row.appendChild(b); list.appendChild(row); });
+      c.appendChild(list);
+    } else {
+      var s2 = P.inv[P.sel], it2 = s2 ? IT[s2.k] : null; c.appendChild(el('div', 'cf-nm', 'Рунный стол усиливает предмет в руке. Нужны уровни опыта и кристаллы.'));
+      if (!nearBlk('runetable', 6)) c.appendChild(el('div', 'cf-nm dim', '✖ подойдите к рунному столу (создаётся: доски, золото, кристаллы)'));
+      var can = it2 && (it2.tool || it2.weapon || it2.armor || it2.bow); if (!can) c.appendChild(el('div', 'cf-nm dim', 'Возьмите в руку кирку, меч, лук или броню.'));
+      else { var e = s2.e || 0, cost = 2 + e * 2, cr = 1 + e; c.appendChild(el('div', 'cf-nm', esc(it2.n) + ' — уровень усиления ' + e + ' / 3'));
+        if (e >= 3) c.appendChild(el('div', 'cf-nm dim', 'Максимум.')); else { c.appendChild(el('div', 'cf-nm', 'Цена: ' + cost + ' ур. опыта + ' + cr + ' кристалл. (у вас ' + P.lvl + ' ур., ' + count('crystal') + ' кристалл.)')); c.appendChild(mkBtn('btn main', 'Усилить', function () { if (!nearBlk('runetable', 6)) { say('Нет рунного стола рядом'); return; } if (P.lvl < cost || count('crystal') < cr) { say('Не хватает опыта или кристаллов'); return; } P.lvl -= cost; take('crystal', cr); s2.e = e + 1; beep(880, .2, 'triangle'); fx(P.x, P.y, '#b58cff', 18); hbSig = ''; openInv('rune'); })); } }
+    }
+  }
+  function chestSlots() { return W.chests[chestAt]; }
+  function openChest(x, y) {
+    chestAt = y * TW + x; if (!W.chests[chestAt]) { var a = []; for (var i = 0; i < 18; i++) a.push(null); W.chests[chestAt] = a; } renderChest();
+  }
+  function renderChest() {
+    var p = openPanel('chest'), c = el('div', 'cf-pc'), cs = chestSlots(); p.appendChild(c); c.appendChild(el('div', 'cf-nm', 'Сундук — нажмите предмет, чтобы переложить'));
+    var g1 = el('div', 'cf-grid'); cs.forEach(function (s, i) { var d = slotEl(s); d.onclick = function () { if (!s) return; var left = addItem(s.k, s.n, s.e); if (left < s.n) { if (left) s.n = left; else cs[i] = null; net({ k: 'c', i: chestAt, v: cs }); hbSig = ''; renderChest(); } else say('Рюкзак полон'); }; g1.appendChild(d); }); c.appendChild(g1);
+    c.appendChild(el('div', 'cf-nm dim', 'Ваш рюкзак')); var g2 = el('div', 'cf-grid'); var order = []; for (var i = 9; i < 36; i++) order.push(i); for (i = 0; i < 9; i++) order.push(i);
+    order.forEach(function (i) { var s = P.inv[i], d = slotEl(s, i < 9 ? 'hb' : ''); d.onclick = function () { if (!s) return; var j = cs.indexOf(null), it = IT[s.k]; if (it.st > 1) for (var q = 0; q < 18; q++) if (cs[q] && cs[q].k === s.k && cs[q].n + s.n <= it.st) { cs[q].n += s.n; P.inv[i] = null; net({ k: 'c', i: chestAt, v: cs }); hbSig = ''; renderChest(); return; } if (j < 0) { say('Сундук полон'); return; } cs[j] = s; P.inv[i] = null; net({ k: 'c', i: chestAt, v: cs }); hbSig = ''; renderChest(); }; g2.appendChild(d); }); c.appendChild(g2);
+  }
+  function openTrade(npc) {
+    tradeNpc = npc; var T = TRADES[npc.job], p = openPanel('trade'), c = el('div', 'cf-pc'); p.appendChild(c); c.appendChild(el('div', 'cf-nm', '🧑 ' + T[0] + ' — обмен. У вас монет: ' + count('coin')));
+    var list = el('div', 'cf-list'); T[1].forEach(function (o) { var need = o[0], ok = has(need), row = el('div', 'cf-rec' + (ok ? '' : ' no')); row.innerHTML = '<div class="cf-rn"><span>' + esc(IT[o[1]].n) + ' ×' + o[2] + '</span><div class="chips">' + chips(need) + '</div></div>'; var b = mkBtn('btn' + (ok ? ' main' : ''), 'Обменять', function () { if (!has(need)) { say('Не хватает'); return; } spend(need); var left = addItem(o[1], o[2]); if (left) dropItem(o[1], left, P.x, P.y); beep(700, .08, 'triangle'); hbSig = ''; openTrade(npc); }); row.appendChild(b); list.appendChild(row); }); c.appendChild(list);
+  }
+  function openChat() {
+    var p = openPanel('chat'), c = el('div', 'cf-pc'); p.appendChild(c); var lg = el('div', 'cf-clog'); c.appendChild(lg);
+    function fill() { lg.innerHTML = chatLog.length ? chatLog.map(function (m) { return '<div>' + esc(m.t) + '</div>'; }).join('') : '<div class="dim">Сообщений пока нет' + (mp ? '' : '. Чат работает, когда друг подключён.') + '</div>'; lg.scrollTop = 1e6; } fill();
+    var row = el('div', 'cf-row'), f = el('input', 'field'); f.placeholder = 'Сообщение…'; f.maxLength = 200; f.style.marginBottom = '0'; f.style.flex = '1'; var ok = mkBtn('btn main', 'Отправить', send); row.appendChild(f); row.appendChild(ok); c.appendChild(row);
+    function send() { var t = f.value.trim(); if (!t) return; var nm = SET.name || cfg.nick || 'Я'; if (mp) { net({ k: 'chat', x: t, n: nm }); say2(nm + ': ' + t, true); } else say2('Вы: ' + t, true); f.value = ''; fill(); }
+    f.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') send(); });
+  }
+  function showDead() { vib([60, 40, 90]); g.msg('Вы погибли', 'Уровень опыта сохранён наполовину, вещи остались при вас.', [['Возродиться', respawn]]); closeUI(); }
+  function showWin() { beep(523, .2, 'triangle'); beep(659, .2, 'triangle'); beep(784, .5, 'triangle'); g.msg('🏆 Победа!', 'Хранитель Бездны повержен — вы прошли «Рудный край»! Можно продолжать играть и строить.', [['Продолжить']]); save(true); }
+  function closeMsg() { g.hide(); }
+  function secTitle(c, t) { c.appendChild(el('div', 'cf-sec', esc(t))); }
+  function segment(c, label, opts, cur, fn) { var r = el('div', 'cf-seg'); r.appendChild(el('span', '', label)); opts.forEach(function (o) { var b = el('button', cur === o[0] ? 'on' : '', o[1]); b.onclick = function () { fn(o[0]); openMenu(); }; r.appendChild(b); }); c.appendChild(r); }
+  function openMenu() {
+    var p = openPanel('menu'), c = el('div', 'cf-pc'); p.appendChild(c); c.appendChild(el('div', 'cf-nm', '<b>⚙ Меню игры</b>'));
+    secTitle(c, 'Игра');
+    segment(c, 'Сложность', [[0, 'Мирно'], [1, 'Обычно'], [2, 'Сложно']], SET.diff, function (v) { SET.diff = v; saveSet(); if (v === 0) mobs = mobs.filter(function (m) { return MOBS[m.t].calm || MOBS[m.t].boss; }); });
+    segment(c, 'Масштаб', [[.75, 'Мелко'], [1, 'Обычно'], [1.3, 'Крупно'], [1.7, 'Огромно']], SET.zoom, function (v) { SET.zoom = v; saveSet(); fitCv(); });
+    segment(c, 'Звук', [[0, 'Выкл'], [.4, 'Тихо'], [.8, 'Громко']], SET.vol, function (v) { SET.vol = v; saveSet(); });
+    segment(c, 'Автосохранение', [[0, 'Выкл'], [10, '10 с'], [15, '15 с'], [30, '30 с'], [60, '60 с']], SET.auto, function (v) { SET.auto = v; saveSet(); });
+    segment(c, 'Кнопки', [[0, 'Ходьба слева'], [1, 'Ходьба справа']], SET.swap, function (v) { SET.swap = v; saveSet(); buildCtl(); });
+    segment(c, 'Частицы', [[1, 'Вкл'], [0, 'Выкл']], SET.part, function (v) { SET.part = v; saveSet(); }); segment(c, 'Координаты', [[1, 'Вкл'], [0, 'Выкл']], SET.hints, function (v) { SET.hints = v; saveSet(); });
+    var nr = el('div', 'cf-seg'); nr.appendChild(el('span', '', 'Имя в игре')); var nf = el('input', 'field'); nf.value = SET.name || cfg.nick || ''; nf.maxLength = 16; nf.style.cssText = 'flex:1;margin:0;min-width:0'; nf.oninput = function () { SET.name = nf.value.trim(); saveSet(); }; nf.addEventListener('keydown', function (e) { e.stopPropagation(); }); nr.appendChild(nf); c.appendChild(nr);
+    secTitle(c, 'Друг (по сети)');
+    if (mp) { c.appendChild(el('div', 'cf-nm', '👥 Вы играете вместе' + (friend ? ' с ' + esc(friend.name || 'другом') : '') + '. Мир ' + (mp.host ? 'ваш' : 'друга') + '.')); c.appendChild(mkBtn('btn', 'Выйти из совместной игры', function () { leaveMp(); openMenu(); })); }
+    else { c.appendChild(el('div', 'cf-nm dim', 'Сначала подключитесь к другу в чате (кнопка «Друг» вверху). Затем нажмите «Пригласить»: друг примет приглашение и окажется в вашем мире.')); c.appendChild(mkBtn('btn main', rtc.state === 'on' ? 'Пригласить ' + esc(rtc.peer || 'друга') : 'Подключиться к другу…', function () { if (rtc.state === 'on') { startHost(); } else { save(true); closeUI(); closeGames(); p2pSheet(); } })); }
+    secTitle(c, 'Сохранение'); var row = el('div', 'cf-row'); row.appendChild(mkBtn('btn', '💾 Сохранить сейчас', function () { saveFlash(save(true)); })); row.appendChild(mkBtn('btn', '🏠 В главное меню', function () { save(true); g.restart(); })); c.appendChild(row);
+    var row2 = el('div', 'cf-row'); row2.appendChild(mkBtn('btn', '❓ Как играть', openHelp)); row2.appendChild(mkBtn('btn', '🗑 Новая игра', function () { if (mp) { say('В совместной игре нельзя'); return; } if (confirmNew) { jset('wh_craft', null); lsSet('wh_craft', ''); S = null; g.restart(); } else { confirmNew = true; say('Нажмите ещё раз — текущий мир сотрётся'); } })); c.appendChild(row2);
+  }
+  var confirmNew = false;
+  function openHelp() {
+    var p = openPanel('help'), c = el('div', 'cf-pc'); p.appendChild(c);
+    c.innerHTML = '<div class="cf-nm"><b>Как играть</b></div><div class="cf-help">' +
+      '<p><b>Управление.</b> ◀ ▶ ходьба, ▲ прыжок (в воде — плыть, на лестнице — вверх), ▼ вниз. Компьютер: A/D, пробел, S; мышь — действие; цифры 1–9 — быстрая панель; E — рюкзак.</p>' +
+      '<p><b>Касание мира.</b> Нажмите и держите блок — он ломается. С блоком в руке нажатие на пустое место ставит его. С мечом касание рядом с врагом бьёт. С едой — съесть. С луком — выстрел (нужны стрелы). Короткое касание сундука, верстака, печи, кровати открывает их. Житель — обмен.</p>' +
+      '<p><b>Путь.</b> Дерево → верстак → кирки: деревянная, каменная, медная, железная (печь + уголь), алмазная, из пеплостали. Каждая руда требует свою кирку. Булава бьёт сильнее при ударе в падении.</p>' +
+      '<p><b>Мир.</b> Деревни, подземелья с клетками призыва, штольни, башня чародея, гробница, ледяная хижина, небесный остров, кристальные пещеры, библиотека, цитадель и пепельная крепость. Тёмные места кишат врагами — берите факелы и броню.</p>' +
+      '<p><b>Финал.</b> Найдите три печати: Песков (гробница в пустыне), Глубин (затерянная библиотека), Пламени (пепельная крепость, самый низ). Принесите их к алтарю в Цитадели под деревней — и победите Хранителя Бездны.</p>' +
+      '<p><b>Опыт.</b> Падает с руды и врагов. Руны на рунном столе усиливают предметы. Игра сохраняется сама.</p></div>';
+  }
+
+  /* ─── сеть: игра с другом ─── */
+  var snap = null;
+  function myName() { return SET.name || cfg.nick || 'Игрок'; }
+  function startHost() {
+    if (rtc.state !== 'on') { say('Друг не подключён'); return; }
+    if (!mp) mp = { host: true, waiting: true }; net({ k: 'invite', n: myName() }); closeUI(); say('Приглашение отправлено. Ждём ответа…');
+  }
+  function leaveMp() { net({ k: 'bye' }); friend = null; if (mp && mp.host) mp = null; else if (mp) mp.off = 1; say('Совместная игра завершена'); }
+  function sendWorld() {
+    net({ k: 'world', seed: W.seed, time: S.time, boss: S.boss, chests: W.chests, n: myName() });
+    var e = packEdits(), i; for (i = 0; i < e.length; i += 3000) net({ k: 'edits', a: e.slice(i, i + 3000) });
+    net({ k: 'ready' });
+  }
+  function netRecv(j) {
+    var k = j.k;
+    if (k === 'join') { if (!mp || !mp.host) return; friend = { x: P.x, y: P.y, tx: P.x, ty: P.y, name: j.n || 'Друг', face: 1 }; sendWorld(); mp.waiting = false; say('👥 ' + friend.name + ' подключился'); say2('— ' + friend.name + ' в игре —'); }
+    else if (k === 'world') { snap = { seed: j.seed, time: j.time, boss: j.boss, chests: j.chests, edits: [], host: j.n }; }
+    else if (k === 'edits') { if (snap) snap.edits = snap.edits.concat(j.a); }
+    else if (k === 'ready') { if (snap) joinWorld(snap); snap = null; }
+    else if (k === 'p') { if (!friend) friend = { x: j.x, y: j.y, tx: j.x, ty: j.y }; friend.tx = j.x; friend.ty = j.y; friend.face = j.f; friend.walk = j.w; friend.name = j.n || friend.name; friend.item = j.it; friend.arm = j.ar; }
+    else if (k === 'b') { if (S && W) sb(j.i % TW, Math.floor(j.i / TW), j.v, true); }
+    else if (k === 'c') { if (W) { if (j.v) W.chests[j.i] = j.v; else delete W.chests[j.i]; if (uiOpen === 'chest' && chestAt === j.i) renderChest(); } }
+    else if (k === 'chat') { say2((j.n || 'Друг') + ': ' + j.x); toast((j.n || 'Друг') + ': ' + String(j.x).slice(0, 40)); vib(10); }
+    else if (k === 't') { if (S && !(mp && mp.host)) S.time = j.v; }
+    else if (k === 'boss') { if (!S) return; if (j.v === 1 && S.boss === 0) { S.boss = 1; var a = W.altar; mobs.push(mkMob('boss', a.x + .5, a.y - 8)); say('Друг призвал Хранителя Бездны!'); } else if (j.v === 2 && S.boss !== 2) { S.boss = 2; mobs = mobs.filter(function (m) { return m.t !== 'boss'; }); showWin(); } }
+    else if (k === 'bye') { friend = null; say('Друг вышел из игры'); if (mp && mp.host) mp = null; }
+    else if (k === 'accept') { if (mp && mp.host) say('Друг заходит…'); }
+  }
+  function joinWorld(sn) {
+    var old = jget('wh_craft_mp', null), d = { seed: sn.seed, edits: sn.edits, time: sn.time, boss: sn.boss, chests: sn.chests, found: old && old.found || {} };
+    if (old && old.p) d.p = old.p; load(d); if (old && old.p) { P.x = W.spawn.x; P.y = W.spawn.y; P.spawn = { x: W.spawn.x, y: W.spawn.y }; }
+    if (!old || !old.p) { addItem('wood_pick', 1); addItem('torch', 6); addItem('bread', 3); }
+    friend = { x: W.spawn.x, y: W.spawn.y, tx: W.spawn.x, ty: W.spawn.y, name: sn.host || 'Друг', face: 1 }; mp = { host: false }; closeMsg(); beginLoop(); say('👥 Вы в мире ' + friend.name); say2('— вы в мире ' + friend.name + ' —'); save(true);
+  }
+  /* ─── ввод ─── */
+  function fitCv() {
+    vw = area.clientWidth; vh = area.clientHeight; if (vw < 10 || vh < 10) return; cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); cv.style.width = vw + 'px'; cv.style.height = vh + 'px'; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false;
+    ts = Math.max(18, Math.round(Math.max(20, Math.min(vw / 15, vh / 9, 44)) * SET.zoom)); lightT = 0;
+  }
+  function ptr(e) { var r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (!P || uiOpen || P.dead) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = ptr(e);
+    aim = { down: true, first: true, px: p.x, py: p.y, dur: 0, pid: e.pointerId, wx: camx + p.x / ts, wy: camy + p.y / ts, btn: e.button };
+    aim.tx0 = Math.floor(aim.wx); aim.ty0 = Math.floor(aim.wy);
+    if (e.button === 2) { if (!useBlock(aim.tx0, aim.ty0)) { var s = P.inv[P.sel]; if (s && IT[s.k].block != null) placeAt(aim.tx0, aim.ty0); } aim.down = false; }
+  });
+  cv.addEventListener('pointermove', function (e) { if (aim && aim.down && e.pointerId === aim.pid) { var p = ptr(e); aim.px = p.x; aim.py = p.y; } });
+  function endAim(e) { if (aim && aim.pid === e.pointerId) { if (aim.down && aim.dur < .3 && P && !uiOpen) { var id = gb(aim.tx0, aim.ty0); if (B[id].use && Math.hypot(aim.wx - (camx + aim.px / ts), 0) < 1.2) useBlock(aim.tx0, aim.ty0); } aim.down = false; P && (P.mineX = -1); } }
+  cv.addEventListener('pointerup', endAim); cv.addEventListener('pointercancel', endAim); cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  cv.addEventListener('wheel', function (e) { if (!P || uiOpen) return; e.preventDefault(); P.sel = (P.sel + (e.deltaY > 0 ? 1 : 8)) % 9; hbSig = ''; }, { passive: false });
+  g.on(document, 'keydown', function (e) {
+    var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA') return; if (!P) return;
+    keys[e.code] = 1; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) e.preventDefault();
+    if (/^Digit[1-9]$/.test(e.code)) { P.sel = +e.code.slice(5) - 1; hbSig = ''; } else if (e.code === 'KeyE') { uiOpen === 'inv' ? closeUI() : openInv('inv'); } else if (e.code === 'KeyT') { e.preventDefault(); openChat(); } else if (e.code === 'Escape') { if (uiOpen) closeUI(); else openMenu(); e.stopPropagation(); }
+  });
+  g.on(document, 'keyup', function (e) { keys[e.code] = 0; });
+  g.on(window, 'blur', function () { keys = {}; hold.l = hold.r = hold.j = hold.d = 0; });
+  /* ─── цикл ─── */
+  var frameN = 0, hudT = 0, tm = 0, startTick = 0;
+  function step(dt) {
+    updateP(dt); updateAim(dt); updateWorld(dt);
+    var tx = P.x - vw / ts / 2, ty = P.y + .9 - vh / ts * .52; if (!camx && !camy || frameN < 2) { camx = tx; camy = ty; } else { var k = Math.min(1, dt * 9); camx += (tx - camx) * k; camy += (ty - camy) * k; }
+    camx = Math.max(0, Math.min(TW - vw / ts, camx)); camy = Math.max(0, Math.min(TH - vh / ts, camy));
+    lightT -= dt; if (lightT <= 0) { calcLight(); lightT = .12; }
+    drawFrame(); hudT -= dt; if (hudT <= 0) { hudT = .12; drawHud(); refreshBar(); updateInfo(); if (chatLog.length && uiOpen !== 'chat') renderChatBox(); }
+    saveT += dt; if (SET.auto && saveT >= SET.auto && !P.dead) { saveT = 0; save(); }
+    if (mp) { netT -= dt; if (netT <= 0 && friend !== null || (netT <= 0 && mp)) { netT = .1; var arm = P.arm.map(function (s) { return s ? IT[s.k].draw[1] : null; }); net({ k: 'p', x: Math.round(P.x * 100) / 100, y: Math.round(P.y * 100) / 100, f: P.face, w: P.walk, n: myName(), it: P.inv[P.sel] ? P.inv[P.sel].k : null, ar: arm }); } if (mp.host) { mp.tt = (mp.tt || 0) - dt; if (mp.tt <= 0) { mp.tt = 4; net({ k: 't', v: S.time }); } } if (friend && rtc.state !== 'on') { friend = null; say('Друг отключился'); } }
+    frameN++;
+  }
+  function tick(now) { raf = requestAnimationFrame(tick); var dt = Math.min((now - last) / 1000, .05); last = now; if (!running || !P || document.hidden) return; step(dt); }
+  function beginLoop() { fitCv(); buildCtl(); refreshBar(); running = true; last = performance.now(); frameN = 0; closeUI(); if (!raf) raf = requestAnimationFrame(tick); if (SET.hints && !S.hinted) { S.hinted = 1; say('Нажмите на блок и держите — он сломается'); } }
+  function begin(dat) {
+    var ld = el('div', 'cf-start', '<b>⛏ Рудный край</b><p>Создаётся мир…</p>'); ui.appendChild(ld);
+    setTimeout(function () { try { if (dat) load(dat); else fresh((Math.random() * 1e9) | 0); } catch (e) { ld.innerHTML = '<b>Ошибка</b><p>' + esc(e.message || e) + '</p>'; return; } ld.remove(); mp = null; beginLoop(); save(true); }, 40);
+  }
+  function startMenu() {
+    var dat = jget('wh_craft', null), m = el('div', 'cf-start'); m.innerHTML = '<b>⛏ Рудный край</b><p>Выживание, шахты, деревни, подземелья и босс в конце. Играйте один или вдвоём с другом.</p>'; ui.appendChild(m);
+    function b(t, fn, main) { var x = mkBtn('btn' + (main ? ' main' : ''), t, function () { m.remove(); fn(); }); m.appendChild(x); }
+    if (dat && dat.edits) { var days = Math.floor((dat.time || 0) / DAYLEN) + 1; b('▶ Продолжить (ур. ' + ((dat.p && dat.p.lvl) || 0) + ', день ' + days + ')', function () { begin(dat); }, true); }
+    b(dat ? '✦ Новая игра (сотрёт сохранение)' : '▶ Новая игра', function () { begin(null); }, !dat);
+    var fr = mkBtn('btn', '👥 Играть с другом', function () {
+      m.remove(); if (rtc.state !== 'on') { m.remove(); g.msg('Друг не подключён', 'Подключитесь в чате с другом (кнопка «Друг» сверху), потом вернитесь сюда. Один из вас запускает свой мир и приглашает, второй принимает приглашение.', [['Открыть чат с другом', function () { closeGames(); p2pSheet(); }], ['Назад', function () { g.restart(); }]]); return; }
+      g.msg('С другом', 'Хозяин мира запускает игру и нажимает ⚙ → «Пригласить». Друг получит приглашение. Вы начнёте со своим сохранением, а друг зайдёт в ваш мир.', [['Я хозяин: продолжить свой мир', function () { var d2 = jget('wh_craft', null); begin(d2 && d2.edits ? d2 : null); setTimeout(function () { if (S) startHost(); }, 900); }], ['Я жду приглашение', function () { g.msg('Ждём…', 'Когда друг отправит приглашение, появится окно. Эту игру можно закрыть — приглашение откроет её само.', [['Ок', function () { g.restart(); }]]); }]]);
+    }); m.appendChild(fr);
+    m.appendChild(mkBtn('btn', '❓ Как играть', function () { m.remove(); openHelp(); var x = el('button', 'btn', 'Назад'); x.onclick = function () { closeUI(); g.restart(); }; panel.appendChild(x); }));
+  }
+  g.on(document, 'visibilitychange', function () { if (document.hidden && S) save(true); });
+  g.off(function () { if (S && W && P) save(true); running = false; cancelAnimationFrame(raf); raf = 0; cfHandler = null; cfActive = false; });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { fitCv(); }); ro.observe(area); g.off(function () { ro.disconnect(); }); } else g.on(window, 'resize', fitCv);
+  cfHandler = netRecv; cfActive = true;
+  fitCv();
+  if (cfJoin) { cfJoin = false; mp = { host: false, pending: 1 }; var ld2 = el('div', 'cf-start', '<b>👥 Подключение…</b><p>Загружаем мир друга</p>'); ui.appendChild(ld2); g.off(function () { }); setTimeout(function () { net({ k: 'join', n: myName() }); }, 300); setTimeout(function () { if (!S && ld2.parentNode) { ld2.innerHTML = '<b>Не удалось</b><p>Друг не отвечает. Пусть он откроет игру и нажмёт «Пригласить».</p>'; ld2.appendChild(mkBtn('btn', 'Назад', function () { g.restart(); })); } }, 12000); var obs = setInterval(function () { if (S) { ld2.remove(); clearInterval(obs); } }, 300); g.off(function () { clearInterval(obs); }); }
+  else startMenu();
+}
+
 var GAMES = [
+  { id: 'craft', name: 'Рудный край', icon: '⛏️', run: gCraft, rec: function () { var d = jget('wh_craft', null); return d && d.edits ? 'ур. ' + ((d.p && d.p.lvl) || 0) + ' · есть сохранение' : 'выживание · с другом'; } },
   { id: 'mines', name: 'Сапёр', icon: '💣', run: gMines, rec: function () { return gRec.mines0 != null ? 'лучшее: ' + gRec.mines0 + ' с' : gRec.mines1 != null ? 'лучшее: ' + gRec.mines1 + ' с' : 'ещё нет побед'; } },
   { id: 'snake', name: 'Змейка', icon: '🐍', run: gSnake, rec: recText('snake', 'рекорд') },
   { id: 'g2048', name: '2048', icon: '🔢', run: g2048, rec: recText('g2048', 'рекорд') },
