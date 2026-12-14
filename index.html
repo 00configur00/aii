@@ -421,7 +421,7 @@ mark{background:rgba(var(--acrgb),.4);color:#fff;border-radius:3px}
     <button class="ib" id="setBtn" aria-label="Настройки"></button>
     <button class="ib" id="newBtn" aria-label="Новый чат"></button>
   </div>
-  <div class="sub"><button class="tt" id="subTitle"></button><button class="tk" id="tokChip"></button></div>
+  <div class="sub"><button class="tt" id="subTitle"></button><button class="tk" id="effChip" style="display:none"></button><button class="tk" id="tokChip"></button></div>
   <div class="stage" id="stage">
     <canvas id="bh"></canvas>
     <div class="vignette"></div>
@@ -884,7 +884,9 @@ $('setBtn').addEventListener('click', settingsSheet);
 var TOOLDEFS = { key: ['key', 'Ключ'], games: ['game', 'Игры'], file: ['clip', 'Файл'], mic: ['mic', 'Голос'], role: ['user', 'Роль'], tpl: ['bolt', 'Шаблоны'], search: ['search', 'Поиск'], fav: ['star', 'Избранное'], note: ['note', 'Блокнот'], codes: ['code', 'Код'], export: ['download', 'Экспорт'], stats: ['chart', 'Токены'], copy: ['copy', 'Копия'], clear: ['trash', 'Очистить'] };
 function toolItems() {
   var list = mode === 'ai' ? Object.keys(TOOLDEFS).filter(function (k) { return cfg.tools[k]; }) : ['mic', 'link', 'copy', 'clear'];
+  if (mode === 'ai') list.unshift('effort');
   return list.map(function (k) {
+    if (k === 'effort') return { k: k, icon: 'bolt', label: 'Усилие: ' + effortName(), state: cfg.effort ? ' on' : '' };
     var d = k === 'link' ? ['link', 'Связь'] : TOOLDEFS[k], on = '', label = d[1];
     if (k === 'mic' && listening) { on = ' on'; label = 'Слушаю…'; }
     if (k === 'file' && pending.length) on = ' on';
@@ -896,12 +898,16 @@ function toolItems() {
 }
 function renderTools() {
   toolsEl.innerHTML = toolItems().map(function (t) { return '<button class="tool' + t.state + '" data-tool="' + t.k + '">' + ic(t.icon, 16) + '<span>' + t.label + '</span></button>'; }).join('');
+  /* в новом виде панели инструментов нет — кнопка усилия стоит под шапкой */
+  var eff = $('effChip'); eff.style.display = cfg.ui === 'new' && mode === 'ai' ? '' : 'none'; eff.textContent = 'Усилие: ' + effortName();
   renderNew();
 }
+$('effChip').addEventListener('click', effortSheet);
 toolsEl.addEventListener('click', function (e) {
   var b = e.target.closest('[data-tool]'); if (b) runTool(b.getAttribute('data-tool'));
 });
 function runTool(k) {
+  if (k === 'effort') return effortSheet();
   if (k === 'key') keySheet(); else if (k === 'file') fileIn.click(); else if (k === 'mic') toggleMic(); else if (k === 'role') roleSheet(); else if (k === 'tpl') tplSheet();
   else if (k === 'search') searchSheet(); else if (k === 'games') openGames(); else if (k === 'fav') favSheet(); else if (k === 'note') noteSheet(); else if (k === 'codes') codeSheet(); else if (k === 'export') exportSheet(); else if (k === 'stats') statsSheet();
   else if (k === 'link') p2pSheet();
@@ -1121,11 +1127,50 @@ function stopThink() { clearInterval(thinkTimer); thinkTimer = null; if (thinkEl
 /* ═════════ отправка в ИИ ═════════ */
 function apiUrl(p, base) { return String(base || cfg.base || '').replace(/\/+$/, '').replace(/\/chat\/completions$/, '') + p; }
 var okBase = '';
+/* ═════ маршруты до API ═════
+   RELAY — ваш ретранслятор (worker.js), например 'https://имя.ваш-логин.workers.dev/v1'.
+   Нужен, когда VPN пускает .ru напрямую, а мобильный белый список такие адреса режет. */
+var RELAY = 'https://delicate-dawn-56cb.pelmenipelmeni375.workers.dev/v1';
+var routeAt = 0;
+function relayFor() { return String(cfg.base || '').trim().replace(/\/+$/, '') === 'https://plusvibeapi.ru/v1' ? RELAY.replace(/\/+$/, '') : ''; }
 function bases() {
-  var l = [], alt = String(cfg.alt || '').trim(), main = String(cfg.base || '').trim();
-  [okBase === main || okBase === alt ? okBase : '', main, alt].forEach(function (b) { if (b && l.indexOf(b) < 0) l.push(b); });
+  var l = [], alt = String(cfg.alt || '').trim(), main = String(cfg.base || '').trim(), relay = relayFor();
+  [okBase && (okBase === main || okBase === alt || okBase === relay) ? okBase : '', main, alt, relay].forEach(function (b) { if (b && l.indexOf(b) < 0) l.push(b); });
   return l;
 }
+/* выбираем адрес, который реально отвечает: следующий пробуем, если предыдущий молчит 2,5 с или упал */
+function pickRoute(signal) {
+  var list = bases();
+  if (list.length < 2 || (okBase && Date.now() - routeAt < 60000)) return Promise.resolve();
+  return new Promise(function (done) {
+    var next = 0, failed = 0, over = false, ctls = [], timer = 0;
+    function finish(base) {
+      if (over) return; over = true; clearTimeout(timer);
+      ctls.forEach(function (c) { c.abort(); });
+      if (base) { okBase = base; routeAt = Date.now(); }
+      done();
+    }
+    function start() {
+      clearTimeout(timer);
+      if (over || next >= list.length) return;
+      var base = list[next++], c = new AbortController(), t = setTimeout(function () { c.abort(); }, 9000);
+      ctls.push(c);
+      fetch(apiUrl('/models', base), { cache: 'no-store', signal: c.signal }).then(async function (r) {
+        var raw = await r.text(), d = null; try { d = JSON.parse(raw); } catch (e) {}
+        if (isBlocked(r.status, d) || (!d && isHtml(raw)) || r.status >= 500) throw new Error('route');
+        clearTimeout(t); finish(base);
+      }).catch(function () { clearTimeout(t); if (over) return; if (++failed === list.length) finish(''); else start(); });
+      timer = setTimeout(start, 2500);
+    }
+    if (signal) signal.addEventListener('abort', function () { finish(''); });
+    start();
+  });
+}
+/* сменилась сеть или включили VPN — маршрут выбираем заново */
+function dropRoute() { routeAt = 0; }
+window.addEventListener('online', dropRoute);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) dropRoute(); });
+if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener('change', dropRoute);
 function sysPrompt(chat) {
   var r = ROLES.filter(function (x) { return x.id === chat.role; })[0] || ROLES[0], s = r.id === 'custom' ? (chat.sys || ROLES[0].s) : r.s;
   return s + (cfg.md ? ' Можно использовать Markdown: списки, **жирный** текст, блоки кода.' : ' Отвечай простым текстом без Markdown.');
@@ -1221,11 +1266,13 @@ async function generate(chat) {
   var body = { model: model, messages: ctx, stream: streaming };
   if (cfg.temp !== '' && !isNaN(+cfg.temp)) body.temperature = +cfg.temp;
   if (cfg.maxTok > 0) body.max_tokens = +cfg.maxTok;
+  if (cfg.effort) body.reasoning_effort = cfg.effort;
   if (streaming) body.stream_options = { include_usage: true };
   function post(base) {
     return apiFetch(apiUrl('/chat/completions', base), { method: 'POST', signal: mine.signal, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey }, body: JSON.stringify(body) });
   }
   async function postAny() {
+    await pickRoute(mine.signal);
     var list = bases(), err = null;
     for (var i = 0; i < list.length; i++) {
       try { var r = await post(list[i]); okBase = list[i]; return r; }
@@ -1237,6 +1284,11 @@ async function generate(chat) {
   try {
     armSlow();
     var res = await postAny();
+    /* модель не принимает усилие — повторяем запрос без него */
+    if (body.reasoning_effort && res.status === 400) {
+      delete body.reasoning_effort; res = await postAny();
+      if (res.ok) toast('Эта модель не поддерживает выбор усилия — ответ без него');
+    }
     if (streaming && res.status === 400) { delete body.stream_options; res = await postAny(); }
     var ct = res.headers.get('content-type') || '';
     if (res.ok && streaming && res.body && ct.indexOf('json') < 0) {
@@ -1366,7 +1418,7 @@ async function apiProbe(base) {
   catch (e) { return 0; } finally { clearTimeout(t); }
 }
 async function probe() {
-  var alt = String(cfg.alt || '').trim();
+  var alt = String(cfg.alt || '').trim() || relayFor();
   var jobs = [ping('https://www.gstatic.com/generate_204'), ping('https://cp.cloudflare.com/generate_204'), ping('https://ya.ru/'), ping(originOf(cfg.base), 10000), apiProbe(cfg.base)];
   if (alt) { jobs.push(ping(originOf(alt), 10000)); jobs.push(apiProbe(alt)); }
   var v = await Promise.all(jobs);
@@ -1409,6 +1461,7 @@ function netSheet() {
 }
 var checkSeq = 0;
 async function fetchModels() {
+  await pickRoute();
   var list = bases(), err = null, soft = null;
   for (var i = 0; i < list.length; i++) {
     var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 30000);
@@ -1537,11 +1590,36 @@ function keySheet() {
     if (!apiKey) setTimeout(function () { fields[0].focus(); }, 80);
   });
 }
+/* ═════ усилие (глубина рассуждений): '' — по умолчанию, ничего не отправляем ═════ */
+var EFFORTS = [['low', 'Low'], ['medium', 'Medium'], ['', 'Default'], ['high', 'High']];
+function effortChips() {
+  var box = el('div'); box.style.marginBottom = '10px';
+  box.appendChild(el('div', 'grp', 'Усилие'));
+  var c = el('div', 'chips');
+  EFFORTS.forEach(function (o) {
+    var x = el('button', 'cp' + ((cfg.effort || '') === o[0] ? ' on' : ''), o[1]);
+    x.onclick = function () {
+      cfg.effort = o[0]; saveCfg(); updateUI();
+      if (curSheet && curSheet.title === 'Усилие') { closeSheet(); toast('Усилие: ' + o[1]); } else refreshSheet();
+    };
+    c.appendChild(x);
+  });
+  box.appendChild(c);
+  return box;
+}
+function effortName() { return EFFORTS.filter(function (o) { return o[0] === (cfg.effort || ''); }).concat([EFFORTS[2]])[0][1]; }
+function effortSheet() {
+  openSheet('Усилие', function (b) {
+    b.appendChild(effortChips());
+    b.appendChild(el('p', 'note', 'Low — быстрее, High — модель думает дольше. Default — как обычно. Не все модели это учитывают.'));
+  });
+}
 function modelSheet() {
   openSheet('Модель', function (b) {
     var chat = cur(); b.appendChild(keyBanner());
     if (!apiKey) { var bb = b.firstChild.appendChild(el('button', '', 'Ввести')); bb.onclick = keySheet; }
     else if (keyState === 'unknown' || keyState === 'bad' || keyState === 'blocked') { var rb = b.firstChild.appendChild(el('button', '', 'Ещё раз')); rb.onclick = checkModels; }
+    b.appendChild(effortChips());
     var q = el('input', 'field'); q.placeholder = 'Поиск модели…'; q.autocomplete = 'off'; b.appendChild(q);
     var list = el('div'); b.appendChild(list);
     function paint() {
