@@ -506,14 +506,25 @@ var ICONS = {
 function ic(n, s) { return '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[n] + '</svg>'; }
 /* ═════════ данные ═════════ */
 var BASE = [
-  ['gpt-6-sol', 'GPT-6 Sol', 'OpenAI'], ['gpt-6-luna', 'GPT-6 Luna', 'OpenAI'], ['gpt-6-astra', 'GPT-6 Astra', 'OpenAI'],
-  ['gpt-6.2-sol', 'GPT-6.2 Sol', 'OpenAI'], ['gpt-6.2-astra', 'GPT-6.2 Astra', 'OpenAI'],
-  ['gpt-5.6-sol', 'GPT-5.6 Sol', 'OpenAI'], ['gpt-5.6-luna', 'GPT-5.6 Luna', 'OpenAI'], ['gpt-5.6-terra', 'GPT-5.6 Terra', 'OpenAI'],
-  ['claude-opus-5.5', 'Claude Opus 5.5', 'Anthropic'], ['claude-opus-5', 'Claude Opus 5', 'Anthropic'], ['claude-sonnet-5', 'Claude Sonnet 5', 'Anthropic'],
-  ['claude-fable-5-2', 'Claude Fable 5.2', 'Anthropic'], ['claude-haiku-5.5', 'Claude Haiku 5.5', 'Anthropic', 'ФОТО'],
-  ['grok-4.7', 'Grok 4.7', 'xAI'], ['gemini-4-hydrogen', 'Gemini 4 Hydrogen', 'Google'], ['gemini-4-carbon', 'Gemini 4 Carbon', 'Google'],
-  ['deepseek-v4-pro-0813', 'DeepSeek V4 Pro', 'DeepSeek'], ['deepseek-v4-flash-0731:free', 'DeepSeek V4 Flash', 'DeepSeek'],
-  ['kimi-k3', 'Kimi K3', 'Moonshot'], ['qwen4-max', 'Qwen 4 Max', 'Alibaba'], ['glm-5.3-flash:free', 'GLM 5.3 Flash', 'Zhipu']
+  ['gpt-6-sol', 'GPT-6 Sol', 'OpenAI'], ['gpt-6-luna', 'GPT-6 Luna', 'OpenAI'], ['gpt-6-astra', 'GPT-6 Astra', 'OpenAI'], ['gpt-6.3-astra', 'GPT-6.3 Astra', 'OpenAI'], ['gpt-6.2-sol', 'GPT-6.2 Sol', 'OpenAI'], ['gpt-6.2-astra', 'GPT-6.2 Astra', 'OpenAI'], ['gpt-6.1-sol', 'GPT-6.1 Sol', 'OpenAI'], ['gpt-6.1-terra', 'GPT-6.1 Terra', 'OpenAI', 'ФОТО'], ['gpt-5.6-sol', 'GPT-5.6 Sol', 'OpenAI'], ['gpt-5.6-luna', 'GPT-5.6 Luna', 'OpenAI'], ['gpt-5.6-terra', 'GPT-5.6 Terra', 'OpenAI'], ['gpt-oss-120b', 'GPT-Oss 120B', 'OpenAI'], ['gpt-4o-mini', 'GPT-4o mini', 'OpenAI', 'ФОТО'],
+  ['claude-opus-5.5', 'Claude Opus 5.5', 'Anthropic'], ['claude-opus-5', 'Claude Opus 5', 'Anthropic'], ['claude-sonnet-5.5', 'Claude Sonnet 5.5', 'Anthropic'], ['claude-sonnet-5', 'Claude Sonnet 5', 'Anthropic'], ['claude-haiku-5.5', 'Claude Haiku 5.5', 'Anthropic', 'ФОТО'], ['claude-fable-5-2', 'Claude Fable 5.2', 'Anthropic'], ['claude-fable-5-1', 'Claude Fable 5.1', 'Anthropic'], ['claude-fable-5', 'Claude Fable 5', 'Anthropic'], ['claude-opus-4.8', 'Claude Opus 4.8', 'Anthropic'], ['claude-opus-4.7', 'Claude Opus 4.7', 'Anthropic'], ['claude-opus-4.6', 'Claude Opus 4.6', 'Anthropic'], ['claude-sonnet-4.6', 'Claude Sonnet 4.6', 'Anthropic'],
+  ['gemini-4-neon', 'Gemini 4 Neon', 'Google'], ['gemini-4-hydrogen', 'Gemini 4 Hydrogen', 'Google', 'ФОТО'], ['gemini-4-carbon', 'Gemini 4 Carbon', 'Google'], ['gemini-4-argon', 'Gemini 4 Argon', 'Google'], ['gemini-3.8-flash', 'Gemini 3.8 Flash', 'Google', 'ФОТО'], ['gemini-3.1-pro', 'Gemini 3.1 Pro', 'Google', 'ФОТО · АУДИО · ВИДЕО'], ['gemini-3.1-flash-lite', 'Gemini 3.1 Flash Lite', 'Google'], ['gemma-4', 'Gemma 4', 'Google', 'RU'], ['gemma-4-uncensored', 'Gemma 4 Uncensored', 'Google', 'ЗАЯВКА'],
+  ['grok-4.7', 'Grok 4.7', 'xAI'],
+  ['deepseek-v4-pro-0813', 'DeepSeek V4 Pro', 'DeepSeek'], ['deepseek-v4-flash-0731:free', 'DeepSeek V4 Flash', 'DeepSeek'], ['deepseek-v4-flash-0731', 'DeepSeek V4 Flash (платная)', 'DeepSeek'], ['deepseek-v4.1-flash', 'DeepSeek V4.1 Flash', 'DeepSeek'], ['deepseek-v4.1-flash-1214', 'DeepSeek V4.1 Flash 1214', 'DeepSeek'], ['deepseek-v4.1-flash-1214-fast', 'DeepSeek V4.1 Flash 1214 Fast', 'DeepSeek'], ['deepseek-v4.1-flash-1017', 'DeepSeek V4.1 Flash 1017', 'DeepSeek'], ['deepseek-v4.1-flash-1017-fast', 'DeepSeek V4.1 Flash 1017 Fast', 'DeepSeek', 'ФОТО'], ['deepseek-v4.1-flash-1214-uncensored', 'DeepSeek V4.1 Flash 1214 Uncensored', 'DeepSeek', 'ЗАЯВКА'], ['deepseek-v4.1-flash-1214-uncensored-fast', 'DeepSeek V4.1 Flash 1214 Uncensored Fast', 'DeepSeek', 'ЗАЯВКА'], ['deepseek-v4.1-flash-1017-uncensored', 'DeepSeek V4.1 Flash 1017 Uncensored', 'DeepSeek', 'ЗАЯВКА'], ['deepseek-v4.1-flash-1017-uncensored-fast', 'DeepSeek V4.1 Flash 1017 Uncensored Fast', 'DeepSeek', 'ЗАЯВКА'], ['deepseek-v4-pro-uncensored', 'DeepSeek V4 Pro Uncensored', 'DeepSeek', 'ЗАЯВКА'], ['deepseek-v4-pro-abliterated', 'DeepSeek V4 Pro Abliterated', 'DeepSeek', 'ЗАЯВКА'],
+  ['kimi-k3', 'Kimi K3', 'Moonshot'], ['kimi-k3.1-pro', 'Kimi K3.1 Pro', 'Moonshot'], ['kimi-k2.7-code', 'Kimi K2.7 Code', 'Moonshot', 'ФОТО'], ['kimi-k3.1-pro-abliterated', 'Kimi K3.1 Pro Abliterated', 'Moonshot', 'ЗАЯВКА'], ['kimi-k2.6-uncensored', 'Kimi K2.6 Uncensored', 'Moonshot', 'ЗАЯВКА'],
+  ['qwen4-max', 'Qwen4 Max', 'Alibaba (Qwen)'], ['qwen3.8-max', 'Qwen3.8 Max', 'Alibaba (Qwen)'], ['qwen3.8-2.4t-a95b', 'Qwen3.8-2.4T-A95B', 'Alibaba (Qwen)'], ['qwen3.8-flash', 'Qwen 3.8 Flash', 'Alibaba (Qwen)'], ['qwen3.8-flash-next', 'Qwen3.8 Flash-Next', 'Alibaba (Qwen)', 'RU'], ['qwen3.8-omni-flash', 'Qwen 3.8 Omni Flash', 'Alibaba (Qwen)', 'ФОТО · ВИДЕО'], ['qwen3.8-27b', 'Qwen3.8-27B', 'Alibaba (Qwen)', 'RU'], ['qwen3.7-plus', 'Qwen 3.7 Plus', 'Alibaba (Qwen)'], ['qwen3.6-35b', 'Qwen3.6-35B', 'Alibaba (Qwen)', 'RU'], ['qwen4-35b-a3b', 'Qwen4-35B-A3B', 'Alibaba (Qwen)'], ['qwen4-uncensored', 'Qwen4 Uncensored', 'Alibaba (Qwen)', 'ЗАЯВКА'], ['qwen4-35b-abliterated', 'Qwen4-35B Abliterated', 'Alibaba (Qwen)', 'ЗАЯВКА'], ['qwen3.8-27b-uncensored', 'Qwen3.8-27B Uncensored', 'Alibaba (Qwen)', 'ЗАЯВКА'],
+  ['glm-5.4', 'GLM-5.4', 'Zhipu AI (GLM)'], ['glm-5.3', 'GLM-5.3', 'Zhipu AI (GLM)'], ['glm-5.3-flash:free', 'GLM-5.3 Flash', 'Zhipu AI (GLM)'], ['glm-5.3-flash', 'GLM-5.3 Flash (платная)', 'Zhipu AI (GLM)'], ['glm-5.2', 'GLM-5.2', 'Zhipu AI (GLM)'], ['glm-5.1', 'GLM-5.1', 'Zhipu AI (GLM)'], ['glm-5.3-uncensored', 'GLM-5.3 Uncensored', 'Zhipu AI (GLM)', 'ЗАЯВКА'], ['glm-5.3-flash-uncensored', 'GLM-5.3 Flash Uncensored', 'Zhipu AI (GLM)', 'ЗАЯВКА'],
+  ['minimax-m4', 'MiniMax M4', 'MiniMax'], ['minimax-m3.1-flash', 'MiniMax M3.1 Flash', 'MiniMax'], ['minimax-m3', 'MiniMax M3', 'MiniMax', 'ФОТО'], ['minimax-m2.5', 'MiniMax M2.5', 'MiniMax'],
+  ['mistral-large-4', 'Mistral Large 4', 'Mistral AI'], ['mistral-small', 'Mistral Small', 'Mistral AI'],
+  ['sonar-pro', 'Sonar Pro', 'Perplexity'], ['sonar-reasoning-pro', 'Sonar Reasoning Pro', 'Perplexity'], ['sonar', 'Sonar', 'Perplexity'],
+  ['mimo-v2.6-pro', 'MiMo V2.6 Pro', 'Xiaomi (MiMo)'], ['mimo-v2.6-flash', 'MiMo V2.6 Flash', 'Xiaomi (MiMo)'], ['mimo-v2.5-pro', 'MiMo V2.5 Pro', 'Xiaomi (MiMo)'], ['mimo-v2.5', 'MiMo V2.5', 'Xiaomi (MiMo)'], ['mimo-v2.6-flash-uncensored', 'MiMo V2.6 Flash Uncensored', 'Xiaomi (MiMo)', 'ЗАЯВКА'],
+  ['nemotron-3.5-lightning', 'Nemotron 3.5 Lightning', 'NVIDIA'], ['nemotron-3-super-120b-a12b', 'Nemotron 3 Super 120B A12B', 'NVIDIA'], ['nemotron-3-ultra-550b-a55b-uncensored', 'Nemotron 3 Ultra 550B A55B Uncensored', 'NVIDIA', 'ЗАЯВКА'],
+  ['hy4', 'Tencent Hy4', 'Tencent'], ['hy4-flash', 'Tencent Hy4 Flash', 'Tencent'], ['hy4-preview', 'Tencent Hy4 Preview', 'Tencent'], ['hy3', 'Tencent Hy3', 'Tencent'],
+  ['doubao-seed-2.1-turbo', 'Doubao Seed 2.1 Turbo', 'ByteDance'], ['doubao-seed-2.0-lite', 'Doubao Seed 2.0 Lite', 'ByteDance', 'ФОТО'], ['doubao-seed-2.0-mini', 'Doubao Seed 2.0 Mini', 'ByteDance'],
+  ['ernie-5.5-flash-preview', 'ERNIE 5.5 Flash Preview', 'Baidu'],
+  ['llama-4-maverick', 'Llama 4 Maverick', 'Meta (Llama)', 'ФОТО'],
+  ['aion-3.5', 'Aion 3.5', 'AionLabs'],
+  ['inkling-2-small', 'Inkling 2 Small', 'Thinking Machines']
 ].map(function (a) { return { id: a[0], title: a[1], prov: a[2], tag: a[3] || '' }; });
 var ROLES = [
   { id: 'default', n: 'Универсальный', d: 'Обычный помощник', s: 'Ты — умный и дружелюбный ИИ-ассистент. Отвечай на языке пользователя (по умолчанию на русском), чётко и по делу.' },
@@ -966,6 +977,8 @@ function inl(s) {
     return cfg.under === false ? x : '<span class="' + ({ u: 'u1', uu: 'u2', uw: 'u3' })[t.toLowerCase()] + '">' + x + '</span>';
   });
   s = s.replace(/\[(u|uu|uw)\]([^\n]*?)\[\/\1\]/gi, '$2');
+  s = s.replace(/\[top=([^\]\n]{1,40})\]([^\n]*?)\[\/top\]/gi, function (m, n, x) { return cfg.under === false ? x : '<ruby class="rbt">' + x + '<rp>(</rp><rt>' + n + '</rt><rp>)</rp></ruby>'; });
+  s = s.replace(/\[(up|dn)\]([^\n]*?)\[\/\1\]/gi, function (m, t, x) { return cfg.under === false ? x : (t.toLowerCase() === 'up' ? '<sup class="sp">' : '<sub class="sp">') + x + (t.toLowerCase() === 'up' ? '</sup>' : '</sub>'); });
   s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   if (cfg.math !== false && cfg.fracPlain !== false) s = plainFrac(s);
   s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return '<code>' + codes[i] + '</code>'; });
@@ -5407,7 +5420,8 @@ $('nav').addEventListener('click', function (e) {
   var b = e.target.closest('[data-nav]'); if (!b) return; var k = b.getAttribute('data-nav');
   if (k === 'chats') openDrawer(); else if (k === 'games') openGames(); else if (k === 'tools') toolsSheet(); else if (k === 'themes') themesSheet(); else settingsSheet();
 });
-$('plusBtn').addEventListener('click', toolsSheet);
+var attachMenu;
+$('plusBtn').addEventListener('click', function () { if (mode === 'ai') (attachMenu || function () { fileIn.click(); })(); else toolsSheet(); });
 $('micBtn').addEventListener('click', function () { toggleMic(); });
 $('newBtn').addEventListener('click', function () { $('dNew').click(); });
 $('welcome').addEventListener('click', function (e) {
@@ -6467,6 +6481,274 @@ $('welcome').addEventListener('click', function (e) {
   document.head.appendChild(css);
 })();
 /* ═════════ конец ADDON 8 ═════════ */
+
+
+/* ═════════ ADDON 10: «+» для файлов и строка ввода над клавиатурой ═════════ */
+(function () {
+  /* 1. «Файл» уходит из панели инструментов — вместо неё «+» у строки ввода */
+  var baseItems2 = toolItems;
+  toolItems = function () {
+    var items = baseItems2();
+    return mode === 'ai' ? items.filter(function (t) { return t.k !== 'file'; }) : items;
+  };
+  var plus = $('plusBtn');
+  function syncPlus() {
+    var ai = mode === 'ai';
+    plus.setAttribute('aria-label', ai ? 'Прикрепить файл или фото' : 'Инструменты');
+    plus.title = ai ? 'Прикрепить файл или фото' : 'Инструменты';
+    plus.classList.toggle('on', ai && pending.length > 0);
+  }
+  var baseRT2 = renderTools;
+  renderTools = function () { baseRT2(); syncPlus(); };
+
+  /* меню «+»: галерея, камера, файл */
+  function hiddenIn(accept, capture) {
+    var i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = !capture; i.style.display = 'none';
+    if (capture) i.setAttribute('capture', capture);
+    i.addEventListener('change', function (e) { addFiles(e.target.files || []); e.target.value = ''; });
+    document.body.appendChild(i); return i;
+  }
+  ICONS.cam = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
+  var galIn = hiddenIn('image/*'), camIn = hiddenIn('image/*', 'environment');
+  galIn.id = 'galIn'; camIn.id = 'camIn';
+  attachMenu = function () {
+    openSheet('Прикрепить', function (b) {
+      [[galIn, 'grid', 'Фото из галереи', 'Выберите одну или несколько картинок'], [camIn, 'cam', 'Сделать фото', 'Снять на камеру и сразу отправить'], [fileIn, 'clip', 'Файл', 'Текст, код, таблицы, документы и картинки']].forEach(function (o) {
+        var x = el('button', 'opt', '<div class="m" style="display:flex;align-items:center;gap:12px"><span style="color:var(--ac2);flex-shrink:0">' + ic(o[1], 22) + '</span><div><div class="n">' + esc(o[2]) + '</div><div class="i" style="font-family:inherit">' + esc(o[3]) + '</div></div></div>');
+        x.onclick = function () { closeSheet(); o[0].click(); };
+        b.appendChild(x);
+      });
+      if (pending.length) {
+        var d = el('button', 'btn', 'Убрать все прикреплённые (' + pending.length + ')'); d.style.cssText = 'width:100%;margin-top:6px';
+        d.onclick = function () { pending = []; renderPrev(); renderTools(); closeSheet(); toast('Вложения убраны'); };
+        b.appendChild(d);
+      }
+    });
+  };
+
+  /* 2. клавиатура: строка ввода с кнопкой «Отправить» всегда над ней */
+  var baseH = 0, lastW = 0, lifted = false;
+  function curH() { var vv = window.visualViewport; return Math.round(vv ? vv.height : window.innerHeight); }
+  function trackBase() {
+    var w = window.innerWidth;
+    if (w !== lastW) { lastW = w; baseH = 0; }
+    if (!app.classList.contains('kb') && !lifted) baseH = Math.max(baseH, curH(), window.innerHeight);
+    else baseH = Math.max(baseH, window.innerHeight);
+  }
+  function lift(on) {
+    lifted = on;
+    app.classList.toggle('kbf', on);
+    if (on) app.style.setProperty('--kbf', Math.round(baseH * (cfg.kbPct || 40) / 100) + 'px');
+    else app.style.removeProperty('--kbf');
+    fitSoon();
+  }
+  function check() {
+    if (document.activeElement !== inp || !touchLayout.matches || cfg.kbLift === false) { if (lifted) lift(false); return; }
+    var shrunk = curH() < baseH * .88;
+    if (shrunk) { if (lifted) lift(false); }
+    else if (!lifted) lift(true);
+  }
+  inp.addEventListener('focus', function () {
+    trackBase();
+    [120, 380, 800].forEach(function (d) { setTimeout(check, d); });
+  });
+  inp.addEventListener('blur', function () { setTimeout(function () { if (document.activeElement !== inp && lifted) lift(false); }, 150); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (document.activeElement === inp) setTimeout(check, 60); else trackBase(); });
+  window.addEventListener('resize', function () { if (document.activeElement === inp) setTimeout(check, 60); else trackBase(); });
+  trackBase();
+
+  /* настройки */
+  var baseOpen2 = openSheet;
+  openSheet = function (title, build) {
+    baseOpen2(title, title === 'Настройки' ? function (b) {
+      build(b);
+      var w = el('div', 'set-col', '<div class="sl">Поднимать строку ввода над клавиатурой, если телефон её не поднимает сам</div>'), c = el('div', 'chips');
+      [[true, 'Авто'], [false, 'Выкл']].forEach(function (o) {
+        var x = el('button', 'cp' + ((cfg.kbLift !== false) === o[0] ? ' on' : ''), o[1]);
+        x.onclick = function () { cfg.kbLift = o[0]; saveCfg(); refreshSheet(); };
+        c.appendChild(x);
+      });
+      w.appendChild(c);
+      var w2 = el('div', 'set-col', '<div class="sl">Высота подъёма (доля экрана; увеличьте, если клавиатура всё ещё закрывает строку)</div>'), c2 = el('div', 'chips');
+      [30, 35, 40, 45, 50, 55].forEach(function (v) {
+        var x = el('button', 'cp' + ((cfg.kbPct || 40) === v ? ' on' : ''), v + '%');
+        x.onclick = function () { cfg.kbPct = v; saveCfg(); refreshSheet(); };
+        c2.appendChild(x);
+      });
+      w2.appendChild(c2); b.appendChild(w); b.appendChild(w2);
+    } : build);
+  };
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.app:not(.ui-new):not(.p2p) #plusBtn{display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;padding:0;border:0;border-radius:calc(20px*var(--rk,1));background:rgba(255,255,255,.07);color:var(--mid);position:relative}' +
+    '.app:not(.ui-new):not(.p2p) #plusBtn.on{background:rgba(var(--acrgb),.25);color:var(--ac2)}' +
+    '.app:not(.ui-new):not(.p2p) .inbox{padding-left:6px}' +
+    '#plusBtn:active{transform:scale(.92)}' +
+    '.app.kb .nav{display:none}' +
+    '.app.kb .dock{padding-bottom:8px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}' +
+    '.app.kb .inbox{border-color:rgba(var(--acrgb),.85)}' +
+    '.app.kbf .dock{margin-bottom:var(--kbf,0px)}';
+  document.head.appendChild(css);
+  syncPlus(); renderTools();
+})();
+/* ═════════ конец ADDON 10 ═════════ */
+
+/* ═════════ ADDON 11: полезные штуки — цитата, команды «/», экран не гаснет, счётчик, поиск по всем чатам ═════════ */
+(function () {
+  ICONS.quote = '<path d="M3 21c3 0 7-1 7-8V5c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h3c0 3.5-1.5 4-4 4z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.1-.9-2-2-2h-4c-1.1 0-2 .9-2 2v6c0 1.1.9 2 2 2h3c0 3.5-1.5 4-4 4z"/>';
+
+  /* 1. «Цитировать»: кнопка под каждым сообщением кладёт цитату в строку ввода */
+  var baseFoot2 = footHTML;
+  footHTML = function (m, chat, last) {
+    var h = baseFoot2(m, chat, last);
+    if (!m || m.role === 'err' || !m.content) return h;
+    return h.replace(/<\/div>$/, '<button class="mb" data-act="quote" title="Цитировать">' + ic('quote', 15) + '</button></div>');
+  };
+  tr.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act="quote"]'); if (!b) return;
+    var box = b.closest('.msg'), m = findMsg(box && box.getAttribute('data-id')); if (!m) return;
+    var text = '', sel = window.getSelection && window.getSelection();
+    if (sel && String(sel).trim() && box.contains(sel.anchorNode)) text = String(sel).trim();
+    if (!text) text = String(m.content || '').trim();
+    if (text.length > 700) text = text.slice(0, 700).replace(/\s+\S*$/, '') + '…';
+    var q = text.split('\n').map(function (l) { return '> ' + l; }).join('\n');
+    inp.value = (inp.value.trim() ? inp.value.replace(/\s*$/, '\n\n') : '') + q + '\n\n';
+    autoGrow(); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+    toast('Цитата добавлена — напишите свой вопрос');
+  });
+
+  /* 2. Быстрые команды: «/» в начале строки */
+  var CMDS = [
+    ['/новый', '/new', 'Новый чат', function () { $('dNew').click(); }],
+    ['/очистить', '/clear', 'Очистить этот чат', function () { runTool('clear'); }],
+    ['/вернуть', '/undo', 'Вернуть очищенный чат', function () { runTool('undo'); }],
+    ['/модель', '/model', 'Выбрать модель', function () { modelSheet(); }],
+    ['/усилие', '/effort', 'Усилие рассуждения', function () { effortSheet(); }],
+    ['/роль', '/role', 'Роль ИИ', function () { roleSheet(); }],
+    ['/стиль', '/style', 'Стиль ответа', function () { runTool('style'); }],
+    ['/язык', '/lang', 'Язык ответа', function () { runTool('lang'); }],
+    ['/шаблоны', '/tpl', 'Шаблоны', function () { tplSheet(); }],
+    ['/поиск', '/search', 'Поиск по чатам', function () { searchSheet(); }],
+    ['/избранное', '/fav', 'Избранные сообщения', function () { favSheet(); }],
+    ['/история', '/hist', 'История запросов', function () { runTool('hist'); }],
+    ['/блокнот', '/note', 'Блокнот', function () { runTool('note'); }],
+    ['/экспорт', '/export', 'Экспорт чата', function () { runTool('export'); }],
+    ['/ключ', '/key', 'API-ключи', function () { keySheet(); }],
+    ['/токены', '/tokens', 'Расход токенов', function () { runTool('stats'); }]
+  ];
+  var slash = el('div', 'slash'); slash.style.display = 'none'; $('dock').appendChild(slash);
+  function slashMatches() {
+    var v = inp.value;
+    if (mode !== 'ai' || v.charAt(0) !== '/' || /[\s\n]/.test(v)) return [];
+    v = v.toLowerCase();
+    return CMDS.filter(function (c) { return c[0].indexOf(v) === 0 || c[1].indexOf(v) === 0; });
+  }
+  function runCmd(c) { inp.value = ''; autoGrow(); updSlash(); c[3](); }
+  function updSlash() {
+    var list = document.activeElement === inp ? slashMatches() : [];
+    if (!list.length) { slash.style.display = 'none'; return; }
+    slash.innerHTML = ''; slash.style.display = '';
+    list.forEach(function (c) {
+      var x = el('button', 'sl-i', '<b>' + esc(c[0]) + '</b><span>' + esc(c[2]) + '</span>');
+      x.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      x.addEventListener('click', function () { runCmd(c); });
+      slash.appendChild(x);
+    });
+  }
+  inp.addEventListener('blur', function () { setTimeout(updSlash, 120); });
+  inp.addEventListener('focus', updSlash);
+  var baseSend2 = send;
+  send = function () {
+    var v = inp.value.trim().toLowerCase();
+    if (v.charAt(0) === '/') { var hit = CMDS.filter(function (c) { return c[0] === v || c[1] === v; })[0]; if (hit) { runCmd(hit); return; } }
+    baseSend2();
+  };
+
+  /* 3. Счётчик токенов в строке ввода */
+  var cnt = el('div', 'tokcnt'); cnt.style.display = 'none'; document.querySelector('.inbox').appendChild(cnt);
+  function updCnt() {
+    var n = inp.value.length;
+    if (n < 300) { cnt.style.display = 'none'; return; }
+    cnt.style.display = ''; cnt.textContent = '≈ ' + fmtN(Math.ceil(n / 3.2)) + ' ток.';
+  }
+  var baseGrow = autoGrow;
+  autoGrow = function () { baseGrow(); updCnt(); updSlash(); };
+  inp.addEventListener('input', function () { updCnt(); updSlash(); });
+  updCnt();
+
+  /* 4. Экран не гаснет, пока ИИ отвечает */
+  var wl = null;
+  async function wlSync() {
+    try {
+      if (!navigator.wakeLock) return;
+      var want = busy && cfg.wake !== false && !document.hidden;
+      if (want && !wl) { var l = await navigator.wakeLock.request('screen'); wl = l; l.addEventListener('release', function () { if (wl === l) wl = null; }); }
+      else if (!want && wl) { var o = wl; wl = null; await o.release(); }
+    } catch (e) { wl = null; }
+  }
+  setInterval(wlSync, 1500); document.addEventListener('visibilitychange', wlSync);
+
+  /* 5. Поиск по всем чатам */
+  var scopeAll = false;
+  searchSheet = function () {
+    openSheet('Поиск', function (b) {
+      var chips = el('div', 'chips'), q = el('input', 'field'), list = el('div');
+      q.placeholder = 'Что найти…'; q.autocomplete = 'off';
+      [[false, 'В этом чате'], [true, 'Во всех чатах']].forEach(function (o) {
+        var x = el('button', 'cp' + (scopeAll === o[0] ? ' on' : ''), o[1]);
+        x.onclick = function () { scopeAll = o[0]; Array.prototype.forEach.call(chips.children, function (y, i) { y.classList.toggle('on', (i === 1) === scopeAll); }); run(); q.focus(); };
+        chips.appendChild(x);
+      });
+      b.appendChild(chips); b.appendChild(q); b.appendChild(list);
+      function run() {
+        var s = q.value.trim().toLowerCase(); list.innerHTML = ''; if (!s) return; var n = 0, MAX = 60;
+        var re = new RegExp(esc(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig');
+        var chats = scopeAll ? data.chats.slice().sort(function (a, b2) { return b2.updated - a.updated; }) : [cur()];
+        chats.forEach(function (c) {
+          c.msgs.forEach(function (m) {
+            if (n >= MAX || m.role === 'err') return;
+            var t = m.content || '', i = t.toLowerCase().indexOf(s); if (i < 0) return; n++;
+            var a = Math.max(0, i - 40), snip = esc(t.slice(a, i + s.length + 80).replace(/\n/g, ' ')).replace(re, function (x) { return '<mark>' + x + '</mark>'; });
+            var r = el('button', 'sres', '<b>' + (scopeAll ? esc(c.title) + ' · ' : '') + (m.role === 'user' ? 'ВЫ' : 'ИИ') + ' · ' + fmtTime(m.ts) + '</b>' + (a ? '…' : '') + snip);
+            r.onclick = function () { showMsg(c.id, m.id); };
+            list.appendChild(r);
+          });
+        });
+        if (!n) list.appendChild(el('div', 'empty', 'Ничего не найдено'));
+        else if (n >= MAX) list.appendChild(el('div', 'empty', 'Показаны первые ' + MAX + ' совпадений — уточните запрос'));
+      }
+      q.addEventListener('input', run);
+      setTimeout(function () { q.focus(); }, 80);
+    });
+  };
+
+  /* настройки */
+  var baseOpen3 = openSheet;
+  openSheet = function (title, build) {
+    baseOpen3(title, title === 'Настройки' ? function (b) {
+      build(b);
+      var w = el('div', 'set-col', '<div class="sl">Экран не гаснет, пока ИИ отвечает</div>'), c = el('div', 'chips');
+      [[true, 'Вкл'], [false, 'Выкл']].forEach(function (o) {
+        var x = el('button', 'cp' + ((cfg.wake !== false) === o[0] ? ' on' : ''), o[1]);
+        x.onclick = function () { cfg.wake = o[0]; saveCfg(); refreshSheet(); wlSync(); };
+        c.appendChild(x);
+      });
+      w.appendChild(c); b.appendChild(w);
+    } : build);
+  };
+
+  var css = document.createElement('style');
+  css.textContent =
+    '.slash{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:6px;max-width:780px;margin-left:auto;margin-right:auto;max-height:42vh;overflow-y:auto;z-index:9;display:flex;flex-direction:column;padding:6px;background:var(--p1a);border:1px solid rgba(var(--acrgb),.5);border-radius:calc(18px*var(--rk,1));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 34px rgba(0,0,0,.55)}' +
+    '.sl-i{display:flex;align-items:baseline;gap:10px;padding:9px 12px;border:0;background:none;color:var(--fg);text-align:left;border-radius:calc(12px*var(--rk,1));font-size:14px}' +
+    '.sl-i:active,.sl-i:hover{background:rgba(var(--acrgb),.18)}' +
+    '.sl-i b{font-family:var(--mono);font-size:13px;color:var(--ac2);flex-shrink:0}.sl-i span{color:var(--mid);font-size:13px;min-width:0}' +
+    '.inbox{position:relative}' +
+    '.tokcnt{position:absolute;right:16px;top:-9px;padding:1px 8px;font-size:10.5px;font-family:var(--mono);color:var(--ac2);background:var(--p1a);border:1px solid rgba(var(--acrgb),.45);border-radius:20px;pointer-events:none}';
+  document.head.appendChild(css);
+})();
+/* ═════════ конец ADDON 11 ═════════ */
 
 /* ═════════ ADDON 9: удобная работа с таблицами ═════════ */
 (function () {
@@ -7540,6 +7822,12 @@ $('welcome').addEventListener('click', function (e) {
     'Правила: 1) Тег всегда нужно закрыть тем же именем: [u]…[/u], [uu]…[/uu], [uw]…[/uw]. 2) Подчёркивай короткие фрагменты (слово или фраза) внутри одной строки, не абзацы и не несколько строк подряд. 3) Не вкладывай одну линию в другую. 4) Не используй теги внутри блоков кода и обратных кавычек (`…`) — там они покажутся как обычный текст. 5) Тег можно ставить внутри **жирного** текста и в таблицах и списках. 6) Не подчёркивай всё подряд: в обычном ответе достаточно 1–4 мест. 7) Не пиши теги в HTML-виде (<u>) — они не работают.',
     'Если пользователь просит подчеркнуть, выделить линией, отметить главное или спорное — обязательно используй эти теги, даже если ответ короткий. Если он спрашивает, что ты умеешь форматировать, расскажи про три вида линий, жирный и курсив, зачёркивание (~~текст~~), формулы и дроби в LaTeX, таблицы и код.'
   ].join(' ');
+  var TOP_GUIDE = [
+    'НАДПИСИ СВЕРХУ И ИНДЕКСЫ. Интерфейс умеет писать текст выше строки и подписывать буквы или слова сверху. Теги:',
+    '[top=подпись]слово[/top] — маленькая подпись НАД словом или буквой (как фуригана или пометка). Пример: [top=ка]ё[/top]; [top=ˈ]а[/top]; [top=нужно перепроверить]дата[/top]; [top=ひらがな]漢字[/top]. Подпись держи короткой (до 40 символов, без квадратной скобки внутри).',
+    '[up]текст[/up] — верхний индекс (выше строки): x[up]2[/up], 10[up]-3[/up], 1[up]-е[/up] января, сноска[up]1[/up]. [dn]текст[/dn] — нижний индекс: H[dn]2[/dn]O, a[dn]n[/dn].',
+    'Правила: теги закрывай, в одной строке, не вкладывай друг в друга, внутри кода и обратных кавычек они не работают. Для математики по-прежнему предпочитай LaTeX ($x^2$), а [up]/[dn] используй для обычного текста, химии, сносок и порядковых. Для ударения можно также ставить после гласной символ ́ (U+0301). Если пользователь просит написать выше, подписать букву сверху, поставить индекс или пометку над словом — используй эти теги.'
+  ].join(' ');
   var baseSys = sysPrompt;
   sysPrompt = function (chat) {
     var s = baseSys(chat);
@@ -7547,7 +7835,7 @@ $('welcome').addEventListener('click', function (e) {
     if (st) s += ' ' + st[2];
     if (cfg.lang) s += ' Всегда отвечай на языке: ' + cfg.lang + ' (если пользователь явно не попросил другой).';
     if (cfg.math !== false) s += ' ' + MATH_GUIDE;
-    if (cfg.under !== false) s += ' ' + UNDER_GUIDE;
+    if (cfg.under !== false) s += ' ' + UNDER_GUIDE + ' ' + TOP_GUIDE;
     return s;
   };
   function pickSheet(title, note, list, key) {
@@ -7574,8 +7862,8 @@ $('welcome').addEventListener('click', function (e) {
       function tog(key, label) { var on = cfg[key] !== false, x = el('button', 'cp' + (on ? ' on' : ''), label + ': ' + (on ? 'вкл' : 'выкл')); x.onclick = function () { cfg[key] = !on; saveCfg(); renderChat(true); refreshSheet(); }; return x; }
       var c2 = el('div', 'chips'); c2.appendChild(tog('math', 'Рисовать формулы')); c2.appendChild(tog('fracPlain', 'Дроби вида 3/4')); b.appendChild(c2);
       b.appendChild(el('p', 'note', 'Формулы в LaTeX ($...$ и $$...$$) становятся аккуратными дробями, корнями, суммами и матрицами.'));
-      b.appendChild(el('div', 'sec', 'Подчёркивание')); var c3 = el('div', 'chips'); c3.appendChild(tog('under', 'ИИ подчёркивает текст')); b.appendChild(c3);
-      b.appendChild(el('p', 'note', 'ИИ умеет подчёркивать слова: <span class="u1">обычной</span>, <span class="u2">двойной</span> и <span class="u3">волнистой</span> линией. Можно просто попросить: «подчеркни главное».'));
+      b.appendChild(el('div', 'sec', 'Подчёркивание')); var c3 = el('div', 'chips'); c3.appendChild(tog('under', 'ИИ подчёркивает и подписывает')); b.appendChild(c3);
+      b.appendChild(el('p', 'note', 'ИИ умеет подчёркивать слова: <span class="u1">обычной</span>, <span class="u2">двойной</span> и <span class="u3">волнистой</span> линией. Ещё он может писать <sup class="sp">над строкой</sup>, ставить индексы (x<sup class="sp">2</sup>, H<sub class="sp">2</sub>O) и подписывать <ruby class="rbt">слово<rt>сверху</rt></ruby>. Можно просто попросить: «подчеркни главное» или «подпиши букву сверху».'));
     });
   }
   function langSheet() { pickSheet('Язык ответа', 'ИИ будет отвечать на выбранном языке. «Авто» — на языке вопроса.', LANGS, 'lang'); }
@@ -7743,7 +8031,8 @@ $('welcome').addEventListener('click', function (e) {
     'math{math-style:normal;font-size:1.12em;font-family:"Latin Modern Math","STIX Two Math","Cambria Math","Noto Sans Math","Times New Roman",serif}' +
     '.mathb{display:block;overflow-x:auto;overflow-y:hidden;text-align:center;margin:.55em 0;max-width:100%;-webkit-overflow-scrolling:touch}.mathb math{font-size:1.22em}' +
     '.texraw{font-family:var(--mono);font-size:.9em;color:var(--ac2)}' +
-      '.u1,.u2,.u3{text-decoration-color:var(--ac2);text-underline-offset:.2em;text-decoration-thickness:1.5px;text-decoration-skip-ink:none}' +
+      'ruby.rbt{ruby-position:over;ruby-align:center;white-space:nowrap}ruby.rbt rt{white-space:nowrap}ruby.rbt rt{font-size:.55em;line-height:1;color:var(--ac2);font-weight:600;letter-spacing:.02em}sup.sp,sub.sp{line-height:0;font-size:.72em}' +
+    '.u1,.u2,.u3{text-decoration-color:var(--ac2);text-underline-offset:.2em;text-decoration-thickness:1.5px;text-decoration-skip-ink:none}' +
       '.u1{text-decoration-line:underline;text-decoration-style:solid}.u2{text-decoration-line:underline;text-decoration-style:double;text-decoration-thickness:1px}.u3{text-decoration-line:underline;text-decoration-style:wavy;text-decoration-thickness:1.2px;text-underline-offset:.28em}' +
     '.older{display:flex;justify-content:center}.older button{background:var(--p2a);border:1px solid var(--line);color:var(--mid);border-radius:20px;padding:7px 14px;font-size:12px}' +
     '.sub .tk.tplc{display:inline-flex;align-items:center;gap:5px;font-family:inherit}' +
