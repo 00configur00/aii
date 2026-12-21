@@ -9113,6 +9113,8 @@ $('welcome').addEventListener('click', function (e) {
 (function () {
   var VER = '1.0.0';
   var NT_RED = '#d71921';
+  function NA() { return /^#[0-9a-f]{6}$/i.test(cfg.accent || '') ? cfg.accent : NT_RED; }
+  function nowD() { return new Date(Date.now() + (+cfg.ntOff || 0) * 3600000); }
 
   /* ---------- версия внизу настроек: 4 нажатия ---------- */
   var vTaps = 0, vTimer = 0;
@@ -9121,7 +9123,7 @@ $('welcome').addEventListener('click', function (e) {
     if (vTaps >= 4) {
       vTaps = 0;
       if (cfg.dev) toast('Режим разработчика уже включён');
-      else { cfg.dev = true; saveCfg(); toast('Вы стали разработчиком!'); }
+      else { cfg.dev = true; saveCfg(); syncNtFx(); toast('Вы стали разработчиком!'); }
     }
   }
   var verEl = el('button', 'ver', 'Версия ' + VER); verEl.type = 'button'; verEl.onclick = verTap;
@@ -9162,9 +9164,45 @@ $('welcome').addEventListener('click', function (e) {
       var tb = el('button', 'btn' + (on ? '' : ' main'), on ? 'Выключить тему Nothing' : 'Включить тему Nothing'); tb.style.cssText = 'width:100%;margin:8px 0 4px';
       tb.onclick = function () { setNothing(!cfg.nt); toast(cfg.nt ? 'Тема Nothing включена' : 'Тема выключена'); refreshSheet(); };
       b.appendChild(pv); b.appendChild(tb);
-      var sw = el('button', 'sw' + (cfg.ntw !== false ? ' on' : ''), '<i></i>');
-      sw.onclick = function () { cfg.ntw = cfg.ntw === false; sw.classList.toggle('on', cfg.ntw !== false); saveCfg(); renderChat(true); };
-      row('Виджеты на пустом чате', 'Часы из точек, календарь и счётчик сообщений. Видны только при теме Nothing.', sw);
+      function ntChanged() { saveCfg(); renderChat(true); }
+      function tog(key, label, desc) {
+        var s = el('button', 'sw' + (cfg[key] !== false ? ' on' : ''), '<i></i>');
+        s.onclick = function () { cfg[key] = cfg[key] === false; s.classList.toggle('on', cfg[key] !== false); ntChanged(); }; row(label, desc, s);
+      }
+      function chp(label, key, opts, def) {
+        var w = el('div', 'set-col', '<div class="sl">' + esc(label) + '</div>'), c = el('div', 'chips'), cu = cfg[key] == null ? def : cfg[key];
+        opts.forEach(function (o) { var x = el('button', 'cp' + (String(cu) === String(o[0]) ? ' on' : ''), esc(o[1])); x.onclick = function () { cfg[key] = o[0]; ntChanged(); refreshSheet(); }; c.appendChild(x); });
+        w.appendChild(c); b.appendChild(w);
+      }
+      function sld(label, key, min, max, step, fmtf, def) {
+        var w = el('div', 'set-col'), v = el('em', '', fmtf(cfg[key] == null ? def : cfg[key])), l = el('div', 'sl', '<span>' + esc(label) + '</span>'); l.appendChild(v);
+        var r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = cfg[key] == null ? def : cfg[key];
+        r.addEventListener('input', function () { cfg[key] = +r.value; v.textContent = fmtf(cfg[key]); ntChanged(); });
+        w.appendChild(l); w.appendChild(r); b.appendChild(w);
+      }
+      if (!cfg.nt) b.appendChild(el('p', 'note', 'После включения темы здесь появятся настройки виджетов, времени, календаря и фона.'));
+      else {
+        sec('Виджеты на пустом чате');
+        tog('ntw', 'Показывать виджеты', 'Появляются, пока в чате нет сообщений.');
+        tog('ntClock', 'Часы'); tog('ntWeek', 'Неделя', 'Активность за 7 дней точками.'); tog('ntCal', 'Календарь'); tog('ntRing', 'Счётчик сообщений');
+        sec('Время и дата');
+        chp('Формат часов', 'nt24', [[true, '24 часа'], [false, '12 часов']], true);
+        tog('ntBlink', 'Мигающее двоеточие'); tog('ntDate', 'Показывать дату под часами');
+        sld('Сдвиг времени от телефона', 'ntOff', -12, 12, 1, function (n) { return n ? (n > 0 ? '+' : '') + n + ' ч' : 'как на телефоне'; }, 0);
+        sec('Календарь и счётчик');
+        chp('Неделя начинается с', 'ntMon', [[true, 'Понедельника'], [false, 'Воскресенья']], true);
+        sld('Цель сообщений в день', 'ntGoal', 5, 100, 5, function (n) { return n + ''; }, 20);
+        sec('Цвет акцента');
+        var ac = el('div', 'chips');
+        [['#d71921', 'Красный'], ['#ffffff', 'Белый'], ['#ff7a1a', 'Оранжевый'], ['#ffd23f', 'Жёлтый'], ['#2bd96b', 'Зелёный'], ['#3b82f6', 'Синий']].forEach(function (o) {
+          var x = el('button', 'cp' + (cfg.accent === o[0] ? ' on' : ''), '<span class="ntsw" style="background:' + o[0] + '"></span>' + o[1]);
+          x.onclick = function () { cfg.accent = o[0]; cfgChanged(true); }; ac.appendChild(x);
+        });
+        b.appendChild(ac);
+        sec('Фон из точек');
+        tog('ntWave', 'Бегущая волна');
+        chp('Размер точек', 'ntDens', [['s', 'Мелкие'], ['m', 'Средние'], ['l', 'Крупные']], 'm');
+      }
       sec('Состояние');
       var inf = el('div', 'devinfo');
       var nm = 0; data.chats.forEach(function (c) { nm += c.msgs.length; });
@@ -9181,7 +9219,7 @@ $('welcome').addEventListener('click', function (e) {
       var cl = el('button', 'btn', 'Очистить журнал'); cl.style.cssText = 'width:100%;margin-top:8px'; cl.onclick = function () { errs.length = 0; refreshSheet(); }; b.appendChild(cl);
       sec('Режим');
       var off = el('button', 'btn', 'Выключить режим разработчика'); off.style.width = '100%';
-      off.onclick = function () { cfg.dev = false; saveCfg(); closeSheet(); toast('Режим разработчика выключен'); }; b.appendChild(off);
+      off.onclick = function () { cfg.dev = false; cfgChanged(false); closeSheet(); toast('Режим разработчика выключен'); }; b.appendChild(off);
     });
   }
 
@@ -9199,11 +9237,18 @@ $('welcome').addEventListener('click', function (e) {
   }
   var baseApplyN = applyCfg;
   applyCfg = function () {
+    if (!cfg.dev) {
+      var chg = false;
+      if (cfg.nt) { var p = cfg.ntPrev || { bg: 'black', accent: '#ff8a1f', fx: 'blackhole', fxColor: '' }; cfg.nt = false; cfg.bg = p.bg; cfg.accent = p.accent; cfg.fx = p.fx; cfg.fxColor = p.fxColor; delete cfg.ntPrev; chg = true; }
+      if (cfg.fx === 'ntdots') { cfg.fx = 'blackhole'; chg = true; }
+      if (chg) saveCfg();
+    }
+    syncNtFx();
     baseApplyN.apply(this, arguments);
     var on = !!cfg.nt, r = document.documentElement.style;
     if (on) {
       r.setProperty('--bg', '#000000'); r.setProperty('--p1', '#0b0b0b'); r.setProperty('--p2', '#171717');
-      r.setProperty('--p1a', 'rgba(11,11,11,.84)'); r.setProperty('--p2a', 'rgba(23,23,23,.9)'); r.setProperty('--ac2', '#ff6b70');
+      r.setProperty('--p1a', 'rgba(11,11,11,.84)'); r.setProperty('--p2a', 'rgba(23,23,23,.9)');
       var tc = document.getElementById('themeColor'); if (tc) tc.setAttribute('content', '#000000');
     }
     app.classList.toggle('nt', on); document.body.classList.toggle('nt', on);
@@ -9217,14 +9262,14 @@ $('welcome').addEventListener('click', function (e) {
 
   /* фон из точек (эффект) */
   function drawNtDots() {
-    var U = Math.min(W, H), gap = Math.max(15, Math.round(U / 23)), TAU = Math.PI * 2;
+    var U = Math.min(W, H), gap = Math.round(Math.max(15, Math.round(U / 23)) * ({ s: .78, l: 1.35 }[cfg.ntDens] || 1)), TAU = Math.PI * 2;
     var cols = Math.ceil(W / gap) + 1, rows = Math.ceil(H / gap) + 1, ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2;
-    put('ntBase', function (x) {
+    put('ntBase' + gap, function (x) {
       x.fillStyle = 'rgba(255,255,255,.1)';
       for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) { x.beginPath(); x.arc(ox + i * gap, oy + j * gap, 1.2, 0, TAU); x.fill(); }
     });
     var cx = W / 2, cy = H * .36, span = Math.hypot(W, H) * .75, c = fxCol();
-    for (var k = 0; k < 2; k++) {
+    for (var k = 0; k < (cfg.ntWave === false ? 0 : 2); k++) {
       var R = ((T * U * .1 + k * span * .5) % span), band = gap * 2.4;
       for (var j2 = 0; j2 < rows; j2++) for (var i2 = 0; i2 < cols; i2++) {
         var px = ox + i2 * gap, py = oy + j2 * gap, d = Math.hypot(px - cx, py - cy), q = Math.abs(d - R);
@@ -9240,7 +9285,11 @@ $('welcome').addEventListener('click', function (e) {
     }
   }
   FXMORE.ntdots = drawNtDots;
-  (function () { var ni = FX.map(function (f) { return f[0]; }).indexOf('none'); FX.splice(ni < 0 ? FX.length : ni, 0, ['ntdots', 'Точки (Nothing)']); })();
+  function syncNtFx() {
+    var ids = FX.map(function (f) { return f[0]; }), i = ids.indexOf('ntdots');
+    if (cfg.dev && i < 0) { var ni = ids.indexOf('none'); FX.splice(ni < 0 ? FX.length : ni, 0, ['ntdots', 'Точки (Nothing)']); }
+    else if (!cfg.dev && i >= 0) FX.splice(i, 1);
+  }
 
   /* ---------- виджеты в стиле Nothing ---------- */
   var DOT = {
@@ -9269,46 +9318,70 @@ $('welcome').addEventListener('click', function (e) {
   var DAYS = ['ВОСКРЕСЕНЬЕ', 'ПОНЕДЕЛЬНИК', 'ВТОРНИК', 'СРЕДА', 'ЧЕТВЕРГ', 'ПЯТНИЦА', 'СУББОТА'];
   var MG = ['ЯНВАРЯ', 'ФЕВРАЛЯ', 'МАРТА', 'АПРЕЛЯ', 'МАЯ', 'ИЮНЯ', 'ИЮЛЯ', 'АВГУСТА', 'СЕНТЯБРЯ', 'ОКТЯБРЯ', 'НОЯБРЯ', 'ДЕКАБРЯ'];
   function p2(n) { return (n < 10 ? '0' : '') + n; }
-  function clockHTML() {
-    var d = new Date();
-    return dotSvg(p2(d.getHours()) + ':' + p2(d.getMinutes()), 8, 2.9, '#ffffff', '#232323', NT_RED);
+  function clockHTML(off) {
+    var d = nowD(), hr = d.getHours();
+    if (cfg.nt24 === false) hr = hr % 12 || 12;
+    return dotSvg(p2(hr) + ':' + p2(d.getMinutes()), 8, 2.9, '#ffffff', '#232323', off ? '#232323' : NA());
   }
   function calHTML() {
-    var d = new Date(), y = d.getFullYear(), m = d.getMonth(), today = d.getDate(), first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate(), out = '', st = 14, i;
+    var d = nowD(), y = d.getFullYear(), m = d.getMonth(), today = d.getDate(), first = (new Date(y, m, 1).getDay() + (cfg.ntMon === false ? 0 : 6)) % 7, n = new Date(y, m + 1, 0).getDate(), out = '', st = 14, i;
     for (i = 0; i < n; i++) {
       var pos = first + i, cx = (pos % 7) * st + st / 2, cy = Math.floor(pos / 7) * st + st / 2, dd = i + 1;
-      if (dd === today) out += '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="' + NT_RED + '"/>';
-      else out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="' + (dd < today ? '#cfcfcf' : '#3a3a3a') + '"/>';
+      var dl = ' style="animation-delay:' + (i * 14) + 'ms"';
+      if (dd === today) out += '<circle cx="' + cx + '" cy="' + cy + '" r="4.6" fill="' + NA() + '"' + dl + '/>';
+      else out += '<circle cx="' + cx + '" cy="' + cy + '" r="2.6" fill="' + (dd < today ? '#cfcfcf' : '#3a3a3a') + '"' + dl + '/>';
     }
     var rowsN = Math.ceil((first + n) / 7);
     return '<svg viewBox="0 0 ' + (7 * st) + ' ' + (rowsN * st) + '" xmlns="http://www.w3.org/2000/svg">' + out + '</svg>';
   }
   function todayCount() {
-    var s = new Date(); s.setHours(0, 0, 0, 0); var t0 = s.getTime(), n = 0;
-    data.chats.forEach(function (c) { c.msgs.forEach(function (m) { if (m.ts >= t0) n++; }); });
+    var s = nowD(), off = (+cfg.ntOff || 0) * 3600000; s.setHours(0, 0, 0, 0); var t0 = s.getTime(), n = 0;
+    data.chats.forEach(function (c) { c.msgs.forEach(function (m) { if (m.ts + off >= t0) n++; }); });
     return n;
   }
   function ringHTML(n) {
-    var N = 28, fill = Math.min(1, n / 20), lit = Math.round(N * fill), out = '', i, R = 46;
+    var N = 28, fill = Math.min(1, n / (+cfg.ntGoal || 20)), lit = Math.round(N * fill), out = '', i, R = 46;
     for (i = 0; i < N; i++) {
       var a = -Math.PI / 2 + i / N * Math.PI * 2, on = i < lit;
-      out += '<circle cx="' + (60 + R * Math.cos(a)).toFixed(2) + '" cy="' + (60 + R * Math.sin(a)).toFixed(2) + '" r="' + (on ? 3.3 : 2) + '" fill="' + (on ? (i === lit - 1 ? NT_RED : '#fff') : '#2c2c2c') + '"/>';
+      out += '<circle cx="' + (60 + R * Math.cos(a)).toFixed(2) + '" cy="' + (60 + R * Math.sin(a)).toFixed(2) + '" r="' + (on ? 3.3 : 2) + '" fill="' + (on ? (i === lit - 1 ? NA() : '#fff') : '#2c2c2c') + '" style="animation-delay:' + (i * 22) + 'ms"/>';
     }
-    var num = dotSvg(String(Math.min(n, 999)), 5, 1.9, '#fff', '#262626', NT_RED);
+    var num = dotSvg(String(Math.min(n, 999)), 5, 1.9, '#fff', '#262626', NA());
     return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' + out + '</svg><div class="ntn">' + num + '</div>';
+  }
+  var WD = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
+  function weekHTML() {
+    var s = nowD(), off = (+cfg.ntOff || 0) * 3600000; s.setHours(0, 0, 0, 0); var day = 86400000, t0 = s.getTime() - 6 * day, cnt = [0, 0, 0, 0, 0, 0, 0], i, j, tot = 0;
+    data.chats.forEach(function (c) { c.msgs.forEach(function (m) { var t = m.ts + off; if (t >= t0) { cnt[Math.min(6, Math.floor((t - t0) / day))]++; tot++; } }); });
+    var mx = Math.max.apply(null, cnt.concat([1])), st = 12, xs = 42, out = '', lab = '';
+    for (i = 0; i < 7; i++) {
+      var lit = cnt[i] ? Math.max(1, Math.round(cnt[i] / mx * 7)) : 0;
+      for (j = 0; j < 7; j++) {
+        var on = j >= 7 - lit;
+        out += '<circle cx="' + (i * xs + xs / 2) + '" cy="' + (j * st + st / 2) + '" r="' + (on ? 4.6 : 2.7) + '" fill="' + (on ? (i === 6 ? NA() : '#fff') : '#242424') + '" style="animation-delay:' + (i * 45 + (6 - j) * 28) + 'ms"/>';
+      }
+      lab += '<span' + (i === 6 ? ' class="t"' : '') + '>' + WD[new Date(t0 + i * day + 43200000).getDay()] + '</span>';
+    }
+    return { svg: '<svg viewBox="0 0 ' + (7 * xs) + ' ' + (7 * st) + '" xmlns="http://www.w3.org/2000/svg">' + out + '</svg>', lab: lab, tot: tot };
   }
   var clockTimer = 0;
   function ntWidgets() {
     var old = tr.querySelector('.ntw'); if (old) old.remove();
     clearInterval(clockTimer);
     if (!cfg.nt || cfg.ntw === false || mode !== 'ai' || cur().msgs.length) return;
-    var d = new Date(), w = el('div', 'ntw');
-    w.innerHTML =
-      '<div class="ntc ntclock"><div class="ntl"><span>COPPER</span><i></i></div><div class="ntd">' + clockHTML() + '</div><div class="nts">' + DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MG[d.getMonth()] + '</div></div>' +
-      '<div class="ntrow"><div class="ntc ntcal"><div class="ntl"><span>' + MONTHS[d.getMonth()] + '</span></div><div class="ntcg">' + calHTML() + '</div></div>' +
-      '<div class="ntc ntring"><div class="ntl"><span>СЕГОДНЯ</span></div><div class="ntrg">' + ringHTML(todayCount()) + '</div><div class="nts">СООБЩЕНИЙ</div></div></div>';
+    var d = nowD(), w = el('div', 'ntw'), wk = weekHTML(), ap = cfg.nt24 === false ? (d.getHours() >= 12 ? 'PM' : 'AM') : '', h = '', cnt = 0;
+    if (cfg.ntClock !== false) h += '<div class="ntc ntclock"><div class="ntl"><span>COPPER</span><span class="ntr">' + (ap ? '<em>' + ap + '</em>' : '') + '<i></i></span></div><div class="ntd">' + clockHTML() + '</div>' + (cfg.ntDate === false ? '' : '<div class="nts">' + DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MG[d.getMonth()] + '</div>') + '</div>';
+    if (cfg.ntWeek !== false) h += '<div class="ntc ntweek ntan"><div class="ntl"><span>НЕДЕЛЯ</span><span class="ntt">' + wk.tot + '</span></div><div class="ntwg">' + wk.svg + '</div><div class="ntwl">' + wk.lab + '</div></div>';
+    var row2 = '';
+    if (cfg.ntCal !== false) { row2 += '<div class="ntc ntcal ntan"><div class="ntl"><span>' + MONTHS[d.getMonth()] + '</span></div><div class="ntcg">' + calHTML() + '</div></div>'; cnt++; }
+    if (cfg.ntRing !== false) { row2 += '<div class="ntc ntring ntan"><div class="ntl"><span>СЕГОДНЯ</span></div><div class="ntrg">' + ringHTML(todayCount()) + '</div><div class="nts">ИЗ ' + (+cfg.ntGoal || 20) + '</div></div>'; cnt++; }
+    if (row2) h += '<div class="ntrow" style="grid-template-columns:repeat(' + cnt + ',1fr)">' + row2 + '</div>';
+    if (!h) return;
+    w.innerHTML = h;
     tr.insertBefore(w, tr.firstChild);
-    clockTimer = setInterval(function () { var e = tr.querySelector('.ntd'); if (!e) { clearInterval(clockTimer); return; } e.innerHTML = clockHTML(); }, 10000);
+    w.querySelectorAll('.ntc').forEach(function (c, i) { c.style.animationDelay = (i * 90) + 'ms'; });
+    [0, 80, 300, 800].forEach(function (d) { setTimeout(function () { if (tr.querySelector('.ntw') && !tr.querySelector('.msg')) tr.scrollTop = 0; }, d); });
+    var blink = false;
+    clockTimer = setInterval(function () { var e = tr.querySelector('.ntd'); if (!e) { clearInterval(clockTimer); return; } blink = cfg.ntBlink === false ? false : !blink; e.innerHTML = clockHTML(blink); }, 1000);
   }
   var baseRCN = renderChat;
   renderChat = function () { baseRCN.apply(this, arguments); try { ntWidgets(); } catch (e) { } };
@@ -9319,18 +9392,19 @@ $('welcome').addEventListener('click', function (e) {
     '.ver{display:block;width:100%;margin:26px 0 8px;padding:10px;background:none;border:0;color:var(--dim);font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;text-align:center;opacity:.7;-webkit-tap-highlight-color:transparent;user-select:none}' +
     '.devinfo{white-space:pre-wrap;word-break:break-word;font:11.5px/1.5 var(--mono);color:var(--mid);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:10px 12px}' +
     '.ntprev{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 18px;border-radius:22px;background:#000;border:1px solid #2a2a2a;overflow:hidden}' +
-    '.ntprev i{position:absolute;right:18px;top:18px;width:12px;height:12px;border-radius:50%;background:' + NT_RED + '}' +
+    '.ntprev i{position:absolute;right:18px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--ac)}' +
     '.ntprev b{font:700 20px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#fff}.ntprev span{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a}' +
     '.ntpd{height:28px;margin-top:8px;background-image:radial-gradient(circle,#fff 1.3px,transparent 1.6px);background-size:12px 12px;opacity:.35}' +
-    '.ntw{display:grid;gap:10px;padding:16px 2px 8px;width:100%;max-width:520px;margin:0 auto}' +
-    '.ntc{background:#0b0b0b;border:1px solid #242424;border-radius:28px;padding:16px 18px;position:relative;overflow:hidden}' +
+    '.ntw{display:grid;gap:8px;padding:10px 2px 8px;width:100%;max-width:520px;margin:0 auto}' +
+    '.ntc{background:#0b0b0b;border:1px solid #242424;border-radius:26px;padding:13px 16px;position:relative;overflow:hidden}' +
     '.ntl{display:flex;align-items:center;justify-content:space-between;font:10.5px var(--mono);letter-spacing:.16em;color:#8c8c8c;text-transform:uppercase}' +
-    '.ntl i{width:8px;height:8px;border-radius:50%;background:' + NT_RED + '}' +
-    '.ntd{margin:14px 0 12px}.ntd svg{display:block;width:100%;height:auto}' +
+    '.ntr{display:flex;align-items:center;gap:8px}.ntr em{font-style:normal;color:#bdbdbd}.ntsw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid #444}' +
+    '.ntl i{width:8px;height:8px;border-radius:50%;background:var(--ac)}' +
+    '.ntd{margin:10px 0 9px}.ntd svg{display:block;width:100%;height:auto}' +
     '.nts{font:10.5px var(--mono);letter-spacing:.14em;color:#bdbdbd;text-transform:uppercase}' +
     '.ntrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}' +
-    '.ntcg{margin:14px 0 2px}.ntcg svg{display:block;width:100%;height:auto}' +
-    '.ntrg{position:relative;margin:8px auto 6px;max-width:132px}.ntrg>svg{display:block;width:100%;height:auto}' +
+    '.ntcg{margin:10px 0 0}.ntcg svg{display:block;width:100%;max-width:140px;margin:0 auto;height:auto}' +
+    '.ntrg{position:relative;margin:6px auto 4px;max-width:104px}.ntrg>svg{display:block;width:100%;height:auto}' +
     '.ntn{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%)}.ntn svg{display:block;width:100%;height:auto}' +
     '.ntring{text-align:center}.ntring .ntl{justify-content:center}' +
     '.nt .sec,.nt .sh-h,.nt .nav button,.nt .g-card{font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}' +
@@ -9341,9 +9415,30 @@ $('welcome').addEventListener('click', function (e) {
     '.app.nt .inbox{background:#0b0b0b;border-color:#2e2e2e;box-shadow:none;border-radius:calc(28px*var(--rk,1))}' +
     '.app.nt .dock{box-shadow:none}' +
     '.app.nt .g-card{background:#0b0b0b;border:1px solid #242424;border-radius:24px}' +
-    'body.nt.nt .app .send,body.nt.nt .app #newBtn,body.nt.nt .btn.main,body.nt.nt .app .newc,body.nt.nt .cf-tabs button.on{background:var(--ac);color:#fff;border-color:transparent;box-shadow:none}' +
+    'body.nt.nt .app .send,body.nt.nt .app #newBtn,body.nt.nt .btn.main,body.nt.nt .app .newc,body.nt.nt .cf-tabs button.on{background:var(--ac);color:var(--onac);border-color:transparent;box-shadow:none}' +
     'body.nt.nt .app .seg button.on{background:#fff;color:#000;box-shadow:none}' +
-    'body.nt.nt .app .msg.a .who::before{background:var(--ac);box-shadow:none}';
+    'body.nt.nt .app .msg.a .who::before{background:var(--ac);box-shadow:none}' +
+    '@keyframes ntIn{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}' +
+    '@keyframes ntDot{from{opacity:0;transform:scale(.1)}to{opacity:1;transform:scale(1)}}' +
+    '.ntw>.ntc,.ntrow>.ntc{animation:ntIn .6s cubic-bezier(.2,.8,.2,1) both}' +
+    '.ntan circle{transform-box:fill-box;transform-origin:center;animation:ntDot .5s cubic-bezier(.2,.9,.3,1.5) both}' +
+    '.ntweek .ntt{font:700 12px var(--mono);color:#fff;letter-spacing:.06em}' +
+    '.ntwg{margin:10px 0 6px}.ntwg svg{display:block;width:100%;height:auto}' +
+    '.ntwl{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:10px var(--mono);letter-spacing:.08em;color:#6f6f6f}.ntwl .t{color:var(--ac)}' +
+    '.ntc::after{content:"";position:absolute;right:14px;bottom:14px;width:4px;height:4px;border-radius:50%;background:#2c2c2c}' +
+    '.ntring::after,.ntcal::after{display:none}' +
+    /* плоская тема: без свечения и градиентов */
+    '.nt .glow{display:none}' +
+    '.nt .top{background:#0b0b0b;border:1px solid #232323;box-shadow:none}' +
+    '.nt .nav{background:#0b0b0b;border:1px solid #232323;box-shadow:none}' +
+    '.nt .nav button{color:#6f6f6f}.nt .nav button.on,.nt .nav button:active{color:#fff;background:none}' +
+    '.nt .nav button.on::before{content:"";position:absolute;top:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ac)}' +
+    '.nt .tk,.nt .tool{box-shadow:none;background:#0b0b0b;border:1px solid #2b2b2b;color:#bdbdbd}' +
+    '.nt .tool.clr{background:transparent;border-color:var(--ac);color:var(--ac2)}' +
+    '.nt .sheet,.nt .drawer{background-image:none;background-color:#0a0a0a;border-color:#222}' +
+    '.nt #toBot{box-shadow:none;border:1px solid #333}' +
+    '.nt .codeb{background:#0d0d0d;border-color:#2a2a2a}.nt .codeh{background:#151515;color:#7a7a7a}.nt .codeh button{color:#bdbdbd}' +
+    '.nt .toast{background:#000;border:1px solid #3a3a3a;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}';
   document.head.appendChild(css);
   applyCfg();
 })();
