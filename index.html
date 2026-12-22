@@ -964,21 +964,68 @@ function texToML(src, display) {
 var texCache = {}, texN = 0, mmOK = null;
 function hasMathML() {
   if (mmOK !== null) return mmOK;
+  if (window.MathMLElement) return (mmOK = true);
   try {
     var d = document.createElement('div'); d.style.cssText = 'position:absolute;visibility:hidden;left:-9999px;top:0';
     d.innerHTML = '<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math><math><mn>1</mn></math>'; document.body.appendChild(d);
     var a = d.children[0].getBoundingClientRect().height, b = d.children[1].getBoundingClientRect().height; document.body.removeChild(d);
+    if (!b) return false; /* страница ещё не отрисована — не запоминаем результат */
     mmOK = a > b * 1.25;
   } catch (e) { mmOK = false; }
   return mmOK;
+}
+/* запасная отрисовка для браузеров без MathML: то же дерево формулы, но обычными span */
+function mathHTML(mml, tex) {
+  var box = document.createElement('div'); box.innerHTML = mml;
+  function span(cls, inner, style) { return '<span class="' + cls + '"' + (style ? ' style="' + style + '"' : '') + '>' + inner + '</span>'; }
+  function walk(n) {
+    if (n.nodeType === 3) return esc(n.nodeValue);
+    var t = n.localName, k = n.children, i;
+    function all() { var r = ''; for (i = 0; i < n.childNodes.length; i++) r += walk(n.childNodes[i]); return r; }
+    function part(j) { return k[j] ? walk(k[j]) : ''; }
+    switch (t) {
+      case 'mi': return span(n.textContent.length === 1 && /[a-z]/i.test(n.textContent) && !n.getAttribute('mathvariant') ? 'mx-i' : 'mx-n', all());
+      case 'mo': {
+        var c = n.textContent, prev = n.previousElementSibling, cls = 'mx-o';
+        if (n.getAttribute('stretchy') === 'true') {
+          var near = n.parentNode.querySelector('mtable'), h = near ? near.children.length * 1.25 : n.parentNode.querySelector('mfrac') ? 2 : 1;
+          return span('mx-f', all(), h > 1 ? 'transform:scaleY(' + h + ')' : '');
+        }
+        if (n.getAttribute('largeop') !== null) cls = 'mx-big';
+        else if (n.getAttribute('lspace') === '0') cls = c === ',' || c === ';' ? 'mx-p' : 'mx-n';
+        else if (/^[∠△¬∀∃∂∇′″‴°]$/.test(c)) cls = 'mx-n';
+        else if (/^[−+±∓]$/.test(c) && (!prev || (prev.localName === 'mo' && !/^[)\]}]$/.test(prev.textContent)))) cls = 'mx-n';
+        return span(cls, all());
+      }
+      case 'mspace': return span('mx-s', '', 'margin-left:' + (parseFloat(n.getAttribute('width')) || 0) + 'em');
+      case 'msup': return part(0) + span('mx-sup', part(1));
+      case 'msub': return part(0) + span('mx-sub', part(1));
+      case 'msubsup': return part(0) + span('mx-ss', span('', part(2)) + span('', part(1)));
+      case 'mfrac': return span(n.getAttribute('linethickness') === '0' ? 'mx-frac mx-nl' : 'mx-frac', span('', part(0)) + span('', part(1)));
+      case 'msqrt': return span('mx-rad', '√') + span('mx-root', all());
+      case 'mroot': return span('mx-sup mx-idx', part(1)) + span('mx-rad', '√') + span('mx-root', part(0));
+      case 'mover':
+        if (n.getAttribute('accent') === 'true') return k[1] && k[1].textContent === '¯' ? span('mx-bar', part(0)) : span('mx-col', span('mx-acc', part(1)) + span('', part(0)));
+        return span('mx-col', span('mx-lim', part(1)) + span('', part(0)));
+      case 'munder': return span('mx-col', span('', part(0)) + span('mx-lim', part(1)));
+      case 'munderover': return span('mx-col', span('mx-lim', part(2)) + span('', part(0)) + span('mx-lim', part(1)));
+      case 'mtable': return span('mx-tab', all());
+      case 'mtr': return span('mx-tr', all());
+      case 'mtd': return span('mx-td', all(), n.getAttribute('style'));
+      case 'mrow': case 'mstyle': return n.getAttribute('style') ? span('mx-n', all(), n.getAttribute('style')) : all();
+      default: return all();
+    }
+  }
+  var m = box.firstElementChild;
+  return '<span class="mx" data-tex="' + esc(tex) + '">' + (m ? walk(m) : esc(tex)) + '</span>';
 }
 function renderTeX(tex, display) {
   tex = String(tex).trim(); if (!tex) return '';
   var key = (display ? 'D' : 'I') + tex, hit = texCache[key];
   if (hit !== undefined) return hit;
   var out;
-  if (hasMathML()) { try { out = texToML(tex, display); } catch (e) { out = '<span class="texraw">' + esc(tex) + '</span>'; } }
-  else out = '<span class="texraw">' + esc(tex) + '</span>';
+  try { out = texToML(tex, display); if (!hasMathML()) out = mathHTML(out, tex); }
+  catch (e) { out = '<span class="texraw">' + esc(tex) + '</span>'; }
   if (display) out = '<span class="mathb">' + out + '</span>';
   if (texN > 600) { texCache = {}; texN = 0; } texCache[key] = out; texN++;
   return out;
@@ -1003,7 +1050,7 @@ function mathInl(s, mt) {
 var PLAIN_SKIP = { '24/7': 1, '24/365': 1, '9/11': 1 };
 function plainFrac(s) {
   return s.replace(/(^|[\s(\[«—–-])(\d{1,4})\/(\d{1,4})(?=$|[\s).,;:!?\]»—–-])/g, function (m, pre, a, b) {
-    if (PLAIN_SKIP[a + '/' + b] || +b === 0) return m;
+    if (PLAIN_SKIP[a + '/' + b] || +b === 0 || /^0\d/.test(a) || /^0\d/.test(b)) return m;
     return pre + renderTeX('\\frac{' + a + '}{' + b + '}', false);
   });
 }
@@ -1012,14 +1059,14 @@ function inl(s) {
   if (cfg.math !== false) s = mathInl(String(s), mt);
   s = esc(s); var codes = [];
   s = s.replace(/`([^`\n]+)`/g, function (m, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
-  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<i>$2</i>').replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
+  s = s.replace(/\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?!\*)/g, '$1<i>$2</i>').replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
   s = s.replace(/\[(u|uu|uw|ud)\]([^\n]*?)\[\/\1\]/gi, function (m, t, x) {
     return cfg.under === false ? x : '<span class="' + ({ u: 'u1', uu: 'u2', uw: 'u3', ud: 'u4' })[t.toLowerCase()] + '">' + x + '</span>';
   });
   s = s.replace(/\[(u|uu|uw|ud)\]([^\n]*?)\[\/\1\]/gi, '$2');
   s = s.replace(/\[top=([^\]\n]{1,40})\]([^\n]*?)\[\/top\]/gi, function (m, n, x) { return cfg.under === false ? x : '<ruby class="rbt">' + x + '<rp>(</rp><rt>' + n + '</rt><rp>)</rp></ruby>'; });
   s = s.replace(/\[(up|dn)\]([^\n]*?)\[\/\1\]/gi, function (m, t, x) { return cfg.under === false ? x : (t.toLowerCase() === 'up' ? '<sup class="sp">' : '<sub class="sp">') + x + (t.toLowerCase() === 'up' ? '</sup>' : '</sub>'); });
-  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  s = s.replace(/\[([^\]\n]+)\]\((https?:\/\/(?:[^\s()]|\([^\s()]*\))+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   if (cfg.math !== false && cfg.fracPlain !== false) s = plainFrac(s);
   s = s.replace(/\u0000(\d+)\u0000/g, function (m, i) { return '<code>' + codes[i] + '</code>'; });
   return mt.length ? s.replace(/\u0002(\d+)\u0002/g, function (m, i) { return mt[i]; }) : s;
@@ -1063,7 +1110,7 @@ function md(src) {
       while (mj2 < lines.length && mj2 - i < 60) { mtxt.push(lines[mj2]); if (lines[mj2].indexOf('\\end{' + menv + '}') >= 0) { mdone = true; break; } mj2++; }
       if (mdone) { flush(); out.push(renderTeX(mtxt.join('\n'), true)); i = mj2 + 1; continue; }
     }
-    if ((m = /^(#{1,4})\s+(.*)$/.exec(ln))) { flush(); out.push('<h' + (m[1].length + 1) + '>' + inl(m[2]) + '</h' + (m[1].length + 1) + '>'); i++; continue; }
+    if ((m = /^(#{1,6})\s+(.*)$/.exec(ln))) { flush(); var hl = Math.min(6, m[1].length + 1); out.push('<h' + hl + '>' + inl(m[2]) + '</h' + hl + '>'); i++; continue; }
     if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) { flush(); out.push('<hr>'); i++; continue; }
     if (ln.indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
       flush(); var head = cells(ln); i += 2; var rows = [];
@@ -1071,10 +1118,29 @@ function md(src) {
       out.push(tableHTML(head, rows));
       continue;
     }
-    if (/^\s*([-*+]|\d+[.)])\s+/.test(ln)) {
-      flush(); var ord = /^\s*\d/.test(ln), items = [];
-      while (i < lines.length && (m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/.exec(lines[i]))) { items.push('<li>' + inl(m[1]) + '</li>'); i++; }
-      out.push((ord ? '<ol>' : '<ul>') + items.join('') + (ord ? '</ol>' : '</ul>')); continue;
+    var LI = /^(\s*)(?:[-*+]|(\d+)[.)])\s+(.*)$/;
+    if (LI.test(ln)) {
+      flush(); var stack = [], list = '', it;
+      while (i < lines.length) {
+        it = LI.exec(lines[i]);
+        if (!it) {
+          if (!/^\s*$/.test(lines[i])) break;
+          var j = i; while (j < lines.length && /^\s*$/.test(lines[j])) j++;
+          var nx = j < lines.length && LI.exec(lines[j]);
+          if (!nx || (nx[1].length <= stack[0].ind && !!nx[2] !== stack[0].ord)) break;
+          i = j; continue;
+        }
+        var ind = it[1].replace(/\t/g, '    ').length, ord = !!it[2], tag = ord ? 'ol' : 'ul';
+        var open = '<' + tag + (ord && +it[2] !== 1 ? ' start="' + +it[2] + '"' : '') + '>';
+        while (stack.length > 1 && ind < stack[stack.length - 1].ind) list += '</li></' + stack.pop().tag + '>';
+        var top = stack[stack.length - 1];
+        if (!top || ind >= top.ind + 2) { list += open; stack.push({ ind: ind, ord: ord, tag: tag }); }
+        else if (ord !== top.ord) { list += '</li></' + stack.pop().tag + '>' + open; stack.push({ ind: ind, ord: ord, tag: tag }); }
+        else list += '</li>';
+        list += '<li>' + inl(it[3]); i++;
+      }
+      while (stack.length) list += '</li></' + stack.pop().tag + '>';
+      out.push(list); continue;
     }
     if (/^>\s?/.test(ln)) {
       flush(); var q = [];
@@ -1820,13 +1886,15 @@ async function generate(chat) {
       partial = function () { return { am: am, text: full, usage: usage }; };
       function paint() { raf = 0; if (bubEl && bubEl.isConnected) { var s = nearBottom(); bubEl.innerHTML = renderBody(cleanReply(full) || '…'); if (s) toBottom(); } }
       while (true) {
-        var rd = await reader.read(); if (rd.done) break;
-        armSlow();
-        buf += dec.decode(rd.value, { stream: true }); var parts = buf.split('\n'); buf = parts.pop();
+        var rd = await reader.read();
+        if (rd.done) { if (!buf.trim()) break; buf += '\n'; } /* последняя строка могла прийти без перевода строки */
+        else { armSlow(); buf += dec.decode(rd.value, { stream: true }); }
+        var parts = buf.split('\n'); buf = parts.pop();
         for (var li = 0; li < parts.length; li++) {
           var line = parts[li].trim(); if (line.indexOf('data:') !== 0) continue;
           var pl = line.slice(5).trim(); if (!pl || pl === '[DONE]') continue;
           var j; try { j = JSON.parse(pl); } catch (e) { continue; }
+          if (j.error) throw new Error(j.error.message || (typeof j.error === 'string' ? j.error : JSON.stringify(j.error)));
           if (j.usage) usage = j.usage;
           var dl = j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content;
           if (dl) {
@@ -1838,6 +1906,7 @@ async function generate(chat) {
             if (!raf) raf = requestAnimationFrame(paint);
           }
         }
+        if (rd.done) break;
       }
       if (raf) cancelAnimationFrame(raf);
       stopSlow();
@@ -1881,7 +1950,12 @@ async function generate(chat) {
     } else {
       var p2 = partial && partial(); if (p2 && p2.am) chat.msgs.splice(chat.msgs.indexOf(p2.am), 1);
       busy = false;
-      if (e && e.name === 'TypeError') { keyState = 'blocked'; netErr(chat, '⚠️ Запрос не дошёл до сервера или ответ не вернулся.\n' + NET_HELP); }
+      var got = p2 && cleanReply(p2.text);
+      if (got) {
+        finishReply(chat, got + ' …', p2.usage, ctx, Date.now() - t0, false);
+        pushErr(chat, '⚠️ Ответ оборвался: ' + (e && e.message ? e.message : e) + '. Полученная часть сохранена.');
+      }
+      else if (e && e.name === 'TypeError') { keyState = 'blocked'; netErr(chat, '⚠️ Запрос не дошёл до сервера или ответ не вернулся.\n' + NET_HELP); }
       else pushErr(chat, 'Ошибка: ' + (e && e.message ? e.message : e));
     }
   }
@@ -5763,7 +5837,8 @@ $('welcome').addEventListener('click', function (e) {
       while (i < lines.length) {
         c = /^\s*(`{3,})\s*$/.exec(lines[i]);
         if (c && c[1].length >= n) { closed = true; i++; break; }
-        code.push(lines[i++]);
+        var pad = /^[ \t]*/.exec(lines[start])[0].length;
+        code.push(lines[i++].replace(new RegExp('^[ \\t]{0,' + pad + '}'), ''));
       }
       out.push({ info: m[2], code: code.join('\n'), closed: closed, raw: lines.slice(start, i).join('\n') });
     }
@@ -8186,9 +8261,9 @@ $('welcome').addEventListener('click', function (e) {
       var body = c.firstElementChild, t = c.dataset.text;
       if (t == null) {
         var plain = body;
-        if (body.querySelector('math')) {
+        if (body.querySelector('math, .mx')) {
           plain = body.cloneNode(true);
-          plain.querySelectorAll('math').forEach(function (m) { m.replaceWith(unfrac(m.getAttribute('data-tex') || m.textContent)); });
+          plain.querySelectorAll('math, .mx').forEach(function (m) { m.replaceWith(unfrac(m.getAttribute('data-tex') || m.textContent)); });
         }
         t = plain.textContent.trim();
       }
@@ -9587,6 +9662,13 @@ $('welcome').addEventListener('click', function (e) {
     '.sub .tk.clrc,.sub .tk.undc{display:inline-flex;align-items:center;gap:5px;font-family:inherit;color:#ffc4c4;background:rgba(255,90,90,.14);border-color:rgba(255,110,110,.55)}' +
     'math{math-style:normal;font-size:1.12em;font-family:"Latin Modern Math","STIX Two Math","Cambria Math","Noto Sans Math","Times New Roman",serif}' +
     '.mathb{display:block;overflow-x:auto;overflow-y:hidden;text-align:center;margin:.55em 0;max-width:100%;-webkit-overflow-scrolling:touch}.mathb math{font-size:1.22em}' +
+    '.mx{font-family:"Cambria Math","STIX Two Math","Noto Sans Math","Times New Roman",serif;font-size:1.12em;white-space:nowrap}.mathb .mx{font-size:1.22em;line-height:2}' +
+    '.mx-i{font-style:italic}.mx-o{margin:0 .25em}.mx-p{margin-right:.25em}.mx-s{display:inline-block}.mx-big{font-size:1.5em;vertical-align:middle;margin:0 .08em}.mx-f{display:inline-block;vertical-align:middle;margin:0 .06em}' +
+    '.mx-sup,.mx-sub{font-size:.72em;line-height:0;position:relative;vertical-align:baseline}.mx-sup{top:-.6em}.mx-sub{top:.25em}.mx-idx{margin-right:-.4em}' +
+    '.mx-ss,.mx-frac,.mx-col{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.2}.mx-ss{font-size:.72em;text-align:left}.mx-frac,.mx-col{align-items:center;text-align:center}' +
+    '.mx-frac{margin:0 .15em}.mx-frac>span{padding:0 .2em}.mx-frac>span+span{border-top:1px solid;align-self:stretch}.mx-nl>span+span{border-top:0}.mx-lim{font-size:.7em}.mx-acc{font-size:.8em;line-height:.6}' +
+    '.mx-bar,.mx-root{display:inline-block;border-top:1px solid;line-height:1.25;padding:0 .1em}' +
+    '.mx-tab{display:inline-table;vertical-align:middle}.mx-tr{display:table-row}.mx-td{display:table-cell;padding:.1em .35em;line-height:1.3}' +
     '.texraw{font-family:var(--mono);font-size:.9em;color:var(--ac2)}' +
       'ruby.rbt{ruby-position:over;ruby-align:center;white-space:nowrap}ruby.rbt rt{white-space:nowrap}ruby.rbt rt{font-size:.55em;line-height:1;color:var(--ac2);font-weight:600;letter-spacing:.02em}sup.sp,sub.sp{line-height:0;font-size:.72em}' +
     '.u4{text-decoration:none;background:repeating-linear-gradient(90deg,var(--ac2) 0 7px,transparent 7px 10px,var(--ac2) 10px 12px,transparent 12px 15px) 0 calc(100% - .04em)/100% 1.5px no-repeat;padding-bottom:.18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.u1,.u2,.u3{text-decoration-color:var(--ac2);text-underline-offset:.2em;text-decoration-thickness:1.5px;text-decoration-skip-ink:none}' +
@@ -9650,11 +9732,106 @@ $('welcome').addEventListener('click', function (e) {
     var b = document.querySelector('.sheet .sh-b');
     if (!b || !b.querySelector('.sec') || !curSheet || curSheet.title !== 'Настройки') return;
     b.appendChild(verEl);
+    if (cfg.dev && cfg.nt && !isCmd()) b.insertBefore(ntSetBtn, b.firstChild); else ntSetBtn.remove();
   }
   var baseOpenV = openSheet;
   openSheet = function (title, build) { baseOpenV(title, build); if (title === 'Настройки') fixVer(); };
   var baseRefV = refreshSheet;
   refreshSheet = function () { baseRefV.apply(this, arguments); fixVer(); };
+
+  /* ---------- верхняя панель: настройки темы Nothing ---------- */
+  var BAR_KEYS = ['ntBarShape', 'ntBarStyle', 'ntBarSize', 'ntBarActive', 'ntBarCaps', 'ntBarSwap', 'ntBarAi', 'ntBarFriend', 'ntBarDot', 'ntBarTitle', 'ntBarTok', 'ntBarLine'];
+  function barLabel(v, def) { return cfg.nt && cfg.dev && !isCmd() && typeof v === 'string' && v.trim() ? v.trim() : def; }
+  function applyBar() {
+    var on = !!cfg.nt && !!cfg.dev && !isCmd();
+    var flags = {
+      'nb-soft': cfg.ntBarShape === 'soft', 'nb-square': cfg.ntBarShape === 'square',
+      'nb-line': cfg.ntBarStyle === 'line', 'nb-bare': cfg.ntBarStyle === 'bare',
+      'nb-s': cfg.ntBarSize === 's', 'nb-l': cfg.ntBarSize === 'l',
+      'nb-accent': cfg.ntBarActive === 'accent', 'nb-nocaps': cfg.ntBarCaps === false, 'nb-swap': !!cfg.ntBarSwap,
+      'nb-nodot': cfg.ntBarDot === false, 'nb-notitle': cfg.ntBarTitle === false, 'nb-notok': cfg.ntBarTok === false, 'nb-dots': !!cfg.ntBarLine
+    };
+    Object.keys(flags).forEach(function (k) { app.classList.toggle(k, on && flags[k]); });
+    var seg = document.querySelectorAll('#seg button');
+    if (seg.length > 1) { seg[0].firstChild.nodeValue = barLabel(cfg.ntBarAi, 'ИИ'); seg[1].firstChild.nodeValue = barLabel(cfg.ntBarFriend, 'Друг'); }
+  }
+  function barPreview() {
+    var box = el('div', 'nbprev');
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML = '<div class="top"><span class="ib nbm">' + $('menuBtn').innerHTML + '</span><div class="seg"><button type="button" class="on" tabindex="-1">' + esc(barLabel(cfg.ntBarAi, 'ИИ')) + '</button><button type="button" tabindex="-1">' + esc(barLabel(cfg.ntBarFriend, 'Друг')) + '</button></div>' +
+      '<span class="chip"><i class="' + $('chipDot').className + '"></i><span class="nbx">' + esc($('chipTxt').textContent) + '</span></span><span class="ib nbs">' + $('setBtn').innerHTML + '</span></div>' +
+      '<div class="sub"><span class="nbt">' + esc(cur().title) + '</span><span class="tk nbk">' + esc($('tokChip').textContent) + '</span></div>';
+    return box;
+  }
+  function barSettings(b, chp, tog, row) {
+    b.appendChild(barPreview());
+    chp('Форма кнопок', 'ntBarShape', [['round', 'Круглые'], ['soft', 'Скруглённые'], ['square', 'Квадратные']], 'round');
+    chp('Стиль кнопок', 'ntBarStyle', [['fill', 'С заливкой'], ['line', 'Только контур'], ['bare', 'Без рамок']], 'fill');
+    chp('Размер', 'ntBarSize', [['s', 'Маленький'], ['m', 'Средний'], ['l', 'Крупный']], 'm');
+    chp('Цвет выбранной вкладки', 'ntBarActive', [['white', 'Белый'], ['accent', 'Акцент']], 'white');
+    [['Название вкладки ИИ', 'ntBarAi', 'ИИ'], ['Название вкладки друга', 'ntBarFriend', 'Друг']].forEach(function (o) {
+      var f = el('input', 'field ntfield'); f.maxLength = 8; f.placeholder = o[2]; f.value = cfg[o[1]] || ''; f.setAttribute('aria-label', o[0]);
+      f.onchange = function () { cfg[o[1]] = f.value.trim(); saveCfg(); applyBar(); refreshSheet(); };
+      row(o[0], '', f);
+    });
+    tog('ntBarCaps', 'Моношрифт заглавными');
+    tog('ntBarSwap', 'Поменять меню и настройки местами', '', false);
+    tog('ntBarDot', 'Кружок состояния у модели');
+    tog('ntBarTitle', 'Название чата');
+    tog('ntBarTok', 'Счётчик токенов');
+    tog('ntBarLine', 'Линия из точек под панелью', '', false);
+    var reset = el('button', 'btn ntdev', 'Сбросить верхнюю панель');
+    reset.onclick = function () { BAR_KEYS.forEach(function (k) { delete cfg[k]; }); saveCfg(); applyBar(); refreshSheet(); };
+    b.appendChild(reset);
+  }
+  /* ---------- цвет вместо белого ---------- */
+  function ntWhiteHex() { return /^#[0-9a-f]{6}$/i.test(cfg.ntWhite || '') ? cfg.ntWhite.toLowerCase() : '#ffffff'; }
+  function ntWhiteRgb() { var h = ntWhiteHex(); return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function applyWhite() {
+    var on = !!cfg.nt && !!cfg.dev && !isCmd() && ntWhiteHex() !== '#ffffff', c = ntWhiteRgb();
+    app.classList.toggle('nb-white', on);
+    app.classList.toggle('nb-tint', on && cfg.ntWhiteText !== false);
+    app.style.setProperty('--nt-white', ntWhiteHex());
+    app.style.setProperty('--nt-white-rgb', c.join(','));
+    /* на светлом цвете пишем чёрным, на тёмном — белым */
+    app.style.setProperty('--nt-ink', c[0] * .299 + c[1] * .587 + c[2] * .114 > 140 ? '#000' : '#fff');
+  }
+  function whiteSettings(b, tog, row) {
+    var chips = el('div', 'chips');
+    [['#ffffff', 'Белый'], ['#f3e6c8', 'Кремовый'], ['#ffb347', 'Янтарный'], ['#fff08a', 'Лимонный'], ['#9df5c8', 'Мятный'], ['#a8d8ff', 'Голубой'], ['#d3c2ff', 'Лавандовый'], ['#ffbdd8', 'Розовый']].forEach(function (o) {
+      var x = el('button', 'cp' + (ntWhiteHex() === o[0] ? ' on' : ''), '<span class="ntsw" style="background:' + o[0] + '"></span>' + o[1]);
+      x.onclick = function () { setWhite(o[0]); }; chips.appendChild(x);
+    });
+    b.appendChild(chips);
+    var color = el('input', 'ntcolor'); color.type = 'color'; color.value = ntWhiteHex(); color.setAttribute('aria-label', 'Свой цвет вместо белого');
+    color.onchange = function () { setWhite(color.value); }; row('Свой цвет', 'Светлые оттенки читаются лучше.', color);
+    tog('ntWhiteText', 'Красить и текст');
+  }
+  function setWhite(v) { cfg.ntWhite = v; saveCfg(); applyWhite(); ntWidgets(); refreshSheet(); }
+  /* быстрый выбор времени: нажатие на часы */
+  function timeSheet() {
+    if (!cfg.dev || !cfg.nt) return;
+    openSheet('Время', function (b) {
+      var own = cfg.ntTimeMode === 'running' || cfg.ntTimeMode === 'fixed';
+      b.appendChild(el('p', 'note', 'Меняется только время на часах виджета, не на телефоне.'));
+      var f = el('input', 'field'); f.type = 'time'; f.value = clockValue(nowD()); f.setAttribute('aria-label', 'Сколько сейчас времени'); f.style.cssText = 'font-size:28px;text-align:center;color-scheme:dark';
+      b.appendChild(f);
+      function set(mode) {
+        if (!asTime(f.value)) { f.focus(); return; }
+        startClock(f.value); cfg.ntTimeMode = mode; saveCfg(); closeSheet(); ntWidgets();
+      }
+      var go = el('button', 'btn main ntdev', 'Поставить это время'); go.onclick = function () { set('running'); }; b.appendChild(go);
+      var stop = el('button', 'btn ntdev', 'Поставить и остановить часы'); stop.onclick = function () { set('fixed'); }; b.appendChild(stop);
+      if (own || +cfg.ntOff) {
+        var back = el('button', 'btn ntdev', 'Вернуть время телефона');
+        back.onclick = function () { cfg.ntTimeMode = 'device'; cfg.ntOff = 0; saveCfg(); closeSheet(); ntWidgets(); };
+        b.appendChild(back);
+      }
+    });
+  }
+  /* кнопка в обычных настройках — чтобы не открывать скрытое меню заново */
+  var ntSetBtn = el('button', 'btn', 'Настройки темы Nothing'); ntSetBtn.style.cssText = 'width:100%;margin:4px 0 8px';
+  ntSetBtn.onclick = function () { devSheet(); };
 
   /* ---------- игра «(скоро)»: 5 нажатий ---------- */
   GAMES.push({ id: 'soon', name: '(скоро)', icon: '🔒', run: function () { }, rec: function () { return 'скоро'; } });
@@ -9691,7 +9868,8 @@ $('welcome').addEventListener('click', function (e) {
       if (isCmd()) b.appendChild(el('p', 'note', 'В командной строке темы и эффекты отключены.'));
       else { b.appendChild(pv); b.appendChild(tb); }
       function ntChanged(rebuild) {
-        saveCfg(); ntWidgets();
+        saveCfg(); ntWidgets(); applyBar(); applyWhite();
+        var old = b.querySelector('.nbprev'); if (old) old.replaceWith(barPreview());
         if (rebuild) refreshSheet(); else if (preview) paintPreview();
       }
       function tog(key, label, desc, def) {
@@ -9840,6 +10018,20 @@ $('welcome').addEventListener('click', function (e) {
       }
       if (!isCmd() && !cfg.nt) b.appendChild(el('p', 'note', 'После включения темы здесь появятся настройки виджетов, времени, календаря и фона.'));
       else if (!isCmd()) {
+        sec('Цвет вместо белого');
+        whiteSettings(b, tog, row);
+        sec('Часы');
+        var label = el('input', 'field ntfield'); label.placeholder = 'Часы'; label.maxLength = 18; label.value = cfg.ntLabel || '';
+        label.setAttribute('aria-label', 'Подпись часов'); label.onchange = function () { cfg.ntLabel = label.value.trim(); ntChanged(); }; row('Подпись часов', '', label);
+        chp('Источник времени', 'ntTimeMode', [['device','Телефон'],['running','Своё время'],['fixed','Зафиксировать']], 'device');
+        if (cfg.ntTimeMode === 'running' || cfg.ntTimeMode === 'fixed') {
+          picker('time', 'Время', clockValue(nowD()), startClock);
+          b.appendChild(el('p','note', cfg.ntTimeMode === 'running' ? 'Часы идут дальше с выбранной минуты.' : 'Часы всегда показывают выбранное время.'));
+        } else sld('Сдвиг времени от телефона', 'ntOff', -12, 12, 1, function (n) { return n ? (n > 0 ? '+' : '') + n + ' ч' : 'как на телефоне'; }, 0);
+        chp('Формат часов', 'nt24', [[true, '24 часа'], [false, '12 часов']], true);
+        tog('ntBlink', 'Мигающее двоеточие'); tog('ntDate', 'Показывать дату под часами');
+        sec('Верхняя панель');
+        barSettings(b, chp, tog, row);
         sec('Виджеты');
         tog('ntw', 'Показывать виджеты', 'Общий переключатель для всей темы.');
         preview = el('div', 'ntw ntpreview'); edit = el('div', 'ntedit'); orderList = el('div', 'chips ntchoices');
@@ -9856,16 +10048,6 @@ $('welcome').addEventListener('click', function (e) {
         tog('ntReply', 'Во время ответа ИИ', 'Отдельно от переписки, включая ожидание и набор ответа.', false);
         tog('ntKeyboard', 'При открытой клавиатуре', 'Выключите, чтобы освободить место для текста.', false);
         chp('Панель в переписке и во время ответа', 'ntDock', [['top','Над сообщениями'],['bottom','Под сообщениями']], 'top');
-        sec('Часы');
-        var label = el('input', 'field ntfield'); label.placeholder = 'Часы'; label.maxLength = 18; label.value = cfg.ntLabel || '';
-        label.setAttribute('aria-label', 'Подпись часов'); label.onchange = function () { cfg.ntLabel = label.value.trim(); ntChanged(); }; row('Подпись часов', '', label);
-        chp('Источник времени', 'ntTimeMode', [['device','Телефон'],['running','Своё время'],['fixed','Зафиксировать']], 'device');
-        if (cfg.ntTimeMode === 'running' || cfg.ntTimeMode === 'fixed') {
-          picker('time', 'Время', clockValue(nowD()), startClock);
-          b.appendChild(el('p','note', cfg.ntTimeMode === 'running' ? 'Часы идут дальше с выбранной минуты.' : 'Часы всегда показывают выбранное время.'));
-        } else sld('Сдвиг времени от телефона', 'ntOff', -12, 12, 1, function (n) { return n ? (n > 0 ? '+' : '') + n + ' ч' : 'как на телефоне'; }, 0);
-        chp('Формат часов', 'nt24', [[true, '24 часа'], [false, '12 часов']], true);
-        tog('ntBlink', 'Мигающее двоеточие'); tog('ntDate', 'Показывать дату под часами');
         sec('Календарь');
         chp('Дата в календаре и под часами', 'ntDayMode', [['auto','Сегодня'],['custom','Свой день']], 'auto');
         if (cfg.ntDayMode === 'custom') picker('date', 'Выбранная дата', isoDay(calendarDay(nowD())), function (v) {
@@ -9945,6 +10127,8 @@ $('welcome').addEventListener('click', function (e) {
       var tc = document.getElementById('themeColor'); if (tc) tc.setAttribute('content', '#000000');
     }
     app.classList.toggle('nt', on); document.body.classList.toggle('nt', on);
+    applyBar();
+    applyWhite();
   };
   var baseTG = themeGrid;
   themeGrid = function () {
@@ -9957,8 +10141,9 @@ $('welcome').addEventListener('click', function (e) {
   function drawNtDots() {
     var U = Math.min(W, H), gap = Math.round(Math.max(15, Math.round(U / 23)) * ({ s: .78, l: 1.35 }[cfg.ntDens] || 1)), TAU = Math.PI * 2;
     var cols = Math.ceil(W / gap) + 1, rows = Math.ceil(H / gap) + 1, ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2;
-    put('ntBase' + gap, function (x) {
-      x.fillStyle = 'rgba(255,255,255,.1)';
+    var wc = ntWhiteRgb().join(',');
+    put('ntBase' + gap + '_' + wc, function (x) {
+      x.fillStyle = 'rgba(' + wc + ',.1)';
       for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) { x.beginPath(); x.arc(ox + i * gap, oy + j * gap, 1.2, 0, TAU); x.fill(); }
     });
     var cx = W / 2, cy = H * .36, span = Math.hypot(W, H) * .75, c = fxCol();
@@ -9974,7 +10159,7 @@ $('welcome').addEventListener('click', function (e) {
     }
     for (var s = 0; s < 7; s++) {
       var ci = Math.floor(hash(s, 901) * cols), cj = Math.floor(hash(s, 902) * rows), tw = .5 + .5 * Math.sin(T * (.8 + hash(s, 903)) + s * 5);
-      ctx2.fillStyle = 'rgba(255,255,255,' + (.18 + .5 * tw).toFixed(3) + ')'; ctx2.beginPath(); ctx2.arc(ox + ci * gap, oy + cj * gap, 1.8, 0, TAU); ctx2.fill();
+      ctx2.fillStyle = 'rgba(' + wc + ',' + (.18 + .5 * tw).toFixed(3) + ')'; ctx2.beginPath(); ctx2.arc(ox + ci * gap, oy + cj * gap, 1.8, 0, TAU); ctx2.fill();
     }
   }
   FXMORE.ntdots = drawNtDots;
@@ -10055,6 +10240,11 @@ $('welcome').addEventListener('click', function (e) {
     var t = clockValue(d), h = +t.slice(0, 2), ap = cfg.nt24 === false ? (h >= 12 ? 'PM' : 'AM') : '';
     return { text:ap ? p2(h % 12 || 12) + t.slice(2) : t, ap:ap };
   }
+  function dayDots(d) {
+    var h = +clockValue(d).slice(0, 2), out = '';
+    for (var i = 0; i < 24; i++) out += '<i' + (i < h ? ' class="p"' : i === h ? ' class="c"' : '') + '></i>';
+    return out;
+  }
   function calHTML(d, marks) {
     var y = d.getFullYear(), m = d.getMonth(), today = d.getDate(), first = (new Date(y, m, 1).getDay() + (cfg.ntMon === false ? 0 : 6)) % 7, n = new Date(y, m + 1, 0).getDate(), out = '', st = 14, i;
     var nums = cfg.ntCalendarStyle === 'numbers';
@@ -10088,7 +10278,7 @@ $('welcome').addEventListener('click', function (e) {
       out += '<circle cx="' + (60 + R * Math.cos(a)).toFixed(2) + '" cy="' + (60 + R * Math.sin(a)).toFixed(2) + '" r="' + (on ? 3.3 : 2) + '" fill="' + (on ? (i === lit - 1 ? NA() : '#fff') : '#2c2c2c') + '" style="animation-delay:' + (i * 22) + 'ms"/>';
     }
     var num = dotSvg(String(Math.min(n, 999)), 5, 1.9, '#fff', '#262626', NA());
-    return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' + out + '</svg><div class="ntn">' + num + '</div>';
+    return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">' + out + '</svg><div class="ntn" style="width:' + [21, 40, 54][String(Math.min(n, 999)).length - 1] + '%">' + num + '</div>';
   }
   var WD = ['ВС', 'ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ'];
   function weekHTML(stats) {
@@ -10114,7 +10304,8 @@ $('welcome').addEventListener('click', function (e) {
       paired = !full && !paired && !solo;
       if (key === 'ntClock') {
         html = '<div class="ntl"><span class="ntlabel">' + esc(cfg.ntLabel || 'Часы') + '</span><span class="ntr"><em>' + tm.ap + '</em><i></i></span></div>' +
-          '<div class="ntd" role="img" aria-label="' + tm.text + ' ' + tm.ap + '">' + dotSvg(tm.text, 8, 2.9, '#fff', '#232323', NA()) + '</div>' +
+          '<div class="ntd" role="img" aria-label="' + tm.text + ' ' + tm.ap + '">' + dotSvg(tm.text, 8, 2.7, '#f4f4f4', '#1d1d1d', NA()) + '</div>' +
+          (compact || editing ? '' : '<div class="ntday" aria-hidden="true">' + dayDots(d) + '</div>') +
           (cfg.ntDate === false ? '' : '<div class="nts">' + (compact ? WD[day.getDay()] : DAYS[day.getDay()]) + ', ' + date + '</div>');
       } else if (key === 'ntWeek') {
         var wk = weekHTML(stats);
@@ -10131,15 +10322,16 @@ $('welcome').addEventListener('click', function (e) {
         html = '<div class="ntl"><span>Сегодня</span></div>' + (compact ? '<strong>' + count + '</strong>' : '<div class="ntrg" role="img" aria-label="' + count + ' сообщений">' + ringHTML(count) + '</div>') + '<div class="nts">Из ' + goal + '</div>';
       }
       var shape = full ? ' ntwide' : solo ? ' solo' + (cfg.ntRight && cfg.ntRight[key] ? ' right' : '') : '';
-      var access = !editing && key === 'ntCal' ? ' role="button" tabindex="0" aria-label="Выбрать день: ' + date + ' ' + day.getFullYear() + '"' : '';
+      var access = !editing && key === 'ntClock' ? ' role="button" tabindex="0" aria-label="Изменить время"' : !editing && key === 'ntCal' ? ' role="button" tabindex="0" aria-label="Выбрать день: ' + date + ' ' + day.getFullYear() + '"' : '';
       return '<div data-widget="' + key + '"' + access + ' class="ntc nt' + name + shape + '" style="--idx:' + index + '">' + html + '</div>';
     }).join('');
   }
   // Отдельная панель не попадает в историю и не пересоздаёт сообщение при настройке.
   var panel = el('div', 'ntpanel'), grid = el('div', 'ntw'), clockTimer = 0, shownDay = '', lastState = '';
   panel.hidden = true; panel.appendChild(grid); stage.insertBefore(panel, tr);
-  panel.addEventListener('click', function (e) { if (e.target.closest('.ntcal')) dayPicker(); });
+  panel.addEventListener('click', function (e) { if (e.target.closest('.ntcal')) dayPicker(); else if (e.target.closest('.ntclock')) timeSheet(); });
   panel.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.ntclock')) { e.preventDefault(); timeSheet(); }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.ntcal')) { e.preventDefault(); dayPicker(); }
   });
   function clockTick() {
@@ -10153,8 +10345,9 @@ $('welcome').addEventListener('click', function (e) {
       var e = root && root.querySelector('.ntd'); if (!e) return;
       var label = tm.text + ' ' + tm.ap;
       if (e.getAttribute('aria-label') === label) return;
-      e.setAttribute('aria-label', label); e.innerHTML = dotSvg(tm.text, 8, 2.9, '#fff', '#232323', NA());
+      e.setAttribute('aria-label', label); e.innerHTML = dotSvg(tm.text, 8, 2.7, '#f4f4f4', '#1d1d1d', NA());
       root.querySelector('.ntr em').textContent = tm.ap;
+      var bar = root.querySelector('.ntday'); if (bar) bar.innerHTML = dayDots(d);
     });
     clockTimer = setTimeout(clockTick, 60030 - d.getSeconds() * 1000 - d.getMilliseconds());
   }
@@ -10254,7 +10447,111 @@ $('welcome').addEventListener('click', function (e) {
     '.nt .sheet,.nt .drawer{background-image:none;background-color:#0a0a0a;border-color:#222}' +
     '.nt #toBot{box-shadow:none;border:1px solid #333}' +
     '.nt .codeb{background:#0d0d0d;border-color:#2a2a2a}.nt .codeh{background:#151515;color:#7a7a7a}.nt .codeh button{color:#bdbdbd}' +
-    '.nt .toast{background:#000;border:1px solid #3a3a3a;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}';
+    '.nt .toast{background:#000;border:1px solid #3a3a3a;border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase}' +
+    /* оформление Nothing 2: шапка, виджеты, сообщения, нижняя панель, шторки */
+    '.app.nt.nt .top{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}' +
+    '.app.nt.nt .top::after{display:none}' +
+    '.app.nt.nt .top .ib{background:#111;border:1px solid #222;border-radius:50%;box-shadow:none;color:#f2f2f2}' +
+    '.app.nt.nt .top .seg{background:#111;border:1px solid #222;border-radius:999px;box-shadow:none;padding:3px}' +
+    '.app.nt.nt .top .seg button{border-radius:999px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase}' +
+    '.app.nt.nt .top .chip{background:#111;border:1px solid #222;border-radius:999px;box-shadow:none;color:#f2f2f2}' +
+    '.app.nt.nt .top .chip #chipTxt{color:#f2f2f2;font:11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase}' +
+    '.app.nt.nt .sub{background:transparent;border:0;box-shadow:none}' +
+    '.app.nt.nt #subTitle{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a}' +
+    '.app.nt.nt #tokChip{background:transparent;border:1px solid #262626;font:10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8a8a8a}' +
+    '.app.nt .wm{-webkit-mask:radial-gradient(circle,#000 2px,transparent 2.6px) 0 0/6px 6px;mask:radial-gradient(circle,#000 2px,transparent 2.6px) 0 0/6px 6px}' +
+    '.app.nt .wm .a{fill:#fff;fill-opacity:.16}.app.nt .wm .b{fill:#fff;fill-opacity:.05}' +
+    '.app.nt .ntw .ntc{background:rgba(14,14,14,var(--nt-opacity,1));border-color:#1f1f1f;border-radius:28px}' +
+    '.app.nt .ntw .ntc::after{display:none}' +
+    '.app.nt .nt-home .ntw .ntc{padding:14px 18px}' +
+    '.app.nt .ntl{color:#777;letter-spacing:.2em}' +
+    '.app.nt .nts{color:#a8a8a8}' +
+    '.app.nt .ntl i{width:7px;height:7px;box-shadow:0 0 0 4px rgba(var(--acrgb),.14)}' +
+    '.app.nt .nt-home .ntclock .ntd{margin:12px 4px 10px}' +
+    '.ntday{display:grid;grid-template-columns:repeat(24,1fr);justify-items:center;margin:0 0 8px}' +
+    '.ntday i{width:4px;height:4px;border-radius:50%;background:#262626}.ntday i.p{background:#8a8a8a}.ntday i.c{background:var(--ac);box-shadow:0 0 0 2px rgba(var(--acrgb),.25)}' +
+    '.app.nt .nt-home .ntweek .ntwg{margin:8px 0 6px}' +
+    '.app.nt .nt-home .ntweek{--wh:clamp(42px,calc((100cqh - 260px)*.22),84px)}.app.nt .nt-home .ntweek .ntwg svg{max-height:var(--wh)}.app.nt .nt-home .ntweek .ntwg,.app.nt .nt-home .ntweek .ntwl{width:100%;max-width:calc(var(--wh) * 3.5);align-self:center}' +
+    '.app.nt .ntweek .ntt{background:#f2f2f2;color:#000;border-radius:999px;padding:2px 9px;font-size:11px;letter-spacing:.04em}' +
+    '.app.nt .ntweek .ntl{letter-spacing:.2em}' +
+    '.app.nt .nt-home .ntw .ntring{background:rgba(240,240,240,var(--nt-opacity,1));border-color:transparent}' +
+    '.app.nt .nt-home .ntring .ntl,.app.nt .nt-home .ntring .nts{color:#111}' +
+    '.app.nt .nt-home .ntring circle[fill="#fff"]{fill:#0a0a0a}' +
+    '.app.nt .nt-home .ntring circle[fill="#2c2c2c"]{fill:#c6c6c6}' +
+    '.app.nt .nt-home .ntring circle[fill="#262626"]{fill:transparent}' +
+    '.app.nt.nt.nt .msg.u .bub{border-radius:22px 22px 6px 22px}' +
+    '.app.nt.nt.nt .msg.a .bub{background:#0e0e0e;border-color:#1f1f1f;border-radius:6px 24px 24px 24px}' +
+    '.app.nt.nt .msg .who{font:10.5px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#777}' +
+    '.app.nt .msg .foot .mb{background:transparent;border-color:transparent;box-shadow:none;opacity:.8}' +
+    '.app.nt .msg .foot .mb:hover,.app.nt .msg .foot .mb:active{opacity:1;background:#161616}' +
+    '.app.nt .msg .md li::marker{font-family:var(--mono);font-size:.85em}' +
+    '.app.nt .msg .md .codeb{background:#000;border-color:#222;border-radius:16px}' +
+    '.app.nt .msg .md .codeh{background:transparent;border-bottom:0;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;background:radial-gradient(circle,#333 1px,transparent 1.5px) 0 100%/8px 3px repeat-x}' +
+    '.app.nt .msg .md .codeh button{font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase}' +
+    '.app.nt.nt .dock .tool,.app.nt.nt .dock .tk{background:#0e0e0e;border-color:#222;border-radius:999px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#cfcfcf}' +
+    '.app.nt.nt .dock .tool svg,.app.nt.nt .dock .tk svg{color:#777}' +
+    '.app.nt.nt .dock .tool.clr,.app.nt.nt .dock .tk.clr{background:transparent;border-color:rgba(var(--acrgb),.55);color:#f2f2f2}' +
+    '.app.nt.nt .dock .tool.clr svg,.app.nt.nt .dock .tk.clr svg{color:var(--ac)}' +
+    '.app.nt.nt .dock .inbox{background:#0e0e0e;border-color:#242424}' +
+    '.app.nt.nt .dock .inbox:focus-within{border-color:#555;box-shadow:none}' +
+    '.app.nt.nt #plusBtn{background:#1a1a1a;border-radius:50%;color:#f2f2f2}' +
+    '.app.nt #cmdIn::placeholder{font:13px var(--mono);letter-spacing:.04em;color:#6c6c6c}' +
+    '.app.nt .sheet,.app.nt .drawer{border-radius:28px}' +
+    '.app.nt .drawer{border-radius:0 28px 28px 0}' +
+    '.app.nt .sheet .set-row{border-color:#1c1c1c}' +
+    '.app.nt .sheet .cp,.app.nt .sheet .opt,.app.nt .sheet .btn,.app.nt .drawer .btn{border-radius:999px;box-shadow:none}' +
+    '.app.nt .sheet .cp.on{background:#f2f2f2;color:#000;border-color:transparent;box-shadow:none}' +
+    '.app.nt .sheet .field{border-radius:16px;background:#0e0e0e}';
+  css.textContent += '.ntpanel .ntclock{cursor:pointer}' +
+    '.app.nt .nbprev{border:1px dashed #333;border-radius:18px;background:#000;padding:2px 0;margin:6px 0 10px;overflow:hidden;pointer-events:none}' +
+    '.app.nt .nbprev .top,.app.nt .nbprev .sub{position:static;padding:8px;margin:0;gap:6px;display:flex;align-items:center}' +
+    '.app.nt .nbprev .sub{padding:0 12px 8px;justify-content:space-between}' +
+    '.app.nt .nbprev .ib{display:grid;place-items:center;flex:none;width:40px;height:40px}' +
+    '.app.nt .nbprev .chip{display:flex;align-items:center;gap:6px;flex:1;min-width:0;height:40px;padding:0 10px}' +
+    '.app.nt .nbprev .nbx{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font:11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase}' +
+    '.app.nt .nbprev .nbt{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
+    '.app.nt .nbprev .nbk{margin-left:auto;font:10.5px var(--mono);padding:3px 9px;border-radius:999px}' +
+    '.app.nt.nb-soft .top .ib,.app.nt.nb-soft .top .seg,.app.nt.nb-soft .top .chip{border-radius:14px}' +
+    '.app.nt.nb-soft .top .seg button{border-radius:11px}' +
+    '.app.nt.nb-square .top .ib,.app.nt.nb-square .top .seg,.app.nt.nb-square .top .chip,.app.nt.nb-square .top .seg button{border-radius:3px}' +
+    '.app.nt.nt.nb-line .top .ib,.app.nt.nt.nb-line .top .seg,.app.nt.nt.nb-line .top .chip{background:transparent;border-color:#555}' +
+    '.app.nt.nt.nb-bare .top .ib,.app.nt.nt.nb-bare .top .seg,.app.nt.nt.nb-bare .top .chip{background:transparent;border-color:transparent}' +
+    '.app.nt.nb-s .top .ib{width:34px;height:34px;min-width:34px}' +
+    '.app.nt.nb-s .top .chip{height:34px;min-height:34px}' +
+    '.app.nt.nb-s .top .seg button{font-size:10px;padding-block:4px}' +
+    '.app.nt.nb-l .top .ib{width:48px;height:48px;min-width:48px}' +
+    '.app.nt.nb-l .top .chip{height:48px;min-height:48px}' +
+    '.app.nt.nb-l .top .seg button{font-size:13px;padding-block:10px}' +
+    'body.nt.nt .app.nb-accent .top .seg button.on{background:var(--ac);color:var(--onac)}' +
+    '.app.nt.nt.nb-nocaps .top .seg button,.app.nt.nt.nb-nocaps .top .chip #chipTxt,.app.nt.nt.nb-nocaps .top .chip .nbx,.app.nt.nt.nb-nocaps .sub #subTitle,.app.nt.nt.nb-nocaps .sub .nbt{font-family:var(--font);text-transform:none;letter-spacing:0;font-size:13px}' +
+    '.app.nt.nb-swap .top #setBtn,.app.nt.nb-swap .top .nbs{order:-1}' +
+    '.app.nt.nb-swap .top #menuBtn,.app.nt.nb-swap .top .nbm{order:1}' +
+    '.app.nt.nb-nodot .top .chip .sdot{display:none}' +
+    '.app.nt.nt.nb-notitle .sub #subTitle,.app.nt.nt.nb-notitle .sub .nbt{display:none}' +
+    '.app.nt.nt.nb-notitle .sub #tokChip{margin-left:auto}' +
+    '.app.nt.nt.nb-notok .sub #tokChip,.app.nt.nt.nb-notok .sub .nbk{display:none!important}' +
+    '.app.nt.nt.nb-dots .top::after{display:block;height:3px;background:radial-gradient(circle,#555 1px,transparent 1.5px) 0 0/8px 3px repeat-x}' +
+    '.app.nt.nt.nb-dots .sub{padding-top:8px}';
+  css.textContent += '.app.nt.nb-white circle[fill="#fff"],.app.nt.nb-white circle[fill="#f4f4f4"],.app.nt.nb-white circle[fill="#cfcfcf"],.app.nt.nb-white text[fill="#ddd"]{fill:var(--nt-white)}' +
+    '.app.nt.nb-white .ntcg [stroke="#fff"]{stroke:var(--nt-white)}' +
+    '.app.nt.nb-white .ntday i.p{background:var(--nt-white);opacity:.6}' +
+    '.app.nt.nb-white .nt-home .ntw .ntring{background:rgba(var(--nt-white-rgb),var(--nt-opacity,1))}' +
+    '.app.nt.nb-white .nt-home .ntring .ntl,.app.nt.nb-white .nt-home .ntring .nts{color:var(--nt-ink)}' +
+    '.app.nt.nb-white .nt-home .ntring circle[fill="#fff"]{fill:var(--nt-ink)}' +
+    '.app.nt.nb-white .nt-home .ntring circle[fill="#2c2c2c"]{fill:var(--nt-ink);opacity:.22}' +
+    '.app.nt.nb-white .ntweek .ntt{background:var(--nt-white);color:var(--nt-ink)}' +
+    '.app.nt.nb-white .wm .a,.app.nt.nb-white .wm .b{fill:var(--nt-white)}' +
+    '.app.nt.nt.nt.nb-white .msg.u .bub{background:var(--nt-white);color:var(--nt-ink)}' +
+    '.app.nt.nt.nt.nb-white .msg.u .bub a,.app.nt.nt.nt.nb-white .msg.u .bub code{color:var(--nt-ink)}' +
+    'body.nt.nt .app.nb-white:not(.nb-accent) .seg button.on{background:var(--nt-white);color:var(--nt-ink)}' +
+    '.app.nt.nt.nb-white .sheet .cp.on{background:var(--nt-white);color:var(--nt-ink)}' +
+    '.app.nt.nb-tint{--fg:var(--nt-white)}' +
+    '.app.nt.nt.nb-tint .top .ib,.app.nt.nt.nb-tint .top .chip,.app.nt.nt.nb-tint .top .chip #chipTxt,.app.nt.nt.nb-tint .dock .tool,.app.nt.nt.nb-tint .dock .tk,.app.nt.nt.nb-tint #plusBtn{color:var(--nt-white)}' +
+    '.app.nt.nt.nb-tint .msg .bub,.app.nt.nt.nb-tint .msg .md b,.app.nt.nt.nb-tint .sheet,.app.nt.nt.nb-tint .drawer,.app.nt.nb-tint .ntdays button,.app.nt.nb-tint .ntcal .nts,.app.nt.nb-tint strong,.app.nt.nb-tint .ntprev b{color:var(--nt-white)}' +
+    '.app.nt.nt.nt.nb-tint .msg.u .bub{color:var(--nt-ink)}' +
+    '.app.nt.nt.nb-tint .sub #subTitle,.app.nt.nt.nb-tint .sub #tokChip,.app.nt.nb-tint .ntl,.app.nt.nb-tint .nts,.app.nt.nb-tint .ntwl{color:rgba(var(--nt-white-rgb),.66)}' +
+    '.app.nt.nb-tint .ntwl .t{color:var(--ac)}' +
+    '.app.nt.nb-tint .nt-home .ntw .ntring .ntl,.app.nt.nb-tint .nt-home .ntw .ntring .nts{color:var(--nt-ink)}';
   document.head.appendChild(css);
   applyCfg();
 })();
@@ -10780,6 +11077,197 @@ $('welcome').addEventListener('click', function (e) {
   document.head.appendChild(css);
 })();
 /* ═════════ конец ADDON 17 ═════════ */
+/* ═════════ ADDON 18: пасхалка — глазки в букве P и объёмное слово, которое можно ломать ═════════ */
+(function () {
+  /* те же буквы, что в надписи: # — основной тон, + — заливка внутри */
+  var FONT = {
+    C: ['####', '#...', '#+++', '#+++', '####'],
+    O: ['####', '#..#', '#++#', '#++#', '####'],
+    P: ['####', '#..#', '#++#', '#++#', '####', '#...'],
+    E: ['####', '#..#', '####', '#+++', '####'],
+    R: ['####', '#..#', '###.', '#.#.', '#..#']
+  };
+  var COLS = 29, ROWS = 6, eyes = null, eyesT = 0, game = null;
+
+  function wordBox() {
+    var wm = stage.querySelector('.wm');
+    if (!wm || isCmd()) return null;
+    var r = wm.getBoundingClientRect();
+    return r.width > 0 ? r : null;
+  }
+  function hideEyes() { clearTimeout(eyesT); if (eyes) { eyes.remove(); eyes = null; } }
+  function showEyes(x) {
+    var r = wordBox(); if (!r) return;
+    hideEyes();
+    var cell = r.width / COLS, st = stage.getBoundingClientRect();
+    /* две буквы P начинаются в клетках 10 и 15; выбираем ту, что ближе к нажатию */
+    var col = (x - r.left) / cell > 14.5 ? 15 : 10;
+    eyes = el('button', 'eg-eyes', '<i></i><i></i>');
+    eyes.type = 'button'; eyes.setAttribute('aria-label', 'Глазки');
+    eyes.style.left = (r.left - st.left + (col + 2) * cell) + 'px';
+    eyes.style.top = (r.top - st.top + 2.4 * cell) + 'px';
+    eyes.style.setProperty('--e', Math.max(5, Math.round(cell * .65)) + 'px');
+    eyes.addEventListener('click', function (e) { e.stopPropagation(); hideEyes(); start(); });
+    stage.appendChild(eyes);
+    eyesT = setTimeout(hideEyes, 1000);
+    vib(8);
+  }
+  document.addEventListener('click', function (e) {
+    if (game || !stage.contains(e.target)) return;
+    if (e.target.closest('button,a,input,textarea,.msg,.pill,.p2pcard,.ntpanel,.slow,.welcome>*')) return;
+    var r = wordBox(); if (!r) return;
+    var pad = 8;
+    if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
+    showEyes(e.clientX);
+  });
+
+  function hexRgb(h) {
+    h = String(h || '').trim().replace('#', '');
+    if (h.length === 3) h = h.replace(/./g, '$&$&');
+    return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }) : [255, 138, 31];
+  }
+  function shade(c, k) { return 'rgb(' + c.map(function (v) { return Math.round(v * k); }).join(',') + ')'; }
+
+  function start() {
+    var r = wordBox(); if (!r || game) return;
+    var st = stage.getBoundingClientRect(), W = st.width, H = st.height, dpr = Math.min(2, window.devicePixelRatio || 1);
+    var box = el('div', 'eg-game'), cv = document.createElement('canvas'), bar = el('div', 'eg-bar');
+    var fix = el('button', 'btn', 'Собрать'), quit = el('button', 'btn', 'Закрыть');
+    fix.type = quit.type = 'button'; bar.append(fix, quit); box.append(cv, bar);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    stage.appendChild(box); stage.classList.add('eg-on');
+
+    var cell = Math.min(W * .9 / COLS, H * .5 / ROWS), ox = (W - COLS * cell) / 2, oy = Math.max(cell * 2, H * .34 - ROWS * cell / 2);
+    var from = { cell: r.width / COLS, x: r.left - st.left, y: r.top - st.top };
+    var blocks = [], bits = [];
+    'COPPER'.split('').forEach(function (ch, li) {
+      FONT[ch].forEach(function (row, gy) {
+        row.split('').forEach(function (c, gx) {
+          if (c === '.') return;
+          blocks.push({ gx: li * 5 + gx, gy: gy, main: c === '#', loose: false, gone: false, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, back: null });
+        });
+      });
+    });
+    var base = hexRgb(getComputedStyle(app).getPropertyValue('--ac'));
+    var born = performance.now(), last = born, tilt = { x: .35, y: .4 }, aim = null, down = false, raf = 0, doneT = 0;
+    var startChat = cur().id, startCount = cur().msgs.length, startMode = mode;
+
+    function home(b, k) {
+      var c = from.cell + (cell - from.cell) * k, x = from.x + (ox - from.x) * k, y = from.y + (oy - from.y) * k;
+      return { x: x + (b.gx + .5) * c, y: y + (b.gy + .5) * c, s: c };
+    }
+    function cube(x, y, s, a, main, dx, dy, side, front) {
+      var h = s / 2 + .3;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+      /* грани рисуются в повёрнутых координатах, поэтому глубину тоже поворачиваем обратно */
+      var ux = dx * Math.cos(a) + dy * Math.sin(a), uy = -dx * Math.sin(a) + dy * Math.cos(a);
+      if (side) {
+        var ex = ux >= 0 ? h : -h, ey = uy >= 0 ? h : -h;
+        ctx.fillStyle = shade(base, main ? .46 : .2);
+        ctx.beginPath(); ctx.moveTo(ex, -h); ctx.lineTo(ex + ux, -h + uy); ctx.lineTo(ex + ux, h + uy); ctx.lineTo(ex, h); ctx.fill();
+        ctx.fillStyle = shade(base, main ? .32 : .14);
+        ctx.beginPath(); ctx.moveTo(-h, ey); ctx.lineTo(-h + ux, ey + uy); ctx.lineTo(h + ux, ey + uy); ctx.lineTo(h, ey); ctx.fill();
+      }
+      if (front) {
+        ctx.fillStyle = shade(base, main ? 1 : .42); ctx.fillRect(-h, -h, h * 2, h * 2);
+        if (main) { ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-h, -h, h * 2, Math.max(1, s * .12)); }
+      }
+      ctx.restore();
+    }
+    function smash(px, py) {
+      var hit = 0;
+      blocks.forEach(function (b) {
+        if (b.loose || b.gone || b.back) return;
+        var p = home(b, 1), dx = p.x - px, dy = p.y - py, d = Math.hypot(dx, dy);
+        if (d > cell * 1.45) return;
+        var k = 1 - d / (cell * 2);
+        b.loose = true; b.x = p.x; b.y = p.y;
+        b.vx = dx / (d || 1) * 260 * k + (Math.random() - .5) * 140;
+        b.vy = dy / (d || 1) * 200 * k - 180 - Math.random() * 160;
+        b.va = (Math.random() - .5) * 14; b.a = 0; hit++;
+        for (var i = 0; i < 3; i++) bits.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 320, vy: (Math.random() - .8) * 320, t: .6 });
+      });
+      if (hit) {
+        vib(10); clearTimeout(doneT);
+        if (blocks.every(function (b) { return b.loose || b.gone; })) { doneT = setTimeout(rebuild, 1700); }
+      }
+    }
+    function rebuild() {
+      var now = performance.now();
+      blocks.forEach(function (b, i) {
+        if (!b.loose && !b.gone) return;
+        b.back = { x: b.x, y: Math.min(b.y, H + cell), a: b.a % (Math.PI * 2), t: now + (i % 29) * 9 };
+        b.loose = b.gone = false;
+      });
+    }
+    function point(e) { var c = cv.getBoundingClientRect(); return { x: e.clientX - c.left, y: e.clientY - c.top }; }
+    cv.addEventListener('pointerdown', function (e) { down = true; aim = point(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} smash(aim.x, aim.y); });
+    cv.addEventListener('pointermove', function (e) { aim = point(e); if (down) smash(aim.x, aim.y); });
+    cv.addEventListener('pointerup', function () { down = false; });
+    cv.addEventListener('pointercancel', function () { down = false; });
+
+    function stop() {
+      cancelAnimationFrame(raf); clearTimeout(doneT); box.remove(); stage.classList.remove('eg-on'); game = null;
+    }
+    fix.onclick = function () { clearTimeout(doneT); rebuild(); };
+    quit.onclick = stop;
+
+    function frame(now) {
+      /* ушли в другой чат, пришло сообщение или поменялся размер экрана — игра закрывается */
+      var s2 = stage.getBoundingClientRect();
+      if (cur().id !== startChat || cur().msgs.length !== startCount || mode !== startMode || isCmd() || Math.abs(s2.width - W) > 2 || Math.abs(s2.height - H) > 2) return stop();
+      var dt = Math.min(.033, (now - last) / 1000); last = now;
+      var k = Math.min(1, (now - born) / 550); k = 1 - Math.pow(1 - k, 3);
+      var t = (now - born) / 1000;
+      var tx = aim ? Math.max(-1, Math.min(1, (W / 2 - aim.x) / (W / 2))) * .55 : Math.sin(t * .9) * .45;
+      var ty = aim ? Math.max(-1, Math.min(1, (oy + ROWS * cell / 2 - aim.y) / (H / 3))) * .5 : .4 + Math.cos(t * .7) * .12;
+      tilt.x += (tx - tilt.x) * .08; tilt.y += (ty - tilt.y) * .08;
+      var depth = cell * .85 * k, dx = tilt.x * depth, dy = tilt.y * depth;
+      ctx.clearRect(0, 0, W, H);
+      var still = [], free = [];
+      blocks.forEach(function (b) {
+        if (b.gone) return;
+        if (b.loose) {
+          b.vy += 900 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+          if ((b.x < cell / 2 && b.vx < 0) || (b.x > W - cell / 2 && b.vx > 0)) b.vx *= -.6;
+          if (b.y > H + cell * 2) { b.gone = true; return; }
+          free.push({ b: b, x: b.x, y: b.y, s: cell, a: b.a });
+        } else if (b.back) {
+          var q = Math.max(0, Math.min(1, (now - b.back.t) / 520)); q = 1 - Math.pow(1 - q, 3);
+          var p = home(b, 1);
+          free.push({ b: b, x: b.back.x + (p.x - b.back.x) * q, y: b.back.y + (p.y - b.back.y) * q, s: cell, a: b.back.a * (1 - q) });
+          if (q >= 1) { b.back = null; b.a = 0; }
+        } else { var h = home(b, k); still.push({ b: b, x: h.x, y: h.y, s: h.s, a: 0 }); }
+      });
+      /* сначала все боковые грани, потом все лицевые — слово выглядит единым объёмом */
+      still.forEach(function (o) { cube(o.x, o.y, o.s, 0, o.b.main, dx, dy, true, false); });
+      still.forEach(function (o) { cube(o.x, o.y, o.s, 0, o.b.main, dx, dy, false, true); });
+      free.forEach(function (o) { cube(o.x, o.y, o.s, o.a, o.b.main, dx, dy, true, true); });
+      bits = bits.filter(function (p) {
+        p.t -= dt; if (p.t <= 0) return false;
+        p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = shade(base, 1); ctx.fillRect(p.x, p.y, 3, 3); ctx.globalAlpha = 1;
+        return true;
+      });
+      raf = requestAnimationFrame(frame);
+    }
+    game = { stop: stop };
+    raf = requestAnimationFrame(frame);
+  }
+
+  var css = el('style');
+  css.textContent =
+    '.eg-eyes{position:absolute;z-index:6;display:flex;align-items:center;justify-content:center;gap:var(--e);transform:translate(-50%,-50%);min-width:56px;min-height:48px;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    /* глаза — просто два пикселя */
+    '.eg-eyes i{display:block;width:var(--e);height:var(--e);background:#fff}' +
+    '.eg-game{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.72)}' +
+    '.eg-game canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}' +
+    '.eg-bar{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:10px}.eg-bar .btn{flex:none;width:auto;margin:0;padding:10px 20px}' +
+    '.stage.eg-on .wm,.stage.eg-on .hint,.stage.eg-on .tobot{visibility:hidden}';
+  document.head.appendChild(css);
+})();
+/* ═════════ конец ADDON 18 ═════════ */
 document.addEventListener('visibilitychange', function () { if (document.hidden) { saveNow(); saveP2P(); } });
 window.addEventListener('pagehide', function () { saveNow(); saveP2P(); });
 $('importIn').accept = 'application/json,.json';
