@@ -1031,6 +1031,24 @@ function renderTeX(tex, display) {
   return out;
 }
 /* формулы внутри строки: $..$, $$..$$, \(..\), \[..\] и «голые» \frac{..}{..} / \sqrt{..}; код в `` не трогаем */
+/* модели нередко забывают про $…$: находим куски с командами LaTeX и рисуем их как формулы */
+var TEX_CMDS = /^(frac|dfrac|tfrac|sqrt|angle|triangle|cdot|times|pm|mp|approx|leq|geq|le|ge|neq|ne|parallel|perp|circ|degree|alpha|beta|gamma|delta|varphi|phi|lambda|mu|pi|omega|theta|Delta|Sigma|Omega|sum|prod|int|infty|vec|overline|boxed|Rightarrow|Leftrightarrow|rightarrow|to|sim|cong|equiv|div|lim|sin|cos|tan|log|ln|left|right|text|mathrm|overrightarrow|widehat|hat|bar|cup|cap|in|notin|subset|forall|exists|quad|qquad|ldots|dots|cdots)$/;
+var TEX_RUN = /(?:\\(?:text|mathrm)\s*\{[^{}\n]*\}|\\[a-zA-Z]+|\\[,;:! %{}]|\{(?:[^{}\n]|\{(?:[^{}\n]|\{[^{}\n]*\})*\})*\}|[0-9A-Za-z=+\-*\/^_()\[\]|<>'!°·.,: ])+/g;
+function looksTex(run) {
+  var cmds = run.match(/\\[a-zA-Z]+/g);
+  if (!cmds || !cmds.every(function (c) { return TEX_CMDS.test(c.slice(1)); })) return false;
+  /* обычные слова рядом — это уже не формула */
+  return !/[a-z]{3,}/.test(run.replace(/\\(?:text|mathrm)\s*\{[^{}]*\}/g, ' ').replace(/\\[a-zA-Z]+/g, ' '));
+}
+function bareTex(part, hold) {
+  if (part.indexOf('\\') < 0) return part;
+  return part.replace(TEX_RUN, function (run, at, all) {
+    if (run.indexOf('\\') < 0 || /:$/.test(all.slice(Math.max(0, at - 2), at))) return run;
+    var lead = /^[\s.,:)\]]*/.exec(run)[0], tail = /[\s.,:(\[]*$/.exec(run.slice(lead.length))[0];
+    var core = run.slice(lead.length, run.length - tail.length);
+    return looksTex(core) ? lead + hold(core, false) + tail : run;
+  });
+}
 function mathInl(s, mt) {
   if (s.indexOf('$') < 0 && s.indexOf('\\') < 0) return s;
   function hold(t, display) { mt.push(renderTeX(t.replace(/\u0003/g, '\\$'), display)); return '\u0002' + (mt.length - 1) + '\u0002'; }
@@ -1041,6 +1059,7 @@ function mathInl(s, mt) {
       .replace(/\\\[([\s\S]+?)\\\]/g, function (m, t) { return hold(t, true); })
       .replace(/\\\(([\s\S]+?)\\\)/g, function (m, t) { return hold(t, false); })
       .replace(/\$([^\s$](?:[^$\n]*?[^\s$])?)\$(?!\d)/g, function (m, t) { return hold(t, false); })
+      .replace(/^[\s\S]*$/, function (all) { return bareTex(all, hold); })
       .replace(/\\(?:d|t)?frac\s*\{[^{}]*\}\s*\{[^{}]*\}/g, function (m) { return hold(m, false); })
       .replace(/\\sqrt\s*(?:\[[^\]\n]*\])?\s*\{[^{}]*\}/g, function (m) { return hold(m, false); })
       .replace(/\u0003/g, '$');
@@ -1059,6 +1078,7 @@ function inl(s) {
   if (cfg.math !== false) s = mathInl(String(s), mt);
   s = esc(s); var codes = [];
   s = s.replace(/`([^`\n]+)`/g, function (m, c) { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  s = s.replace(/&lt;br\s*\/?&gt;/gi, ' <br>');
   s = s.replace(/\*\*(?=[^\s*])([^\n]*?[^\s*])\*\*/g, '<b>$1</b>').replace(/(^|[^*\w])\*([^*\s](?:[^*\n]*[^*\s])?)\*(?!\*)/g, '$1<i>$2</i>').replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
   s = s.replace(/\[(u|uu|uw|ud)\]([^\n]*?)\[\/\1\]/gi, function (m, t, x) {
     return cfg.under === false ? x : '<span class="' + ({ u: 'u1', uu: 'u2', uw: 'u3', ud: 'u4' })[t.toLowerCase()] + '">' + x + '</span>';
@@ -1110,13 +1130,27 @@ function md(src) {
       while (mj2 < lines.length && mj2 - i < 60) { mtxt.push(lines[mj2]); if (lines[mj2].indexOf('\\end{' + menv + '}') >= 0) { mdone = true; break; } mj2++; }
       if (mdone) { flush(); out.push(renderTeX(mtxt.join('\n'), true)); i = mj2 + 1; continue; }
     }
+    if (cfg.math !== false && ln.trim() === '[') {
+      var bj = i + 1; while (bj < lines.length && bj - i < 20 && lines[bj].trim() !== ']') bj++;
+      if (bj < lines.length && lines[bj].trim() === ']') {
+        var btx = lines.slice(i + 1, bj).join('\n');
+        if (/\\[a-zA-Z]+/.test(btx) && !/[\u0400-\u04FF]/.test(btx.replace(/\\(?:text|mathrm)\s*\{[^{}]*\}/g, ''))) { flush(); out.push(renderTeX(btx, true)); i = bj + 1; continue; }
+      }
+    }
     if ((m = /^(#{1,6})\s+(.*)$/.exec(ln))) { flush(); var hl = Math.min(6, m[1].length + 1); out.push('<h' + hl + '>' + inl(m[2]) + '</h' + hl + '>'); i++; continue; }
     if (/^\s*([-*_])\1{2,}\s*$/.test(ln)) { flush(); out.push('<hr>'); i++; continue; }
-    if (ln.indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])) {
+    if (ln.indexOf('|') >= 0 && i + 1 < lines.length && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(lines[i + 1]) && /\||--/.test(lines[i + 1])) {
       flush(); var head = cells(ln); i += 2; var rows = [];
       while (i < lines.length && lines[i].indexOf('|') >= 0 && lines[i].trim()) { rows.push(cells(lines[i])); i++; }
       out.push(tableHTML(head, rows));
       continue;
+    }
+    /* таблица без строки-разделителя: несколько строк вида | a | b | с равным числом ячеек */
+    var PIPE = /^\s*\|.*\|\s*$/;
+    if (PIPE.test(ln) && i + 1 < lines.length && PIPE.test(lines[i + 1])) {
+      var nc = cells(ln).length, grid = [], gj = i;
+      while (gj < lines.length && PIPE.test(lines[gj]) && cells(lines[gj]).length === nc) grid.push(cells(lines[gj++]));
+      if (nc >= 2 && grid.length >= 2) { flush(); out.push(tableHTML(grid[0], grid.slice(1))); i = gj; continue; }
     }
     var LI = /^(\s*)(?:[-*+]|(\d+)[.)])\s+(.*)$/;
     if (LI.test(ln)) {
@@ -7550,11 +7584,11 @@ $('welcome').addEventListener('click', function (e) {
   function wrapSvg(H, inner, title) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + r(H) + '" role="img" aria-label="' + esc(title || 'График') + '" style="font-family:' + FONT + '">' + inner + '</svg>';
   }
-  function titleSvg(t) { return t ? T(14, 22, cut(t, 48), { s: 14, f: 'var(--fg)', w: 600 }) : ''; }
+  function titleSvg(t) { return t ? T(14, 22, cut(t, 41), { s: 14, f: 'var(--fg)', w: 600 }) : ''; }
   function legendOf(items, y0) {
     var x = 14, y = y0, rowH = 18, out = '';
     items.forEach(function (it) {
-      var nm = cut(it.name, 24), w = 15 + nm.length * 6.1 + 14;
+      var nm = cut(it.name, 46), w = 15 + nm.length * 6.1 + 14;
       if (x + w > W - 8 && x > 14) { x = 14; y += rowH; }
       out += '<rect x="' + x + '" y="' + (y - 9) + '" width="10" height="10" rx="2.5" style="fill:' + it.color + '"/>' + T(x + 15, y, nm, { f: 'var(--fg)' });
       x += w;
@@ -7573,6 +7607,9 @@ $('welcome').addEventListener('click', function (e) {
   function compileFn(src) {
     var s = String(src).trim();
     if (!s || s.length > 200) return null;
+    for (var g = 0; g < 6 && /\\[dt]?frac/.test(s); g++) s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/, '(($1)/($2))');
+    s = s.replace(/\\(left|right)/g, '').replace(/\\(cdot|times)/g, '*').replace(/\\(sqrt|sin|cos|tan|ln|lg|log|pi)/g, '$1').replace(/\{/g, '(').replace(/\}/g, ')').replace(/\u221a/g, 'sqrt');
+    s = s.replace(/(^|[^a-z])(arcsin|arccos|arctan|sqrt|cbrt|sin|cos|tan|ctg|tg|ln|lg|log2|log(?!2\s*\())(?!\s*\()\s*((?:\d+(?:[.,]\d+)?\s*\*?\s*)?x(?:\^\d+)?|\d+(?:[.,]\d+)?|pi)/gi, '$1$2($3)');
     s = s.replace(/^\s*(y|f\s*\(\s*x\s*\)|f)\s*=\s*/i, '').replace(/\u2212/g, '-').replace(/[\u00d7\u00b7]/g, '*').replace(/\u00f7/g, '/').replace(/\*\*/g, '^')
       .replace(/\u00b2/g, '^2').replace(/\u00b3/g, '^3').replace(/\u03c0/g, 'pi').replace(/(\d),(\d)/g, '$1.$2').replace(/\u221a/g, 'sqrt');
     var tk = [], re = /\s*(\d+\.?\d*(?:e[+-]?\d+)?|\.\d+|[a-zA-Z_]+|[-+*\/^(),|])/gy, m, pos = 0;
@@ -7642,12 +7679,81 @@ $('welcome').addEventListener('click', function (e) {
   }
 
   /* ---------- разбор JSON и приведение к единому виду ---------- */
+  /* модели часто пишут «почти JSON»: комментарии, одинарные кавычки, ключи без кавычек, лишние запятые, NaN */
+  function looseJSON(s) {
+    var out = '', i = 0, n = s.length, m;
+    while (i < n) {
+      var c = s[i];
+      if (c === '"' || c === "'") {
+        var j = i + 1, v = '';
+        while (j < n && s[j] !== c) {
+          if (s[j] === '\\' && j + 1 < n) { v += s[j + 1] === "'" ? "'" : s[j] + s[j + 1]; j += 2; continue; }
+          v += s[j] === '"' ? '\\"' : s[j] === '\n' ? '\\n' : s[j]; j++;
+        }
+        if (j >= n) return null;
+        out += '"' + v + '"'; i = j + 1; continue;
+      }
+      if (c === '/' && s[i + 1] === '/') { while (i < n && s[i] !== '\n') i++; continue; }
+      if (c === '/' && s[i + 1] === '*') { var e = s.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue; }
+      if (c === '}' || c === ']') out = out.replace(/,\s*$/, '');
+      if (/[A-Za-z_\u0400-\u04FF]/.test(c)) {
+        m = /^[A-Za-z_\u0400-\u04FF][\w\u0400-\u04FF]*/.exec(s.slice(i, i + 200))[0]; i += m.length;
+        if (/^\s*:/.test(s.slice(i, i + 40))) out += '"' + m + '"';
+        else out += /^(NaN|undefined|None|null|Infinity)$/.test(m) ? 'null' : m === 'True' ? 'true' : m === 'False' ? 'false' : m;
+        continue;
+      }
+      out += c; i++;
+    }
+    return out;
+  }
   function parseJSON(code) {
-    var s = String(code).trim();
-    if (!s || s.charAt(0) !== '{') return null;
+    var s = String(code).replace(/^\uFEFF/, '').trim().replace(/^(?:(?:var|let|const)\s+)?[\w$]+\s*=\s*(?=\{)/, '').replace(/[;,]\s*$/, '');
+    if (!s || s.charAt(0) !== '{' || s.length > 200000) return null;
     try { return JSON.parse(s); } catch (e) { }
-    try { return JSON.parse(s.replace(/,(\s*[}\]])/g, '$1')); } catch (e2) { }
-    try { if (s.indexOf('"') < 0) return JSON.parse(s.replace(/'/g, '"').replace(/,(\s*[}\]])/g, '$1')); } catch (e3) { }
+    try { var t = looseJSON(s); return t == null ? null : JSON.parse(t); } catch (e2) { }
+    return null;
+  }
+  /* значения с единицами: «1 200 руб.», «3,5 тыс», «$40» */
+  function toVal(v) {
+    var x = toNum(v); if (x != null || typeof v !== 'string') return x;
+    var t = v.replace(/[\s\u00a0\u202f]/g, '').replace(/\u2212/g, '-').replace(/^[$€₽~≈]/, '');
+    var m = /^(-?\d+(?:[.,]\d+)*)(тыс\.?|млн\.?|млрд\.?|k|к)?(руб\.?|р\.?|₽|\$|€|%|шт\.?|кг|г|т|км|м|см|мм|л|чел\.?|лет|года?|час(?:а|ов)?|ч|мин|сек|с|°C|°)?$/i.exec(t);
+    if (!m) return null;
+    var num = m[1];
+    num = (num.split(',').length > 2 || /^-?\d{1,3}(,\d{3})+\.\d+$/.test(num)) ? num.replace(/,/g, '') : num.replace(',', '.');
+    if (num.split('.').length > 2) num = num.replace(/\./g, '');
+    var k = (m[2] || '').toLowerCase().replace('.', ''), mul = k === 'тыс' || k === 'k' || k === 'к' ? 1e3 : k === 'млн' ? 1e6 : k === 'млрд' ? 1e9 : 1;
+    var res = parseFloat(num) * mul;
+    return isFinite(res) ? res : null;
+  }
+  /* mermaid: круговая и xychart превращаются в наш формат */
+  function fromMermaid(code) {
+    var lines = String(code).trim().split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && l.indexOf('%%') !== 0; });
+    if (!lines.length) return null;
+    var first = lines[0], m, o;
+    function unq(x) { return String(x).trim().replace(/^["']|["']$/g, ''); }
+    function list(x) { return (x.match(/"[^"]*"|[^,]+/g) || []).map(unq).filter(Boolean); }
+    if (/^pie\b/i.test(first)) {
+      o = { type: 'pie', title: '', labels: [], values: [] };
+      var tm = /\btitle\s+(.+)$/i.exec(first); if (tm) o.title = unq(tm[1]);
+      lines.slice(1).forEach(function (l) {
+        if ((m = /^title\s+(.+)$/i.exec(l))) o.title = unq(m[1]);
+        else if ((m = /^"([^"]*)"\s*:\s*([\d.]+)/.exec(l))) { o.labels.push(m[1]); o.values.push(+m[2]); }
+      });
+      return o.values.length ? o : null;
+    }
+    if (/^xychart/i.test(first)) {
+      o = { type: /horizontal/i.test(first) ? 'hbar' : 'bar', title: '', x: null, series: [] };
+      var kinds = {};
+      lines.slice(1).forEach(function (l) {
+        if ((m = /^title\s+(.+)$/i.exec(l))) o.title = unq(m[1]);
+        else if ((m = /^x-axis\s+[^\[]*\[(.*)\]/i.exec(l))) o.x = list(m[1]);
+        else if ((m = /^y-axis\s+"([^"]*)"/i.exec(l))) o.ylabel = m[1];
+        else if ((m = /^(bar|line)\b[^\[]*\[(.*)\]/i.exec(l))) { kinds[m[1].toLowerCase()] = 1; o.series.push({ data: list(m[2]) }); }
+      });
+      if (kinds.line && !kinds.bar) o.type = 'line';
+      return o.series.length ? o : null;
+    }
     return null;
   }
   var NAMEK = ['name', 'label', 'x', 'category', 'key', 'title'], VALK = ['value', 'y', 'v', 'count', 'amount', 'val', 'data'];
@@ -7655,9 +7761,9 @@ $('welcome').addEventListener('click', function (e) {
   function fromObjs(d) {
     var cats = [], vals = [];
     d.forEach(function (it) {
-      if (Array.isArray(it)) { cats.push(str(it[0])); vals.push(toNum(it[1])); }
-      else if (it && typeof it === 'object') { cats.push(str(pickK(it, NAMEK))); vals.push(toNum(pickK(it, VALK))); }
-      else { cats.push(''); vals.push(toNum(it)); }
+      if (Array.isArray(it)) { cats.push(str(it[0])); vals.push(toVal(it[1])); }
+      else if (it && typeof it === 'object') { cats.push(str(pickK(it, NAMEK))); vals.push(toVal(pickK(it, VALK))); }
+      else { cats.push(''); vals.push(toVal(it)); }
     });
     return { cats: cats, vals: vals };
   }
@@ -7667,14 +7773,14 @@ $('welcome').addEventListener('click', function (e) {
     if (cats) cats = cats.map(str);
     var S = arr(o.series) || arr(o.datasets);
     function addSer(s) {
-      if (Array.isArray(s)) { if (isObjList(s)) { var q = fromObjs(s); if (!cats) cats = q.cats; sers.push({ vals: q.vals }); } else sers.push({ vals: s.map(toNum) }); return; }
+      if (Array.isArray(s)) { if (isObjList(s)) { var q = fromObjs(s); if (!cats) cats = q.cats; sers.push({ vals: q.vals }); } else sers.push({ vals: s.map(toVal) }); return; }
       if (!s || typeof s !== 'object') return;
       var d = s.data || s.values || s.y || s.v, nm = str(s.name || s.label || s.title), col = colorOf(s.color);
       if (Array.isArray(d)) {
         if (isObjList(d)) { var q2 = fromObjs(d); if (!cats) cats = q2.cats; sers.push({ name: nm, color: col, vals: q2.vals }); }
-        else sers.push({ name: nm, color: col, vals: d.map(toNum) });
+        else sers.push({ name: nm, color: col, vals: d.map(toVal) });
       } else if (d && typeof d === 'object') {
-        var ks = Object.keys(d); if (!cats) cats = ks; sers.push({ name: nm, color: col, vals: ks.map(function (k) { return toNum(d[k]); }) });
+        var ks = Object.keys(d); if (!cats) cats = ks; sers.push({ name: nm, color: col, vals: ks.map(function (k) { return toVal(d[k]); }) });
       }
     }
     if (S) S.forEach(addSer);
@@ -7683,11 +7789,11 @@ $('welcome').addEventListener('click', function (e) {
       if (Array.isArray(d)) {
         if (d.length && Array.isArray(d[0]) && d[0].length && typeof d[0][0] !== 'number' && toNum(d[0][0]) == null) { var q3 = fromObjs(d); if (!cats) cats = q3.cats; sers.push({ vals: q3.vals }); }
         else if (isObjList(d)) { var q4 = fromObjs(d); if (!cats) cats = q4.cats; sers.push({ vals: q4.vals }); }
-        else sers.push({ vals: d.map(toNum) });
+        else sers.push({ vals: d.map(toVal) });
       } else if (d && typeof d === 'object') {
         var ks2 = Object.keys(d);
-        if (ks2.length && ks2.every(function (k) { return Array.isArray(d[k]); })) ks2.forEach(function (k) { sers.push({ name: k, vals: d[k].map(toNum) }); });
-        else { if (!cats) cats = ks2; sers.push({ vals: ks2.map(function (k) { return toNum(d[k]); }) }); }
+        if (ks2.length && ks2.every(function (k) { return Array.isArray(d[k]); })) ks2.forEach(function (k) { sers.push({ name: k, vals: d[k].map(toVal) }); });
+        else { if (!cats) cats = ks2; sers.push({ vals: ks2.map(function (k) { return toVal(d[k]); }) }); }
       }
     }
     var n = 0; sers.forEach(function (s) { n = Math.max(n, s.vals.length); });
@@ -7719,10 +7825,32 @@ $('welcome').addEventListener('click', function (e) {
     line: 'line', lines: 'line', spline: 'line', area: 'area', stackedarea: 'sarea', pie: 'pie', donut: 'donut', doughnut: 'donut', ring: 'donut',
     scatter: 'scatter', xy: 'scatter', points: 'scatter', bubble: 'scatter', func: 'func', function: 'func', fn: 'func', plot: 'func', graph: 'func', equation: 'func', curve: 'func'
   };
+  var RU_TYPES = { 'столбчатая': 'bar', 'столбчатый': 'bar', 'столбцы': 'bar', 'гистограмма': 'bar', 'полосовая': 'hbar', 'линейная': 'line', 'линейный': 'line', 'линия': 'line', 'график': 'line', 'круговая': 'pie', 'круговой': 'pie', 'кольцевая': 'donut', 'точечная': 'scatter', 'точки': 'scatter', 'области': 'area', 'функция': 'func' };
+  function typeOf(v) {
+    var k = String(v).toLowerCase().replace(/[\s_-]/g, '');
+    var bare = k.replace(/(chart|diagram|graph|plot|диаграмма|график)$/, '').replace(/^(диаграмма|график)/, '');
+    return TYPES[k] || RU_TYPES[k] || TYPES[bare] || RU_TYPES[bare] || null;
+  }
+  /* {"type":"bar","data":{"labels":[…],"datasets":[…]},"options":{…}} */
+  function fromChartJs(o) {
+    var d = o.data;
+    if (!d || Array.isArray(d) || !Array.isArray(d.datasets)) return o;
+    var c = {}, k; for (k in o) c[k] = o[k];
+    delete c.data; c.labels = d.labels; c.datasets = d.datasets;
+    var opt = o.options || {}, pl = opt.plugins || {}, sc = opt.scales || {};
+    var t = (pl.title && pl.title.text) || (opt.title && opt.title.text); if (t && !c.title) c.title = Array.isArray(t) ? t.join(' ') : t;
+    if (opt.indexAxis === 'y') c.type = 'hbar';
+    if ((sc.x && sc.x.stacked) || (sc.y && sc.y.stacked)) c.stacked = true;
+    return c;
+  }
   function norm(o) {
     if (!o || typeof o !== 'object') return null;
-    var type = TYPES[String(o.type || o.kind || o.chart || 'bar').toLowerCase().replace(/[\s_-]/g, '')];
+    o = fromChartJs(o);
+    var raw = o.type || o.kind || o.chart;
+    if (!raw) raw = (o.fn || o.functions || o.expr) ? 'func' : (o.points ? 'scatter' : 'bar');
+    var type = typeOf(raw);
     if (!type) return null;
+    if (type === 'line' && !o.data && !o.series && !o.values && (o.fn || o.functions)) type = 'func';
     var stacked = !!o.stacked;
     if (type === 'sbar') { type = 'bar'; stacked = true; }
     if (type === 'sarea') { type = 'area'; stacked = true; }
@@ -7795,6 +7923,8 @@ $('welcome').addEventListener('click', function (e) {
     if (!isFinite(lo)) { lo = 0; hi = 1; }
     return { lo: lo, hi: hi };
   }
+  /* счётные данные (только целые): деления 0, 1, 2, а не 0,5 */
+  function wholeData(m) { return m.series.every(function (se) { return se.vals.every(function (v) { return !isNum(v) || Number.isInteger(v); }); }); }
   function catLabels(cats, slotW) {
     var lab = cats.map(function (c) { return cut(c, 14); }), mx = 0;
     lab.forEach(function (l) { mx = Math.max(mx, l.length); });
@@ -7811,7 +7941,8 @@ $('welcome').addEventListener('click', function (e) {
     else if (lo > 0 && lo < hi * 0.5) lo = 0;
     if (m.ymin != null) lo = m.ymin; if (m.ymax != null) hi = m.ymax;
     if (hi <= lo) hi = lo + 1;
-    var tk = niceTicks(lo, hi, 5);
+    var tk = niceTicks(lo, hi, 5);    if (tk.step < 1 && wholeData(m)) tk = niceTicks(lo, hi, Math.max(1, Math.floor(hi - lo)));
+
     if (m.ymin != null) tk.lo = m.ymin; if (m.ymax != null) tk.hi = m.ymax;
     tk.ticks = tk.ticks.filter(function (t) { return t >= tk.lo - 1e-9 && t <= tk.hi + 1e-9; });
     var tl = tk.ticks.map(function (t) { return axFmt(t, tk.step); }), mxl = 0;
@@ -7900,11 +8031,12 @@ $('welcome').addEventListener('click', function (e) {
     if (m.ymin != null) lo = m.ymin; if (m.ymax != null) hi = m.ymax;
     if (hi <= lo) hi = lo + 1;
     var tk = niceTicks(lo, hi, 4);
+    if (tk.step < 1 && wholeData(m)) tk = niceTicks(lo, hi, Math.max(1, Math.floor(hi - lo)));
     if (m.ymin != null) tk.lo = m.ymin; if (m.ymax != null) tk.hi = m.ymax;
     tk.ticks = tk.ticks.filter(function (t) { return t >= tk.lo - 1e-9 && t <= tk.hi + 1e-9; });
-    var labs = m.cats.slice(0, n).map(function (c) { return cut(c, 16); }), mxl = 0;
+    var labs = m.cats.slice(0, n).map(function (c) { return cut(c, 22); }), mxl = 0;
     labs.forEach(function (l) { mxl = Math.max(mxl, l.length); });
-    var padL = Math.min(112, mxl * 5.9 + 14), padR = 46, padT = m.title ? 40 : 18, plotW = W - padL - padR;
+    var padL = Math.min(138, mxl * 6.1 + 14), padR = 50, padT = m.title ? 40 : 18, plotW = W - padL - padR;
     var rowH = stacked ? 30 : Math.max(26, k * 15 + 10), plotH = n * rowH;
     var padB = 24 + (m.xlabel ? 16 : 0);
     var leg = k >= 2 ? legendOf(legendItems(m.series), padT + plotH + padB + 12) : { svg: '', h: 0 };
@@ -8077,11 +8209,16 @@ $('welcome').addEventListener('click', function (e) {
     if (m.type === 'scatter') return drawScatter(m);
     if (m.type === 'pie' || m.type === 'donut') return drawPie(m);
     if (m.type === 'hbar') return drawH(m);
+    /* длинные подписи под столбцами не читаются — кладём столбцы на бок */
+    if (m.type === 'bar' && m.cats.length <= 20 && m.cats.length * m.series.length <= 40) {
+      var longest = m.cats.reduce(function (a, c) { return Math.max(a, String(c).length); }, 0);
+      if (longest > 12 && longest * 5.9 + 6 > 300 / m.cats.length) return drawH(m);
+    }
     return drawCat(m);
   }
   function chartHTML(code, lang) {
     try {
-      var o = parseJSON(code); if (!o) return null;
+      var o = lang === 'mermaid' ? fromMermaid(code) : parseJSON(code); if (!o) return null;
       var m = norm(o); if (!m) return null;
       var svg = buildSvg(m); if (!svg) return null;
       return '<div class="chartb">' + svg +
@@ -8093,7 +8230,19 @@ $('welcome').addEventListener('click', function (e) {
   /* ---------- вставка в разбор Markdown ---------- */
   var baseCode = codeHTML;
   codeHTML = function (lang, code) {
-    if (cfg.charts !== false && /^(chart|plot|graph)$/i.test(lang || '')) { var h = chartHTML(code, lang); if (h) return h; }
+    var l = String(lang || '').toLowerCase();
+    if (cfg.charts !== false) {
+      var own = /^(chart|plot|graph|chartjs|chart-js|diagram)$/.test(l), h = null;
+      if (own || l === 'mermaid') h = chartHTML(code, l === 'mermaid' ? l : lang);
+      else if (l === 'json' || l === '') {
+        /* обычный JSON рисуем, только если это явно описание графика */
+        var o = parseJSON(code);
+        if (o && o.type && typeOf(o.type) && (o.series || o.x || o.labels || o.fn || o.functions)) h = chartHTML(code, lang);
+      }
+      if (h) return h;
+      /* данные дописаны, но построить нельзя — говорим об этом прямо */
+      if (own && /\}\s*;?\s*$/.test(code)) return '<div class="chartfail">Не получилось построить график: в данных ошибка. Нажмите «Заново» под ответом или посмотрите код.</div>' + baseCode(lang, code);
+    }
     return baseCode(lang, code);
   };
 
@@ -8176,6 +8325,7 @@ $('welcome').addEventListener('click', function (e) {
 
   var css = document.createElement('style');
   css.textContent =
+    '.chartfail{margin:10px 0 -4px;font-size:12px;color:var(--mid)}' +
     '.chartb{--cbg:var(--p1);position:relative;margin:10px 0;background:var(--p1);border:1px solid var(--line);border-radius:14px;padding:8px 6px 4px;max-width:520px}' +
     '.chartb svg{display:block;width:100%;height:auto;overflow:visible}' +
     '.chartb .charta{display:flex;gap:6px;justify-content:flex-end;padding:2px 4px 4px}' +
