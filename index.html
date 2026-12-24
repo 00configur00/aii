@@ -669,7 +669,12 @@ function saveNow() {
   if (!jset('wh_chats', out)) toast('Память заполнена — экспортируйте и удалите старые чаты');
   jset('wh_stats', stats);
 }
-function saveP2P() { jset('wh_p2p', p2pLog); }
+/* фото в памяти телефона держим только последние четыре — иначе кончится место */
+function saveP2P() {
+  var n = 0, slim = p2pLog.slice(), bare = function (m) { return Object.assign({}, m, { img: null, text: '📷 Фото (не сохранено)' }); };
+  for (var i = slim.length - 1; i >= 0; i--) if (slim[i].img && ++n > 4) slim[i] = bare(slim[i]);
+  if (!jset('wh_p2p', slim)) jset('wh_p2p', slim.map(function (m) { return m.img ? bare(m) : m; }));
+}
 /* ═════════ состояние ═════════ */
 var app = $('app'), stage = $('stage'), tr = $('transcript'), inp = $('cmdIn'), sendBtn = $('sendBtn'), scrim = $('scrim'),
   sheet = $('sheet'), toastEl = $('toast'), fileIn = $('fileIn'), prev = $('previews'), hint = $('hint'), toolsEl = $('tools');
@@ -1297,7 +1302,7 @@ function setMode(m) {
   inp.value = m === 'ai' ? (cur().draft || '') : p2pDraft; autoGrow(); renderAll();
 }
 function hasContent() { return mode === 'ai' ? (cur().msgs.length > 0 || (busy && busyId === cur().id)) : p2pLog.length > 0; }
-function tight() { return cfg.ui === 'new' && window.innerWidth < 370; }
+function tight() { return window.innerWidth < 370; }
 function updateUI() {
   var chat = cur();
   app.classList.toggle('busy', busy); app.classList.toggle('chat', hasContent());
@@ -1314,7 +1319,7 @@ function updateUI() {
     var s = rtc.state; dot.className = 'sdot ' + (s === 'on' ? 's-ok' : s === 'off' ? 's-locked' : 's-unknown');
     txt.textContent = s === 'on' ? (rtc.peer || 'Друг') : s === 'off' ? 'Не подключено' : 'Ожидание…';
     tt.textContent = 'Чат с другом'; tt.disabled = true; tk.style.display = 'none';
-    inp.placeholder = s === 'on' ? (tight() ? 'Сообщение…' : 'Сообщение другу…') : (tight() ? 'Нет связи' : 'Нет соединения — нажмите вверху');
+    inp.placeholder = s === 'on' ? (tight() ? 'Сообщение…' : 'Сообщение другу…') : (tight() ? 'Нет связи' : 'Нет соединения');
   }
   var st = busy && mode === 'ai';
   sendBtn.classList.toggle('stop', st); sendBtn.innerHTML = st ? ic('stop', 18) : ic('up', 20);
@@ -1329,7 +1334,7 @@ function updateHint() {
     else if (ms === 'missing') p = '<button class="pill btn" data-go="model">' + ic('alert', 16) + '<span>Этой модели нет в вашем ключе. Выберите другую</span></button>';
     hint.innerHTML = '<div class="blink">задайте вопрос</div>' + p;
   } else {
-    hint.innerHTML = '<div class="p2pcard"><b>Чат с другом</b><p>Прямое соединение телефон ↔ телефон. Оба открывают это приложение, один создаёт код, другой вводит его и отправляет ответный код.</p><div class="row"><button class="btn main" data-go="p2p">Подключиться</button></div></div>';
+    hint.innerHTML = typeof p2pHooks === 'object' && p2pHooks.hint ? p2pHooks.hint() : '';
   }
 }
 hint.addEventListener('click', function (e) {
@@ -1341,7 +1346,7 @@ $('tokChip').addEventListener('click', statsSheet);
 $('subTitle').addEventListener('click', function () { var c = cur(); promptSheet('Название чата', c.title, 'Сохранить', function (v) { if (v) { c.title = v.slice(0, 60); save(); updateUI(); } }); });
 $('setBtn').addEventListener('click', settingsSheet);
 /* ═════════ панель инструментов ═════════ */
-var TOOLDEFS = { key: ['key', 'Ключ'], mem: ['bulb', 'Память'], games: ['game', 'Игры'], file: ['clip', 'Файл'], mic: ['mic', 'Голос'], role: ['user', 'Роль'], tpl: ['bolt', 'Шаблоны'], search: ['search', 'Поиск'], fav: ['star', 'Избранное'], note: ['note', 'Блокнот'], codes: ['code', 'Код'], export: ['download', 'Экспорт'], stats: ['chart', 'Токены'], copy: ['copy', 'Копия'], clear: ['trash', 'Очистить'] };
+var TOOLDEFS = { key: ['key', 'Ключ'], mem: ['bulb', 'Память'], games: ['game', 'Игры'], file: ['clip', 'Файл'], mic: ['mic', 'Голос'], role: ['user', 'Роль'], tpl: ['grid', 'Шаблоны'], search: ['search', 'Поиск'], fav: ['star', 'Избранное'], note: ['note', 'Блокнот'], codes: ['code', 'Код'], export: ['download', 'Экспорт'], stats: ['chart', 'Токены'], copy: ['copy', 'Копия'], clear: ['trash', 'Очистить'] };
 function toolItems() {
   var list = mode === 'ai' ? Object.keys(TOOLDEFS).filter(function (k) { return cfg.tools[k]; }) : ['mic', 'link', 'copy', 'clear'];
   if (mode === 'ai') list.unshift('effort');
@@ -1357,12 +1362,18 @@ function toolItems() {
   });
 }
 function renderTools() {
-  toolsEl.innerHTML = toolItems().map(function (t) { return '<button class="tool' + t.state + '" data-tool="' + t.k + '">' + ic(t.icon, 16) + '<span>' + t.label + '</span></button>'; }).join('');
+  toolsEl.innerHTML = toolItems().filter(function (t) { return t.k !== 'mic' || isCmd(); }).map(function (t) {
+    var round = t.k === 'clear' ? ' round rclr' : t.k === 'effort' ? ' round reff' : '';
+    return '<button class="tool' + t.state + round + '" data-tool="' + t.k + '"' + (round ? ' aria-label="' + esc(t.label) + '" title="' + esc(t.label) + '"' : '') + '>' + ic(t.icon, round ? 18 : 16) + (round ? '' : '<span>' + t.label + '</span>') + '</button>';
+  }).join('');
   /* в новом виде панели инструментов нет — кнопка усилия стоит под шапкой */
-  var eff = $('effChip'); eff.style.display = cfg.ui === 'new' && mode === 'ai' ? '' : 'none'; eff.textContent = 'Усилие: ' + effortName();
+  var eff = $('effChip'); eff.style.display = cfg.ui === 'new' && mode === 'ai' ? '' : 'none'; eff.className = 'tk round reff' + (cfg.effort ? ' on' : ''); eff.innerHTML = ic('bolt', 16);
+  eff.title = 'Усилие: ' + effortName(); eff.setAttribute('aria-label', eff.title);
+  /* микрофон стоит рядом с кнопкой отправки во всех видах */
+  var mb = $('micBtn'); mb.classList.toggle('on', listening); mb.style.display = mode === 'p2p' || cfg.tools.mic ? '' : 'none';
   renderNew();
 }
-$('effChip').addEventListener('click', effortSheet);
+$('effChip').addEventListener('click', function () { effortSheet(); });
 toolsEl.addEventListener('click', function (e) {
   var b = e.target.closest('[data-tool]'); if (b) runTool(b.getAttribute('data-tool'));
 });
@@ -1617,10 +1628,16 @@ function msgHTML(m, chat, last) {
   if (m.net) f += '<button class="rb" data-act="diag">Диагностика</button>';
   return '<div class="msg e' + (m.warn ? ' warn' : '') + '"' + id + '><div class="bub">' + esc(m.content) + '</div><div class="foot">' + f + '</div></div>';
 }
+function linkify(t) {
+  return String(t).split(/(https?:\/\/[^\s<>"']+)/g).map(function (s, i) { return i % 2 ? '<a href="' + esc(s) + '" target="_blank" rel="noopener noreferrer">' + esc(s) + '</a>' : esc(s); }).join('');
+}
 function p2pHTML(m, i) {
   if (m.sys) return '<div class="sysl msg">' + esc(m.text) + '</div>';
   var t = cfg.meta ? '<span class="mt">' + fmtTime(m.ts) + '</span>' : '';
-  return '<div class="msg ' + (m.me ? 'u' : 'a') + '" data-p="' + i + '">' + (m.me ? '' : '<div class="who">' + esc(m.name || rtc.peer || 'Друг') + '</div>') + '<div class="bub plain">' + esc(m.text) + '</div><div class="foot"><button class="mb" data-pact="copy">' + ic('copy', 15) + '</button>' + t + '</div></div>';
+  var tick = m.me && m.st ? '<span class="tick' + (m.st === 'r' ? ' read' : '') + '" title="' + ({ q: 'Ждёт связи', s: 'Отправлено', d: 'Доставлено', r: 'Прочитано' }[m.st] || '') + '">' + ({ q: '🕓', s: '✓', d: '✓✓', r: '✓✓' }[m.st] || '') + '</span>' : '';
+  var body = m.img && IMG_RE.test(m.img) ? '<img class="ph" data-ph="1" src="' + m.img + '" alt="Фото">' : '<div class="bub plain">' + linkify(m.text) + '</div>';
+  var copy = m.img ? '' : '<button class="mb" data-pact="copy" aria-label="Копировать">' + ic('copy', 15) + '</button>';
+  return '<div class="msg ' + (m.me ? 'u' : 'a') + '" data-p="' + i + '">' + (m.me ? '' : '<div class="who">' + esc(m.name || rtc.peer || 'Друг') + '</div>') + body + '<div class="foot">' + copy + t + tick + '</div></div>';
 }
 /* длинный чат рисуем не целиком, а с конца: последние WIN сообщений, остальное — по кнопке (так отправка не тормозит) */
 var WIN = 60, viewWin = {};
@@ -1890,7 +1907,7 @@ async function generate(chat) {
   var body = { model: model, messages: ctx, stream: streaming };
   if (cfg.temp !== '' && !isNaN(+cfg.temp)) body.temperature = +cfg.temp;
   if (cfg.maxTok > 0) body.max_tokens = +cfg.maxTok;
-  if (cfg.effort) body.reasoning_effort = cfg.effort;
+  if (cfg.effort) body.reasoning_effort = cfg.effort === 'xhigh' ? 'high' : cfg.effort;
   if (streaming) body.stream_options = { include_usage: true };
   function post(base) {
     return apiFetch(apiUrl('/chat/completions', base), { method: 'POST', signal: mine.signal, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey }, body: JSON.stringify(body) });
@@ -2245,7 +2262,8 @@ function keySheet() {
   });
 }
 /* ═════ усилие (глубина рассуждений): '' — по умолчанию, ничего не отправляем ═════ */
-var EFFORTS = [['low', 'Low'], ['medium', 'Medium'], ['', 'Default'], ['high', 'High']];
+var EFFORTS = [['', 'Авто'], ['low', 'Низкое'], ['medium', 'Среднее'], ['high', 'Высокое']];
+function setEffort(v) { if ((cfg.effort || '') === v) return; cfg.effort = v; saveCfg(); updateUI(); vib(8); }
 function effortChips() {
   var box = el('div'); box.style.marginBottom = '10px';
   box.appendChild(el('div', 'grp', 'Усилие'));
@@ -2253,21 +2271,73 @@ function effortChips() {
   EFFORTS.forEach(function (o) {
     var x = el('button', 'cp' + ((cfg.effort || '') === o[0] ? ' on' : ''), o[1]);
     x.onclick = function () {
-      cfg.effort = o[0]; saveCfg(); updateUI();
-      if (curSheet && curSheet.title === 'Усилие') { closeSheet(); toast('Усилие: ' + o[1]); } else refreshSheet();
+      setEffort(o[0]); refreshSheet();
     };
     c.appendChild(x);
   });
   box.appendChild(c);
   return box;
 }
-function effortName() { return EFFORTS.filter(function (o) { return o[0] === (cfg.effort || ''); }).concat([EFFORTS[2]])[0][1]; }
-function effortSheet() {
-  openSheet('Усилие', function (b) {
-    b.appendChild(effortChips());
-    b.appendChild(el('p', 'note', 'Low — быстрее, High — модель думает дольше. Default — как обычно. Не все модели это учитывают.'));
-  });
+function effortName() { return (EFFORTS.filter(function (o) { return o[0] === (cfg.effort || ''); })[0] || EFFORTS[0])[1]; }
+/* окошко с ползунком над кнопкой, как в Codex: уровень, модель, сброс на «Авто» */
+var effPop = null;
+function closeEffort() { if (!effPop) return; effPop.remove(); effPop = null; }
+/* ставим у видимой кнопки усилия; если её нет — внизу над полем ввода */
+function placeEffort() {
+  if (!effPop) return;
+  var box = effPop.firstChild, btn = [$('effChip'), toolsEl.querySelector('[data-tool="effort"]')].filter(function (n) { return n && n.offsetParent; })[0];
+  var ar = app.getBoundingClientRect(), r = (btn || $('dock')).getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight;
+  var left = Math.max(8, Math.min(ar.width - w - 8, r.left - ar.left + r.width / 2 - w / 2));
+  var above = r.top - ar.top - h - 10, top = above >= 8 ? above : Math.min(ar.height - h - 8, r.bottom - ar.top + 10);
+  box.style.left = left + 'px'; box.style.top = Math.max(8, top) + 'px';
 }
+function effortSheet() {
+  if (effPop) return closeEffort();
+  closeSheet(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  var back = el('div', 'effback'), box = el('div', 'effpop'), title = el('b', 'efft'), model = el('button', 'effm'), reset = el('button', 'effr', ic('reset', 17));
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Усилие');
+  model.innerHTML = '<span>' + esc(modelTitle(cur().model)) + '</span> ›'; model.onclick = function () { closeEffort(); modelSheet(); };
+  reset.title = 'Сбросить на «Авто»'; reset.setAttribute('aria-label', reset.title);
+  var sl = el('div', 'effs', '<i class="efff"></i><u style="--p:0"></u><u style="--p:.5"></u><u style="--p:1"></u><i class="effk"></i>'), range = el('input');
+  range.type = 'range'; range.min = 0; range.max = 2; range.step = 1; range.setAttribute('aria-label', 'Уровень усилия');
+  sl.insertBefore(range, sl.firstChild);
+  /* по ползунку летят белые искры: на среднем мало и медленно, на максимуме много и быстро; крутятся, только пока окошко открыто */
+  var fx = el('canvas', 'effx'), raf = 0, parts = [], last = 0, still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  sl.insertBefore(fx, sl.querySelector('.effk'));
+  function spark(now) {
+    raf = 0; var top = cfg.effort === 'high'; if (effPop !== back || (!top && cfg.effort !== 'medium')) { last = 0; return; }
+    var w = sl.clientWidth, h = sl.clientHeight, k = Math.min(window.devicePixelRatio || 1, 2), dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    if (fx.width !== Math.round(w * k)) { fx.width = Math.round(w * k); fx.height = Math.round(h * k); }
+    while (parts.length < 34) parts.push({ x: Math.random() * w, y: 3 + Math.random() * (h - 6), r: .5 + Math.random() * 1.4, v: 18 + Math.random() * 62, p: Math.random() * 6.3 });
+    var x = fx.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.shadowColor = '#bfe4ff'; x.shadowBlur = 5;
+    /* на среднем искры летают только по синей части, до ручки */
+    var end = top ? w + 3 : w / 2 + 3, pace = top ? 1 : .35;
+    parts.slice(0, top ? 34 : 12).forEach(function (p) {
+      p.x += p.v * pace * dt; if (p.x > end) { p.x = top ? -3 : p.x % end; p.y = 3 + Math.random() * (h - 6); }
+      x.globalAlpha = .45 + .55 * Math.abs(Math.sin(now / 260 + p.p));
+      x.beginPath(); x.arc(p.x, p.y + Math.sin(now / 420 + p.p) * 1.6, p.r, 0, 6.3); x.fill();
+    });
+    if (!still) raf = requestAnimationFrame(spark);
+  }
+  function paint() {
+    var i = ['low', 'medium', 'high'].indexOf(cfg.effort);
+    title.textContent = effortName(); box.classList.toggle('auto', i < 0); reset.disabled = i < 0;
+    box.classList.toggle('low', i === 0); box.classList.toggle('med', i === 1); box.classList.toggle('max', i === 2); if (i >= 1 && !raf) raf = requestAnimationFrame(spark);
+    range.value = i < 0 ? 1 : i; sl.style.setProperty('--p', (i < 0 ? 1 : i) / 2);
+    range.setAttribute('aria-valuetext', effortName());
+  }
+  function take() { setEffort(['low', 'medium', 'high'][+range.value]); paint(); }
+  range.addEventListener('input', take);
+  /* в положении «Авто» ручка стоит посередине: тап по ней тоже должен выбирать «Среднее» */
+  range.addEventListener('click', take); range.addEventListener('pointerup', take); range.addEventListener('touchend', function () { setTimeout(take, 0); });
+  reset.onclick = function () { setEffort(''); paint(); };
+  box.appendChild(title); box.appendChild(model); box.appendChild(reset); box.appendChild(sl);
+  back.appendChild(box); app.appendChild(back); effPop = back; paint(); placeEffort();
+  back.addEventListener('click', function (e) { if (e.target === back) closeEffort(); });
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeEffort(); });
+/* клавиатура прячется и меняет высоту окна — двигаем окошко, а не закрываем */
+window.addEventListener('resize', function () { placeEffort(); setTimeout(placeEffort, 120); });
 function modelSheet() {
   openSheet('Модель', function (b) {
     var chat = cur(); b.appendChild(keyBanner());
@@ -2730,46 +2800,112 @@ function gather(pc) {
     pc.onicecandidate = function (e) { if (!e.candidate) fin(); }; setTimeout(fin, 5000);
   });
 }
-function p2pSys(t) { p2pLog.push({ sys: true, text: t, ts: Date.now() }); saveP2P(); }
-function p2pReset() { try { if (rtc.dc) rtc.dc.close(); } catch (e) {} try { if (rtc.pc) rtc.pc.close(); } catch (e) {} rtc.pc = rtc.dc = null; rtc.state = 'off'; rtc.peer = ''; }
+/* крючки, которыми пользуются надстройки (комнаты и игры на двоих) */
+var p2pHooks = { gm: null, ready: null, down: null, open: null };
+var myId = lsGet('wh_me', '');
+if (!/^[0-9a-f]{16}$/.test(myId)) { myId = ''; for (var mi = 0; mi < 16; mi++) myId += ((Math.random() * 16) | 0).toString(16); if (window.crypto && crypto.getRandomValues) myId = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); lsSet('wh_me', myId); }
+var typingT = null, needRead = false, imgParts = {};
+function p2pOk() { return rtc.state === 'on' && !!rtc.dc && rtc.dc.readyState === 'open'; }
+function p2pRaw(o) { if (!p2pOk()) return false; try { rtc.dc.send(JSON.stringify(o)); return true; } catch (e) { return false; } }
+function p2pPush(m) { p2pLog.push(m); if (p2pLog.length > 400) p2pLog.splice(0, p2pLog.length - 400); saveP2P(); }
+/* строки о связи не копятся: новая заменяет прошлую, если после неё ничего не писали */
+function p2pSys(t) { var last = p2pLog[p2pLog.length - 1]; if (last && last.sys) p2pLog.pop(); p2pPush({ sys: true, text: t, ts: Date.now() }); }
+function p2pReset() { try { if (rtc.dc) rtc.dc.close(); } catch (e) {} try { if (rtc.pc) rtc.pc.close(); } catch (e) {} rtc.pc = rtc.dc = null; rtc.state = 'off'; rtc.peer = ''; rtc.pid = ''; rtc.v = 0; rtc.typing = false; imgParts = {}; }
 function p2pDown(msg) {
   var was = rtc.state === 'on'; p2pReset(); p2pStep = 'home'; p2pCode = '';
   if (was) p2pSys(msg || 'Соединение закрыто'); else if (msg) toast(msg);
   updateUI(); if (mode === 'p2p') renderChat(true); refreshSheet();
+  if (was && p2pHooks.down) p2pHooks.down();
 }
 function newPC() {
-  var pc = new RTCPeerConnection(ICE);
+  var pc = new RTCPeerConnection(ICE), grace = null;
   pc.onconnectionstatechange = function () {
-    if (rtc.pc !== pc) return; var s = pc.connectionState;
+    if (rtc.pc !== pc) return; var s = pc.connectionState; clearTimeout(grace);
     if (s === 'failed') p2pDown('Не удалось соединиться. Проверьте интернет/Wi-Fi и попробуйте снова.');
-    else if (s === 'disconnected' || s === 'closed') p2pDown('Друг отключился');
+    else if (s === 'closed') p2pDown('Друг отключился');
+    /* «disconnected» часто проходит сам за пару секунд — не рвём связь сразу */
+    else if (s === 'disconnected') grace = setTimeout(function () { if (rtc.pc === pc && pc.connectionState !== 'connected') p2pDown('Связь с другом прервалась'); }, 7000);
   };
   return pc;
 }
+function p2pRead() {
+  if (needRead && mode === 'p2p' && !document.hidden && !gameOpen && p2pRaw({ t: 'rd' })) needRead = false;
+}
+function p2pFlush() {
+  if (!p2pOk() || rtc.v < 2) return;
+  var changed = false;
+  p2pLog.forEach(function (m) {
+    if (!m.me || !m.id || m.to !== rtc.pid || (m.st !== 'q' && m.st !== 's')) return;
+    if (m.img ? p2pSendImg(m) : p2pRaw({ t: 'm', x: m.text, id: m.id })) { if (m.st === 'q') changed = true; m.st = 's'; }
+  });
+  if (changed) { saveP2P(); if (mode === 'p2p') renderChat(true); }
+}
+function p2pSendImg(m) {
+  var CH = 12000, n = Math.ceil(m.img.length / CH);
+  for (var i = 0; i < n; i++) if (!p2pRaw({ t: 'img', id: m.id, i: i, n: n, d: m.img.slice(i * CH, (i + 1) * CH) })) return false;
+  return true;
+}
+var IMG_RE = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
+function p2pIncoming(entry, preview) {
+  p2pPush(entry); rtc.typing = false; clearTimeout(typingT); needRead = true;
+  if (mode === 'p2p' && !gameOpen) { renderChat(true); updateUI(); vib(15); p2pRead(); }
+  else { unread++; vib([20, 40, 20]); if (mode === 'p2p') renderChat(true); updateUI(); toast((rtc.peer || 'Друг') + ': ' + preview); }
+}
+function p2pFind(id, me) { for (var i = p2pLog.length - 1; i >= 0; i--) if (p2pLog[i].id === id && !!p2pLog[i].me === me) return p2pLog[i]; return null; }
 function setupDC(dc) {
   rtc.dc = dc;
   dc.onopen = function () {
-    rtc.state = 'on'; try { dc.send(JSON.stringify({ t: 'hi', n: cfg.nick || 'Друг' })); } catch (e) {}
-    p2pSys('Соединение установлено'); p2pStep = 'home'; p2pCode = ''; toast('Друг подключён'); vib(40);
-    if (curSheet && curSheet.title === 'Чат с другом') refreshSheet();
+    if (rtc.dc !== dc) return;
+    rtc.state = 'on'; try { dc.send(JSON.stringify({ t: 'hi', n: cfg.nick || 'Друг', v: 2, id: myId })); } catch (e) {}
+    p2pSys('Соединение установлено'); p2pStep = 'home'; p2pCode = ''; p2pErr = ''; toast('Друг подключён'); vib(40);
+    if (p2pHooks.open) p2pHooks.open();
     updateUI(); if (mode === 'p2p') renderChat(true);
   };
   dc.onmessage = function (e) {
+    if (rtc.dc !== dc) return;
     var j; try { j = JSON.parse(e.data); } catch (x) { return; }
-    if (j.t === 'cf') { cfRecv(j); } else if (j.t === 'hi') { rtc.peer = String(j.n || 'Друг').slice(0, 24); updateUI(); }
-    else if (j.t === 'm') {
-      p2pLog.push({ me: false, text: String(j.x || '').slice(0, 4000), ts: Date.now(), name: rtc.peer }); if (p2pLog.length > 400) p2pLog.splice(0, p2pLog.length - 400); saveP2P();
-      if (mode === 'p2p') { renderChat(true); updateUI(); vib(15); } else { unread++; vib([20, 40, 20]); updateUI(); toast((rtc.peer || 'Друг') + ': ' + String(j.x).slice(0, 40)); }
+    if (!j || typeof j !== 'object') return;
+    if (j.t === 'cf') cfRecv(j);
+    else if (j.t === 'hi') {
+      rtc.peer = String(j.n || 'Друг').slice(0, 24); rtc.v = +j.v || 1; rtc.pid = /^[0-9a-f]{16}$/.test(j.id) ? j.id : '';
+      if (p2pHooks.ready) p2pHooks.ready(); p2pFlush(); updateUI();
     }
+    else if (j.t === 'm') {
+      var id = typeof j.id === 'string' ? j.id.slice(0, 24) : '', x = String(j.x || '').slice(0, 4000);
+      if (id) p2pRaw({ t: 'ack', id: id });
+      if (id && p2pFind(id, false)) return;
+      p2pIncoming({ me: false, id: id, text: x, ts: Date.now(), name: rtc.peer }, x.slice(0, 40));
+    }
+    else if (j.t === 'img') {
+      var iid = String(j.id || '').slice(0, 24), n = +j.n, k = +j.i;
+      if (!iid || !(n >= 1 && n <= 150) || !(k >= 0 && k < n)) return;
+      var p = imgParts[iid] || (imgParts[iid] = { got: 0, a: [] });
+      if (p.a[k] == null) { p.a[k] = String(j.d || '').slice(0, 12000); p.got++; }
+      if (p.got < n) return;
+      var url = p.a.join(''); delete imgParts[iid]; p2pRaw({ t: 'ack', id: iid });
+      if (!IMG_RE.test(url) || p2pFind(iid, false)) return;
+      p2pIncoming({ me: false, id: iid, text: '📷 Фото', img: url, ts: Date.now(), name: rtc.peer }, '📷 Фото');
+    }
+    else if (j.t === 'ack') { var m = p2pFind(String(j.id), true); if (m && m.st !== 'r') { m.st = 'd'; saveP2P(); if (mode === 'p2p') renderChat(true); } }
+    else if (j.t === 'rd') { var ch = false; p2pLog.forEach(function (m) { if (m.me && m.st === 'd') { m.st = 'r'; ch = true; } }); if (ch) { saveP2P(); if (mode === 'p2p') renderChat(true); } }
+    else if (j.t === 'ty') { rtc.typing = true; clearTimeout(typingT); typingT = setTimeout(function () { rtc.typing = false; updateUI(); }, 3500); updateUI(); }
+    else if (j.t === 'gm') { if (p2pHooks.gm) p2pHooks.gm(j); }
+    else if (j.t === 'bye') { rtc.bye = true; p2pDown('Друг отключился'); }
   };
   dc.onclose = function () { if (rtc.dc === dc) p2pDown('Соединение закрыто'); };
 }
 function sendP2P() {
-  var t = inp.value.trim(); if (!t) return;
-  if (rtc.state !== 'on' || !rtc.dc || rtc.dc.readyState !== 'open') { toast('Нет соединения с другом'); p2pSheet(); return; }
-  try { rtc.dc.send(JSON.stringify({ t: 'm', x: t })); } catch (e) { toast('Не удалось отправить'); return; }
-  p2pLog.push({ me: true, text: t, ts: Date.now() }); if (p2pLog.length > 400) p2pLog.splice(0, p2pLog.length - 400); saveP2P();
-  inp.value = ''; autoGrow(); vib(8); renderChat(); updateUI();
+  var t = inp.value.trim().slice(0, 4000); if (!t) return;
+  var to = rtc.pid || (p2pHooks.lastFriend && p2pHooks.lastFriend()) || '';
+  if (p2pOk()) {
+    var id = uid(); if (!p2pRaw({ t: 'm', x: t, id: id })) { toast('Не удалось отправить'); return; }
+    p2pPush({ me: true, id: id, to: to, text: t, ts: Date.now(), st: rtc.v >= 2 ? 's' : undefined });
+  } else {
+    if (!to) { toast('Сначала подключитесь к другу'); p2pSheet(); return; }
+    p2pPush({ me: true, id: uid(), to: to, text: t, ts: Date.now(), st: 'q' });
+    toast('Отправится, когда друг будет на связи'); if (p2pHooks.wake) p2pHooks.wake();
+  }
+  inp.value = ''; p2pDraft = ''; autoGrow(); vib(8); renderChat(); updateUI();
 }
 async function p2pHost() {
   if (!window.RTCPeerConnection) { p2pErr = 'Браузер не поддерживает WebRTC'; refreshSheet(); return; }
@@ -2802,8 +2938,7 @@ function codeBlock(b, code, label) {
   c.onclick = function () { copyText(code).then(function (ok) { toast(ok ? 'Код скопирован' : 'Не удалось скопировать'); }); }; s.onclick = function () { shareText(code); };
   r.appendChild(c); r.appendChild(s); b.appendChild(r);
 }
-function p2pSheet() {
-  openSheet('Чат с другом', function (b) {
+function p2pManualBuild(b) {
     var nick = el('input', 'field'); nick.placeholder = 'Ваше имя для друга'; nick.value = cfg.nick; nick.maxLength = 24; nick.addEventListener('input', function () { cfg.nick = nick.value.trim(); saveCfg(); });
     if (p2pErr) { var er = el('div', 'banner bad', ic('alert', 20) + '<span>' + esc(p2pErr) + '</span>'); b.appendChild(er); }
     if (rtc.state === 'on') {
@@ -2840,8 +2975,8 @@ function p2pSheet() {
       b.appendChild(el('div', 'banner', ic('refresh', 20) + '<span>Соединяюсь с другом…</span>'));
       var cn3 = el('button', 'btn', 'Отмена'); cn3.style.width = '100%'; cn3.onclick = function () { p2pDown(); }; b.appendChild(cn3);
     }
-  });
 }
+function p2pSheet() { openSheet('Чат с другом', p2pManualBuild); }
 /* ═════════ эффекты фона ═════════ */
 var cv = $('bh'), ctx2 = cv.getContext('2d'), W = 0, H = 0, fs = 10, cw = 6, ch = 10, dpr = 1;
 function sm(a, b, x) { x = (x - a) / (b - a); x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
@@ -7152,9 +7287,9 @@ $('welcome').addEventListener('click', function (e) {
 })();
 /* ═════════ конец ADDON 11 ═════════ */
 
-/* ═════════ ADDON 12: чат с другом по своему короткому коду ═════════ */
+/* ═════════ ADDON 12: подключение к другу и чат ═════════ */
 (function () {
-  var room = null, manual = false, lastCode = '';
+  var room = null, roomSeq = 0, manual = false, lastCode = '', autoOff = false;
   var te = new TextEncoder(), td = new TextDecoder();
   function sigBase() { var u = String(cfg.sigBase || '').trim(); return (/^https?:\/\//i.test(u) ? u : 'https://ntfy.sh').replace(/\/+$/, ''); }
   function hex(u) { return Array.prototype.map.call(u, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
@@ -7171,120 +7306,306 @@ $('welcome').addEventListener('click', function (e) {
   }
   async function unseal(key, b64) { var u = b64d(b64); return td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12))); }
 
+  /* ─── знакомые друзья: после первого раза — подключение одним нажатием ─── */
+  function friends() { var a = jget('wh_friends', []); return Array.isArray(a) ? a.filter(function (f) { return f && /^[0-9a-f]{16}$/.test(f.id); }) : []; }
+  function pairCode(id) { return 'pair-' + [myId, id].sort().join(''); }
+  function remember() {
+    if (!rtc.pid || rtc.pid === myId) return;
+    var a = friends().filter(function (f) { return f.id !== rtc.pid; }); a.unshift({ id: rtc.pid, name: rtc.peer || 'Друг', ts: Date.now() }); jset('wh_friends', a.slice(0, 5));
+  }
+  function friendName(id) { var f = friends().filter(function (x) { return x.id === id; })[0]; return f ? f.name : 'друг'; }
+
+  /* ─── комната: двое с одним кодом находят друг друга ─── */
   function roomStop() {
-    if (!room) return; var R = room; room = null; R.stopped = true;
+    roomSeq++; if (!room) return; var R = room; room = null; R.stopped = true;
     try { if (R.es) R.es.close(); } catch (e) {} clearInterval(R.hb); clearInterval(R.chk); clearTimeout(R.to); clearTimeout(R.ot);
   }
   function sheetOpen() { return curSheet && curSheet.title === 'Чат с другом'; }
-  function roomFail(msg) {
-    roomStop(); p2pReset(); p2pStep = 'home'; p2pErr = msg; updateUI(); if (sheetOpen()) refreshSheet();
-  }
-  async function roomStart(code) {
-    code = String(code || '').trim(); lastCode = code;
+  function redraw() { updateUI(); if (sheetOpen()) refreshSheet(); }
+  /* kind: invite — позвал я; join — ввёл чужой код; friend — знакомый; custom — свой код словами; auto — тихое ожидание знакомого */
+  async function roomStart(code, kind) {
+    code = String(code || '').trim(); var quiet = kind === 'auto';
     if (code.length < 4) { toast('Код — минимум 4 символа'); return; }
-    if (!window.RTCPeerConnection) { p2pErr = 'Браузер не поддерживает WebRTC'; refreshSheet(); return; }
-    if (!window.EventSource || !(window.crypto && crypto.subtle)) { p2pErr = 'Этот браузер не умеет безопасный обмен по коду. Используйте «Другой способ».'; refreshSheet(); return; }
-    roomStop(); p2pReset(); p2pErr = ''; manual = false; p2pStep = 'roomWait'; rtc.state = 'host'; updateUI(); refreshSheet();
-    var cr; try { cr = await roomCrypto(code); } catch (e) { return roomFail('Не удалось подготовить код: ' + (e.message || e)); }
-    if (p2pStep !== 'roomWait') return;
-    var R = room = { code: code, topic: cr.topic, key: cr.key, id: hex(crypto.getRandomValues(new Uint8Array(6))), peers: {}, pairing: null, seen: {}, fails: 0, opened: false, t0: Date.now() };
+    var why = !window.RTCPeerConnection ? 'Браузер не поддерживает WebRTC' : !window.EventSource || !(window.crypto && crypto.subtle) ? 'Этот браузер не умеет безопасный обмен по коду. Откройте «Другие способы» → длинный код без сервера.' : '';
+    if (why) { if (!quiet) { p2pErr = why; redraw(); } return; }
+    if (rtc.state === 'on') return;
+    roomStop(); p2pReset(); var seq = roomSeq; p2pErr = ''; manual = false;
+    if (!quiet) { autoOff = false; lastCode = code; p2pStep = 'roomWait'; rtc.state = 'host'; } else p2pStep = 'home';
+    var R = room = { code: code, kind: kind, peers: {}, pairing: null, seen: {}, fails: 0, opened: false, t0: Date.now(), id: hex(crypto.getRandomValues(new Uint8Array(6))) };
+    redraw();
+    function server() { return sigBase().replace(/^https?:\/\//, ''); }
+    function fail(msg) {
+      if (R.stopped) return; roomStop(); p2pReset(); p2pStep = 'home'; p2pErr = quiet ? '' : msg; redraw();
+      if (!quiet && !sheetOpen()) toast(msg);
+    }
+    var cr; try { cr = await roomCrypto(code); } catch (e) { return fail('Не удалось подготовить код: ' + (e.message || e)); }
+    if (seq !== roomSeq) return;
+    R.topic = cr.topic; R.key = cr.key;
     function pub(o) {
-      return fetch(sigBase() + '/' + R.topic, { method: 'POST', body: JSON.stringify(o), cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); R.fails = 0; }, function () {
-        if (!R.stopped && ++R.fails >= 3 && !R.opened) roomFail('Сервер обмена (' + sigBase().replace(/^https?:\/\//, '') + ') недоступен. Проверьте интернет или VPN, либо выберите «Другой способ».');
+      return fetch(sigBase() + '/' + R.topic, { method: 'POST', body: JSON.stringify(o), cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); R.fails = 0; }).catch(function () {
+        if (++R.fails >= 3) fail('Сервер обмена (' + server() + ') недоступен. Проверьте интернет или VPN, либо откройте «Другие способы».');
       });
     }
-    function hello() { pub({ k: 'h', i: R.id }); }
+    function hello() { if (!R.stopped) pub({ k: 'h', i: R.id }); }
     function maybeOffer() {
       if (R.stopped || R.pairing) return; var now = Date.now();
       var cand = Object.keys(R.peers).filter(function (p) { return now - R.peers[p] < 20000 && p > R.id; }).sort()[0];
       if (cand) offerTo(cand);
     }
+    function found() { rtc.state = 'connecting'; redraw(); }
     async function offerTo(p) {
       R.pairing = p;
       try {
-        var pc = newPC(); rtc.pc = pc; setupDC(pc.createDataChannel('chat')); await pc.setLocalDescription(await pc.createOffer()); await gather(pc);
+        var pc = newPC(); rtc.pc = pc; setupDC(pc.createDataChannel('chat')); found(); await pc.setLocalDescription(await pc.createOffer()); await gather(pc);
         var d = await seal(R.key, await pack(pc.localDescription)); if (R.stopped) return;
         var body = { k: 'o', i: R.id, to: p, d: d };
-        if (JSON.stringify(body).length > 3900) return roomFail('Запрос получился слишком большим — используйте «Другой способ».');
+        if (JSON.stringify(body).length > 3900) return fail('Запрос получился слишком большим — откройте «Другие способы».');
         pub(body);
         R.ot = setTimeout(function () {
           if (R.stopped || rtc.state === 'on') return; R.pairing = null; R.peers[p] = 0;
-          if (rtc.pc === pc) { rtc.pc = null; rtc.dc = null; } try { pc.close(); } catch (e) {}
-        }, 30000);
-      } catch (e) { roomFail('Ошибка соединения: ' + (e.message || e)); }
+          if (rtc.pc === pc) { rtc.pc = null; rtc.dc = null; rtc.state = quiet ? 'off' : 'host'; redraw(); } try { pc.close(); } catch (e) {}
+        }, 25000);
+      } catch (e) { fail('Ошибка соединения: ' + (e.message || e)); }
     }
     async function onOffer(m) {
       if (R.pairing && R.pairing !== m.i) return; var sig = m.i + (m.d || '').slice(0, 24); if (R.seen[sig]) return; R.seen[sig] = 1; R.pairing = m.i;
       try {
-        var offer = await unpack(await unseal(R.key, m.d)), pc = newPC(); rtc.pc = pc; pc.ondatachannel = function (e) { setupDC(e.channel); };
+        var offer = await unpack(await unseal(R.key, m.d)); if (R.stopped) return;
+        var pc = newPC(); rtc.pc = pc; pc.ondatachannel = function (e) { setupDC(e.channel); }; found();
         await pc.setRemoteDescription(offer); await pc.setLocalDescription(await pc.createAnswer()); await gather(pc);
         if (R.stopped) return; pub({ k: 'a', i: R.id, to: m.i, d: await seal(R.key, await pack(pc.localDescription)) });
-        rtc.state = 'connecting'; updateUI();
       } catch (e) { R.pairing = null; }
     }
     async function onAnswer(m) {
       if (R.pairing !== m.i || !rtc.pc) return;
-      try { await rtc.pc.setRemoteDescription(await unpack(await unseal(R.key, m.d))); rtc.state = 'connecting'; updateUI(); } catch (e) {}
+      try { await rtc.pc.setRemoteDescription(await unpack(await unseal(R.key, m.d))); } catch (e) {}
     }
     function onMsg(m) {
-      if (!m || m.i === R.id) return;
+      if (R.stopped || !m || typeof m.i !== 'string' || m.i === R.id) return;
       if (m.k === 'h') { var fresh = !R.peers[m.i]; R.peers[m.i] = Date.now(); if (fresh) hello(); maybeOffer(); }
       else if (m.k === 'o' && m.to === R.id) onOffer(m);
       else if (m.k === 'a' && m.to === R.id) onAnswer(m);
     }
     var es = R.es = new EventSource(sigBase() + '/' + R.topic + '/sse');
     es.onopen = function () { R.opened = true; hello(); };
-    es.onmessage = function (e) {
-      try { var o = JSON.parse(e.data); if (o.event && o.event !== 'message') return; onMsg(JSON.parse(o.message)); } catch (x) {}
-    };
-    es.onerror = function () { if (!R.opened && !R.stopped && Date.now() - R.t0 > 15000) roomFail('Сервер обмена (' + sigBase().replace(/^https?:\/\//, '') + ') не отвечает. Проверьте интернет или VPN, либо выберите «Другой способ».'); };
-    R.hb = setInterval(hello, 6000);
-    R.chk = setInterval(function () { if (rtc.state === 'on') { roomStop(); p2pStep = 'home'; } }, 600);
-    R.to = setTimeout(function () { if (rtc.state !== 'on') roomFail('Друг не подключился за 3 минуты. Проверьте, что вы оба ввели один и тот же код и нажали «Подключиться».'); }, 180000);
-    hello();
+    es.onmessage = function (e) { try { var o = JSON.parse(e.data); if (o.event && o.event !== 'message') return; onMsg(JSON.parse(o.message)); } catch (x) {} };
+    es.onerror = function () { if (!R.opened && Date.now() - R.t0 > 12000) fail('Сервер обмена (' + server() + ') не отвечает. Проверьте интернет или VPN, либо откройте «Другие способы».'); };
+    /* в тихом режиме сообщения почти не шлём: у бесплатного ntfy есть дневной лимит */
+    R.hb = setInterval(hello, quiet ? 45000 : 12000);
+    R.chk = setInterval(function () { if (rtc.state === 'on') roomStop(); }, 600);
+    R.to = setTimeout(function () {
+      if (rtc.state === 'on') return;
+      fail(kind === 'join' ? 'По этому коду никого нет. Проверьте цифры: друг должен держать экран приглашения открытым.' : kind === 'friend' ? 'Друг не отозвался. Пусть он откроет вкладку «Друг».' : 'Друг не подключился. Попробуйте ещё раз.');
+    }, quiet ? 600000 : kind === 'join' ? 90000 : 300000);
+  }
+  /* ждать знакомого, не мешая: хватает открыть вкладку «Друг» обоим */
+  function listen() {
+    var f = friends()[0];
+    if (!f || autoOff || cfg.p2pAuto === false || rtc.state !== 'off' || room || p2pStep !== 'home' || manual) return;
+    roomStart(pairCode(f.id), 'auto');
+  }
+  function newCode() { var u = crypto.getRandomValues(new Uint32Array(1))[0]; return String(100000 + u % 900000); }
+  function invite() {
+    if (!(window.crypto && crypto.getRandomValues)) { p2pErr = 'Этот браузер не умеет безопасный обмен по коду.'; redraw(); return; }
+    roomStart(newCode(), 'invite');
+  }
+  function shareInvite(code) {
+    var link = /^https?:$/.test(location.protocol) ? location.origin + location.pathname + '#join=' + code : '';
+    shareText(link ? 'Заходи ко мне в COPPER: ' + link + ' (или «Друг» → код ' + code + ')' : 'Заходи ко мне в COPPER: открой «Друг» и введи код ' + code);
+  }
+  function leave() {
+    autoOff = true; p2pRaw({ t: 'bye' });
+    setTimeout(function () { p2pDown('Вы отключились'); }, 150);
   }
 
-  var baseDown = p2pDown;
-  p2pDown = function (msg) { roomStop(); manual = false; baseDown(msg); };
-  var baseSheet = p2pSheet, baseBuild = null;
-  (function () { var oo = openSheet; openSheet = function (t, b) { baseBuild = b; }; try { baseSheet(); } catch (e) {} openSheet = oo; })();
-  p2pSheet = function () {
-    if (!sheetOpen()) manual = false;
-    openSheet('Чат с другом', function (b) {
-      if (rtc.state === 'on' || (p2pStep !== 'home' && p2pStep !== 'roomWait') || (p2pStep === 'home' && manual)) baseBuild(b);
-      else if (p2pStep === 'roomWait') waitBuild(b);
-      else homeBuild(b);
-    });
+  /* ─── что происходит при подключении и обрыве ─── */
+  var baseDown = p2pDown, lastPid = '';
+  p2pDown = function (msg) {
+    var wasOn = rtc.state === 'on', bye = rtc.bye; rtc.bye = false;
+    if (!wasOn && !msg) autoOff = true;
+    roomStop(); manual = false; baseDown(msg);
+    if (wasOn && !bye && !autoOff && lastPid) setTimeout(listen, 800);
   };
+  p2pHooks.ready = function () { lastPid = rtc.pid; remember(); if (p2pHooks.duoReady) p2pHooks.duoReady(); };
+  p2pHooks.open = function () { autoOff = false; if (sheetOpen()) { closeSheet(); setMode('p2p'); } };
+  p2pHooks.lastFriend = function () { var f = friends()[0]; return f ? f.id : ''; };
+  p2pHooks.wake = function () { autoOff = false; listen(); };
+  var baseHost = p2pHost, baseGuest = p2pGuest;
+  p2pHost = function () { roomStop(); return baseHost(); };
+  p2pGuest = function (c) { roomStop(); return baseGuest(c); };
+
+  /* ─── окно «Чат с другом» ─── */
   function nickField() {
-    var nick = el('input', 'field'); nick.placeholder = 'Ваше имя для друга'; nick.value = cfg.nick || ''; nick.maxLength = 24;
+    var nick = el('input', 'field'); nick.placeholder = 'Ваше имя (увидит друг)'; nick.value = cfg.nick || ''; nick.maxLength = 24;
     nick.addEventListener('input', function () { cfg.nick = nick.value.trim(); saveCfg(); }); return nick;
   }
-  function homeBuild(b) {
-    {
-      if (p2pErr) b.appendChild(el('div', 'banner bad', ic('alert', 20) + '<span>' + esc(p2pErr) + '</span>'));
-      b.appendChild(el('p', 'note', 'Придумайте любой код — например «кот-777» — и скажите его другу. Друг вводит такой же код, и вы соединяетесь. Нужен интернет. Код нигде не сохраняется: им шифруются данные для соединения.'));
-      var code = el('input', 'field'); code.placeholder = 'Ваш код, например: кот-777'; code.maxLength = 40; code.autocapitalize = 'off'; code.autocomplete = 'off'; code.spellcheck = false; code.value = lastCode; b.appendChild(code);
-      b.appendChild(el('div', 'sec', 'Ваше имя')); b.appendChild(nickField());
-      var go = el('button', 'btn main', ic('link', 16) + 'Подключиться'); go.style.cssText = 'width:100%;margin-top:12px'; go.onclick = function () { roomStart(code.value); }; b.appendChild(go);
-      code.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); roomStart(code.value); } });
-      b.appendChild(el('div', 'sec', 'Если не получается'));
-      var mb = el('button', 'btn', 'Другой способ: длинный код без сервера'); mb.style.width = '100%'; mb.onclick = function () { manual = true; refreshSheet(); }; b.appendChild(mb);
-      var sv = el('input', 'field'); sv.placeholder = 'Сервер обмена, по умолчанию https://ntfy.sh'; sv.value = cfg.sigBase || ''; sv.autocapitalize = 'off'; sv.spellcheck = false; sv.style.marginTop = '10px';
-      sv.addEventListener('input', function () { cfg.sigBase = sv.value.trim(); saveCfg(); }); b.appendChild(sv);
-      b.appendChild(el('p', 'note', 'Для поиска друга используется публичный сервис ntfy.sh: он видит только имя комнаты и зашифрованные данные. Если он у вас не открывается, укажите свой сервер ntfy или выберите другой способ.'));
-    }
+  function btn(html, cls, fn) { var b = el('button', 'btn' + (cls ? ' ' + cls : ''), html); b.style.width = '100%'; b.style.marginBottom = '8px'; b.onclick = fn; return b; }
+  function errBanner(b) { if (p2pErr) b.appendChild(el('div', 'banner bad', ic('alert', 20) + '<span>' + esc(p2pErr) + '</span>')); }
+  function connectedBuild(b) {
+    b.appendChild(el('div', 'banner ok', ic('check', 20) + '<span>Подключено: ' + esc(rtc.peer || 'друг') + '</span>'));
+    b.appendChild(btn('💬 Перейти в чат', 'main', function () { closeSheet(); setMode('p2p'); }));
+    b.appendChild(btn('🎮 Играть вдвоём', '', function () { if (p2pHooks.duoSheet) p2pHooks.duoSheet(); }));
+    b.appendChild(el('div', 'sec', 'Ваше имя')); b.appendChild(nickField());
+    b.appendChild(btn('Отключиться', 'danger', function () { closeSheet(); leave(); }));
   }
   function waitBuild(b) {
-    {
-      b.appendChild(el('div', 'banner', ic('refresh', 20) + '<span>Ждём друга с кодом «' + esc(room ? room.code : lastCode) + '»…</span>'));
-      b.appendChild(el('p', 'note', 'Скажите другу этот код. Ему нужно открыть «Друг» → ввести тот же код → «Подключиться». Соединение появится само.'));
-      var r = el('div', 'row'), sh = el('button', 'btn main', ic('share', 16) + 'Отправить код другу'), cp = el('button', 'btn', ic('copy', 16) + 'Копировать');
-      sh.onclick = function () { shareText('Заходи в чат COPPER: «Друг» → код: ' + lastCode); }; cp.onclick = function () { copyText(lastCode).then(function (ok) { toast(ok ? 'Код скопирован' : 'Не удалось скопировать'); }); };
-      r.appendChild(sh); r.appendChild(cp); b.appendChild(r);
-      var cn = el('button', 'btn', 'Отмена'); cn.style.cssText = 'width:100%;margin-top:10px'; cn.onclick = function () { p2pDown(); }; b.appendChild(cn);
+    var R = room, num = R && /^\d{6}$/.test(R.code), name = R && R.kind === 'friend' ? friendName(R.code.slice(5).replace(myId, '')) : '';
+    if (R && R.kind === 'invite') {
+      b.appendChild(el('p', 'note', 'Отправьте другу этот код. Как только он его введёт, чат откроется сам.'));
+      b.appendChild(el('div', 'pcode', R.code.slice(0, 3) + ' ' + R.code.slice(3)));
+      b.appendChild(btn(ic('share', 16) + 'Отправить приглашение', 'main', function () { shareInvite(R.code); }));
+      b.appendChild(btn(ic('copy', 16) + 'Копировать код', '', function () { copyText(R.code).then(function (ok) { toast(ok ? 'Код скопирован' : 'Не удалось скопировать'); }); }));
+    }
+    var what = !R ? '' : R.kind === 'friend' ? 'Зову: ' + name + '. Ему достаточно открыть вкладку «Друг».' : R.kind === 'invite' ? 'Жду друга…' : 'Ищу друга по коду ' + (num ? R.code : '«' + R.code + '»') + '…';
+    b.appendChild(el('div', 'banner', '<span class="spin">' + ic('refresh', 20) + '</span><span>' + esc(what) + '</span>'));
+    b.appendChild(btn('Отмена', '', function () { p2pDown(); }));
+  }
+  function homeBuild(b) {
+    errBanner(b);
+    var fr = friends();
+    if (fr.length) {
+      b.appendChild(el('div', 'sec', 'Мои друзья'));
+      fr.forEach(function (f, i) {
+        var r = el('div', 'row frow'), go = el('button', 'btn' + (i ? '' : ' main'), ic('link', 16) + esc(f.name)), del = el('button', 'btn fdel', ic('x', 16));
+        go.onclick = function () { roomStart(pairCode(f.id), 'friend'); }; del.setAttribute('aria-label', 'Забыть ' + f.name);
+        del.onclick = function () { jset('wh_friends', friends().filter(function (x) { return x.id !== f.id; })); if (room) { roomStop(); p2pReset(); } redraw(); };
+        r.appendChild(go); r.appendChild(del); b.appendChild(r);
+      });
+    }
+    b.appendChild(el('div', 'sec', fr.length ? 'Новый друг' : 'Подключиться'));
+    b.appendChild(btn('✨ Пригласить друга', fr.length ? '' : 'main', invite));
+    var code = el('input', 'field pin'); code.placeholder = 'или введите код друга'; code.inputMode = 'numeric'; code.autocomplete = 'off'; code.maxLength = 120; code.setAttribute('aria-label', 'Код друга из 6 цифр'); b.appendChild(code);
+    /* шесть цифр набраны (или вставлено всё приглашение) — подключаемся сами */
+    code.addEventListener('input', function () {
+      var v = code.value, m = v.match(/join=(\d{6})/) || v.match(/(?:^|\D)(\d{3}[ -]?\d{3})(?!\d)/);
+      if (m) { var c = m[1].replace(/\D/g, ''); code.blur(); roomStart(c, 'join'); }
+    });
+    b.appendChild(el('div', 'sec', 'Ваше имя')); b.appendChild(nickField());
+    var det = el('details', 'pmore'); det.appendChild(el('summary', '', 'Другие способы'));
+    var word = el('input', 'field'); word.placeholder = 'Свой код словами, например: кот-777'; word.maxLength = 40; word.autocapitalize = 'off'; word.autocomplete = 'off'; word.spellcheck = false; det.appendChild(word);
+    det.appendChild(btn('Подключиться по своему коду', '', function () { roomStart(word.value, 'custom'); }));
+    word.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); roomStart(word.value, 'custom'); } });
+    det.appendChild(btn('Длинный код без сервера', '', function () { roomStop(); p2pReset(); manual = true; redraw(); }));
+    var au = el('label', 'pchk', '<input type="checkbox"' + (cfg.p2pAuto !== false ? ' checked' : '') + '><span>Ждать последнего друга, когда открыта вкладка «Друг»</span>');
+    au.querySelector('input').onchange = function () { cfg.p2pAuto = this.checked; saveCfg(); if (!this.checked && room && room.kind === 'auto') roomStop(); }; det.appendChild(au);
+    var sv = el('input', 'field'); sv.placeholder = 'Сервер обмена, по умолчанию https://ntfy.sh'; sv.value = cfg.sigBase || ''; sv.autocapitalize = 'off'; sv.spellcheck = false;
+    sv.addEventListener('input', function () { cfg.sigBase = sv.value.trim(); saveCfg(); }); det.appendChild(sv);
+    det.appendChild(el('p', 'note', 'Чтобы найти друг друга, используется публичный сервис ntfy.sh: он видит имя комнаты и зашифрованные данные. Сами сообщения идут напрямую между телефонами. Код из 6 цифр короткий — отправляйте его только другу.'));
+    b.appendChild(det);
+  }
+  p2pSheet = function () {
+    if (!sheetOpen()) { manual = false; p2pErr = ''; }
+    openSheet('Чат с другом', function (b) {
+      if (rtc.state === 'on') return connectedBuild(b);
+      if (p2pStep === 'roomWait' && room) return waitBuild(b);
+      if (rtc.state === 'connecting' && !manual) { b.appendChild(el('div', 'banner', '<span class="spin">' + ic('refresh', 20) + '</span><span>Друг найден, соединяюсь…</span>')); b.appendChild(btn('Отмена', '', function () { p2pDown(); })); return; }
+      if (p2pStep !== 'home' || manual) { p2pManualBuild(b); if (p2pStep === 'home') b.appendChild(btn('← Назад', '', function () { manual = false; redraw(); })); return; }
+      homeBuild(b);
+    });
+  };
+
+  /* ─── подсказка в пустом чате и панель над полем ввода ─── */
+  p2pHooks.hint = function () {
+    if (rtc.state === 'on') return '<div class="p2pcard"><b>' + esc(rtc.peer || 'Друг') + ' на связи</b><p>Напишите сообщение или позовите играть.</p><div class="row"><button class="btn main" data-go="duo">🎮 Играть вдвоём</button></div></div>';
+    var f = friends()[0];
+    return '<div class="p2pcard"><b>Чат с другом</b><p>' + (f ? 'Если у ' + esc(f.name) + ' тоже открыта вкладка «Друг», вы соединитесь сами.' : 'Один нажимает «Пригласить», другой вводит 6 цифр — и всё.') + '</p>' +
+      (f ? '<div class="row"><button class="btn main" data-go="friend">Позвать: ' + esc(f.name) + '</button></div>' : '') +
+      '<div class="row" style="margin-top:8px"><button class="btn' + (f ? '' : ' main') + '" data-go="invite">✨ Пригласить</button><button class="btn" data-go="p2p">Ввести код</button></div></div>';
+  };
+  function act(g) {
+    if (g === 'invite') { invite(); p2pSheet(); }
+    else if (g === 'friend') { var f = friends()[0]; if (f) { roomStart(pairCode(f.id), 'friend'); p2pSheet(); } }
+    else if (g === 'duo') { if (p2pHooks.duoSheet) p2pHooks.duoSheet(); }
+  }
+  hint.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) act(b.getAttribute('data-go')); });
+  var bar = el('div', 'fbar'), dock = $('dock'), photo = el('input'); photo.type = 'file'; photo.accept = 'image/*'; photo.multiple = true; photo.style.display = 'none';
+  dock.insertBefore(bar, dock.querySelector('.inbox')); dock.appendChild(photo);
+  photo.addEventListener('change', function () { sendPhotos(photo.files); photo.value = ''; });
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return; var k = b.getAttribute('data-f');
+    if (k === 'conn') p2pSheet(); else if (k === 'photo') photo.click(); else if (k === 'clear') runTool('clear');
+    else if (k === 'duo') { if (p2pHooks.duoSheet) p2pHooks.duoSheet(); } else if (k === 'back') { if (p2pHooks.duoBack) p2pHooks.duoBack(); }
+  });
+  var barHTML = '';
+  function drawBar() {
+    var on = rtc.state === 'on', h = '';
+    if (!on) h += '<button data-f="conn" class="hl">' + ic('link', 14) + (rtc.state === 'connecting' ? 'Соединяюсь…' : p2pStep === 'roomWait' ? 'Жду друга…' : 'Подключиться') + '</button>';
+    var back = p2pHooks.duoLabel ? p2pHooks.duoLabel() : '';
+    if (back) h += '<button data-f="back" class="hl">▶ ' + esc(back) + '</button>';
+    if (p2pLog.length) h = '<button data-f="clear" class="round rclr" aria-label="Очистить переписку" title="Очистить переписку">' + ic('trash', 17) + '</button>' + h;
+    h += '<button data-f="duo">🎮 Игры вдвоём</button><button data-f="photo">📷 Фото</button>';
+    if (on && rtc.typing) h += '<span class="typing">' + esc(rtc.peer || 'Друг') + ' печатает…</span>';
+    if (h !== barHTML) bar.innerHTML = barHTML = h;
+  }
+  var baseUI = updateUI;
+  updateUI = function () { baseUI(); app.classList.toggle('fr', mode === 'p2p'); if (mode === 'p2p') { drawBar(); if (rtc.state === 'on' && rtc.typing) $('subTitle').textContent = (rtc.peer || 'Друг') + ' печатает…'; } };
+  var baseMode = setMode;
+  setMode = function (m) { baseMode(m); if (m === 'p2p') { listen(); p2pRead(); } };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && mode === 'p2p') { listen(); p2pRead(); } });
+  var lastTy = 0;
+  inp.addEventListener('input', function () { if (mode === 'p2p' && inp.value.trim() && rtc.v >= 2 && Date.now() - lastTy > 2000) { lastTy = Date.now(); p2pRaw({ t: 'ty' }); } });
+
+  /* ─── фото ─── */
+  function shrink(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var out = '', max = 1024, q = .72;
+        for (var t = 0; t < 4; t++) {
+          var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+          var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); out = c.toDataURL('image/jpeg', q);
+          if (out.length < 260000) break; max = Math.round(max * .75); q -= .08;
+        }
+        URL.revokeObjectURL(url); res(out);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error('img')); }; im.src = url;
+    });
+  }
+  async function sendPhotos(files) {
+    var list = Array.prototype.filter.call(files || [], function (f) { return /^image\//.test(f.type); }).slice(0, 5);
+    if (!list.length) { toast('Другу можно отправлять только фото'); return; }
+    if (!p2pOk()) { toast('Сначала подключитесь к другу'); p2pSheet(); return; }
+    if (rtc.v < 2) { toast('У друга старая версия — фото не дойдёт'); return; }
+    for (var i = 0; i < list.length; i++) {
+      try {
+        var m = { me: true, id: uid(), to: rtc.pid, text: '📷 Фото', img: await shrink(list[i]), ts: Date.now(), st: 'q' };
+        p2pPush(m); if (p2pOk() && p2pSendImg(m)) m.st = 's'; saveP2P(); if (mode === 'p2p') renderChat(); updateUI();
+      } catch (e) { toast('Не удалось открыть картинку'); }
     }
   }
+  var baseFiles = addFiles;
+  addFiles = function (files) { if (mode === 'p2p') return sendPhotos(files); return baseFiles.apply(this, arguments); };
+  tr.addEventListener('click', function (e) {
+    var im = e.target.closest('img[data-ph]'); if (!im) return;
+    var v = el('div', 'phview'); v.appendChild(el('img')).src = im.src; v.onclick = function () { v.remove(); }; app.appendChild(v);
+  });
+
+  /* ─── ссылка-приглашение #join=123456 ─── */
+  function fromLink() {
+    var m = String(location.hash).match(/join=(\d{6})/); if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    setMode('p2p'); if (rtc.state === 'on') return;
+    roomStart(m[1], 'join'); p2pSheet();
+  }
+  window.addEventListener('hashchange', fromLink);
+  setTimeout(fromLink, 0);
+
+  var css = el('style');
+  css.textContent =
+    '.fbar{display:none;gap:6px;max-width:780px;margin:0 auto;padding:6px 2px;overflow-x:auto;scrollbar-width:none;align-items:center}.app.fr .fbar{display:flex}.app.fr .tools{display:none}' +
+    '.fbar button{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:var(--p2);border:1px solid var(--line2);border-radius:999px;color:#fff;font:600 12.5px var(--font);padding:7px 12px}' +
+    '.fbar button.hl{border-color:var(--ac);color:var(--ac2)}.fbar .typing{font-size:12px;color:var(--dim);white-space:nowrap}' +
+    '.tick{font-size:11px;color:var(--dim);letter-spacing:-2px;margin-right:4px}.tick.read{color:var(--ac2)}' +
+    '.msg img.ph{max-width:min(78%,320px);max-height:340px;border-radius:14px;border:1px solid var(--line2);cursor:pointer;display:block}.msg.u img.ph{margin-left:auto}' +
+    '.msg.a .bub.plain a,.msg.u .bub.plain a{color:inherit;text-decoration:underline;word-break:break-all}' +
+    '.phview{position:absolute;inset:0;z-index:48;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:12px}.phview img{max-width:100%;max-height:100%}' +
+    '.pcode{font:700 44px/1.1 var(--mono);text-align:center;letter-spacing:.06em;margin:6px 0 14px;user-select:all;-webkit-user-select:all}' +
+    '.field.pin{font-size:18px;text-align:center}' +
+    '.frow{display:flex;gap:8px;margin-bottom:8px}.frow .btn{margin:0}.frow .fdel{flex:0 0 46px}' +
+    '.pmore{margin-top:6px}.pmore summary{cursor:pointer;color:var(--mid);font-size:13px;padding:8px 0}.pmore .field{margin-top:6px}' +
+    '.pchk{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--mid);margin:4px 0 8px}' +
+    '.spin{display:inline-flex;animation:pspin 1.6s linear infinite}@keyframes pspin{to{transform:rotate(360deg)}}';
+  document.head.appendChild(css);
 })();
 /* ═════════ конец ADDON 12 ═════════ */
 
@@ -7545,7 +7866,17 @@ $('welcome').addEventListener('click', function (e) {
   }
   function str(v) { return v == null || typeof v === 'object' ? '' : String(v); }
   function cut(s, n) { s = String(s); return s.length > n ? s.slice(0, n - 1) + '\u2026' : s; }
-  function colorOf(c) { return typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim()) ? c.trim() : null; }
+  /* цвет от ИИ, который сливается с фоном, поправляем: на чёрном чёрное становится светлым, тёмно-синее — голубее */
+  function colorOf(c) { return typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim()) ? readable(c.trim(), false) : null; }
+  function lum(a) { var v = a.map(function (x) { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }
+  function readable(hex, onLight) {
+    var a = hex2rgb(hex), L = lum(a);
+    if (onLight ? L <= .4 : L >= .14) return hex;
+    if (Math.max(a[0], a[1], a[2]) - Math.min(a[0], a[1], a[2]) < 30) return onLight ? '#4a4f5c' : '#e4e4ec';
+    for (var k = 0; k < 20 && (onLight ? lum(a) > .4 : lum(a) < .14); k++) a = mix(a, onLight ? [0, 0, 0] : [255, 255, 255], .1);
+    return rgb2hex(a);
+  }
+  window.__whReadable = readable;
   function arr(v) { return Array.isArray(v) ? v : null; }
   function trimZ(s) { return s.indexOf('.') < 0 ? s : s.replace(/0+$/, '').replace(/\.$/, ''); }
   function fmt(v, dec) {
@@ -7909,7 +8240,7 @@ $('welcome').addEventListener('click', function (e) {
     if (!rr) return 'M' + x0 + ' ' + y + 'H' + x1 + 'V' + r(y + h) + 'H' + x0 + 'Z';
     return 'M' + x0 + ' ' + y + 'H' + r(x1 + s * rr) + 'Q' + x1 + ' ' + y + ' ' + x1 + ' ' + r(y + rr) + 'V' + r(y + h - rr) + 'Q' + x1 + ' ' + r(y + h) + ' ' + r(x1 + s * rr) + ' ' + r(y + h) + 'H' + x0 + 'Z';
   }
-  var GRID = 'stroke:var(--fg);stroke-opacity:.11;stroke-width:1', AXIS = 'stroke:var(--fg);stroke-opacity:.4;stroke-width:1';
+  var GRID = 'stroke:var(--fg);stroke-opacity:.2;stroke-width:1', AXIS = 'stroke:var(--fg);stroke-opacity:.65;stroke-width:1.2';
 
   function yRange(m, stackedOK) {
     var lo = Infinity, hi = -Infinity, n = m.cats.length, i, s;
@@ -8011,7 +8342,7 @@ $('welcome').addEventListener('click', function (e) {
             var up = pts.join('L'), dn = sg.map(function (p) { return r(sx(p.i)) + ' ' + r(stacked ? sy(base[p.i]) : y0); }).reverse().join('L');
             o += '<path d="M' + up + 'L' + dn + 'Z" style="fill:' + se.color + ';fill-opacity:.2;stroke:none"/>';
           }
-          if (sg.length > 1) o += '<path d="M' + pts.join('L') + '" style="fill:none;stroke:' + se.color + ';stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>';
+          if (sg.length > 1) o += '<path d="M' + pts.join('L') + '" style="fill:none;stroke:' + se.color + ';stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round"/>';
         });
         if (n <= 40) segs.forEach(function (sg) {
           sg.forEach(function (p) {
@@ -8133,7 +8464,7 @@ $('welcome').addEventListener('click', function (e) {
       if (Y.lo < 0 && Y.hi > 0) o += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + r(sy(0)) + '" y2="' + r(sy(0)) + '" style="' + AXIS + '"/>';
       if (X.lo < 0 && X.hi > 0) o += '<line x1="' + r(sx(0)) + '" x2="' + r(sx(0)) + '" y1="' + padT + '" y2="' + (padT + plotH) + '" style="' + AXIS + '"/>';
     }
-    o += '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" style="fill:none;stroke:var(--fg);stroke-opacity:.18"/>';
+    o += '<rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '" style="fill:none;stroke:var(--fg);stroke-opacity:.32"/>';
     if (m.ylabel) o += T(11, padT + plotH / 2, cut(m.ylabel, 30), { a: 'middle', rot: -90 });
     if (m.xlabel) o += T(padL + plotW / 2, padT + plotH + 33, cut(m.xlabel, 40), { a: 'middle' });
     o += '<clipPath id="' + clip + '"><rect x="' + padL + '" y="' + padT + '" width="' + plotW + '" height="' + plotH + '"/></clipPath><g clip-path="url(#' + clip + ')">' + drawFn(sx, sy) + '</g>';
@@ -8198,7 +8529,7 @@ $('welcome').addEventListener('click', function (e) {
           var x = xmin + (xmax - xmin) * i / N;
           d += (pen ? 'L' : 'M') + r(sx(x)) + ' ' + r(sy(y)); pen = true; prev = y;
         }
-        if (d) o += '<path d="' + d + '" style="fill:none;stroke:' + fn.color + ';stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round"><title>' + esc('y = ' + fn.name) + '</title></path>';
+        if (d) o += '<path d="' + d + '" style="fill:none;stroke:' + fn.color + ';stroke-width:2.7;stroke-linejoin:round;stroke-linecap:round"><title>' + esc('y = ' + fn.name) + '</title></path>';
       });
       return o;
     }, m.fns.length >= 2 ? m.fns.map(function (f) { return { name: 'y = ' + f.name, color: f.color }; }) : null, { zero: true });
@@ -8300,11 +8631,16 @@ $('welcome').addEventListener('click', function (e) {
     '{"type":"line","title":"Температура","x":["Пн","Вт","Ср","Чт"],"series":[{"name":"Москва","data":[-3,-1,0,2]}]}',
     '```',
     'Точки: {"type":"scatter","series":[{"name":"Группа","points":[[1,2],[2,3.5]]}]}. График функции: {"type":"func","fn":"sin(x)/x","xmin":-20,"xmax":20}; можно несколько формул: "fn":["x^2","2x+1"]. В формулах допустимы + - * / ^, скобки, sin cos tan asin acos atan sqrt abs ln log exp, константы pi и e, запись 2x.',
-    'Строй графики только по данным пользователя или по тем, в которых уверен. Если цифры приблизительные, прямо скажи об этом в тексте. Ничего не выдумывай. Если график не нужен, не рисуй его.'
+    'Строй графики только по данным пользователя или по тем, в которых уверен. Если цифры приблизительные, прямо скажи об этом в тексте. Ничего не выдумывай. Если график не нужен, не рисуй его.',
+    'КАК СДЕЛАТЬ ГРАФИК ПОНЯТНЫМ. Выбирай тип по смыслу: сравнить величины — bar (длинные названия — hbar), изменение во времени — line, доли целого — pie или donut (не больше 6 долей, мелкие объедини в «Прочее»), связь двух величин — scatter, формула — func. Всегда давай короткий title, для осей xlabel и ylabel или unit с единицами измерения. Категории располагай по порядку: по времени или по убыванию. Величины с разными единицами или сильно разного масштаба рисуй отдельными графиками. Один график — одна мысль. Поле color не задавай: приложение само подбирает цвета, видимые на тёмном фоне. После графика напиши 1–3 предложения: что из него видно, с конкретными числами; они должны совпадать с данными. Для графиков и диаграмм используй только блок chart, не SVG и не символы. Если всё же рисуешь SVG-картинку, помни: она показывается на белом фоне, поэтому линии и подписи делай тёмными.'
+  ].join(' ');
+  var EXPLAIN_GUIDE = [
+    'ОБЪЯСНЕНИЯ. Объясняй так, чтобы понял человек, который видит тему впервые. Сначала коротко дай сам ответ или главную мысль, потом объясни по шагам. Пиши простыми словами и короткими предложениями; новый термин сразу поясняй. Показывай на конкретном примере с числами или из жизни. В задачах показывай каждый шаг и почему он такой, в конце проверь ответ. Сравнения оформляй таблицей; если схема, график или чертёж помогают понять (функции, геометрия, данные), добавь их. Длину подбирай под вопрос: на простой вопрос отвечай коротко, без лишних вступлений и повторов. Если не уверен, так и скажи.'
   ].join(' ');
   var baseSys7 = sysPrompt;
   sysPrompt = function (chat) {
     var s = baseSys7(chat);
+    if (cfg.explain !== false) s += ' ' + EXPLAIN_GUIDE;
     return cfg.charts !== false ? s + ' ' + CHART_GUIDE : s;
   };
 
@@ -8318,7 +8654,9 @@ $('welcome').addEventListener('click', function (e) {
       x.onclick = function () { cfg.charts = !on; saveCfg(); renderChat(true); refreshSheet(); };
       var on2 = cfg.school !== false, y2 = el('button', 'cp' + (on2 ? ' on' : ''), 'Школьные чертежи: ' + (on2 ? 'вкл' : 'выкл'));
       y2.onclick = function () { cfg.school = !on2; saveCfg(); renderChat(true); refreshSheet(); };
-      c.appendChild(x); c.appendChild(y2); b.appendChild(c);
+      var on3 = cfg.explain !== false, y3 = el('button', 'cp' + (on3 ? ' on' : ''), 'Понятные объяснения: ' + (on3 ? 'вкл' : 'выкл'));
+      y3.onclick = function () { cfg.explain = !on3; saveCfg(); refreshSheet(); };
+      c.appendChild(x); c.appendChild(y2); c.appendChild(y3); b.appendChild(c);
       b.appendChild(el('p', 'note', 'Столбцы, линии, круговые диаграммы, точки и графики функций. Школьные чертежи: график на клетке с осями, треугольники и окружности с углами, числовая прямая. Под графиком кнопка PNG, чтобы сохранить или отправить картинку.'));
     } : build);
   };
@@ -9550,15 +9888,15 @@ $('welcome').addEventListener('click', function (e) {
       if (t.k === 'undo') t.state = ' und';
     });
     var front = [];
-    ['clear', 'undo', 'tpl'].forEach(function (k) { items = items.filter(function (t) { if (t.k === k) { front.push(t); return false; } return true; }); });
+    ['clear', 'effort', 'undo', 'tpl'].forEach(function (k) { items = items.filter(function (t) { if (t.k === k) { front.push(t); return false; } return true; }); });
     return front.concat(items);
   };
-  var sub = document.querySelector('.sub'), clrChip = el('button', 'tk clrc', ic('trash', 13) + '<span>Очистить</span>'), undoChip = el('button', 'tk undc', ic('undo', 13) + '<span>Вернуть чат</span>');
+  var sub = document.querySelector('.sub'), clrChip = el('button', 'tk clrc round rclr', ic('trash', 16)), undoChip = el('button', 'tk undc', ic('undo', 13) + '<span>Вернуть чат</span>');
   clrChip.style.display = undoChip.style.display = 'none';
   sub.insertBefore(undoChip, sub.firstChild.nextSibling); sub.insertBefore(clrChip, undoChip);
-  var tplChip = el('button', 'tk tplc', ic('bolt', 13) + '<span>Шаблоны</span>'); tplChip.style.display = 'none'; tplChip.setAttribute('aria-label', 'Шаблоны');
+  var tplChip = el('button', 'tk tplc', ic('grid', 13) + '<span>Шаблоны</span>'); tplChip.style.display = 'none'; tplChip.setAttribute('aria-label', 'Шаблоны');
   sub.insertBefore(tplChip, undoChip.nextSibling); tplChip.onclick = tplSheet;
-  clrChip.onclick = clearChat; undoChip.onclick = undoClear;
+  clrChip.onclick = clearChat; clrChip.title = 'Очистить чат'; clrChip.setAttribute('aria-label', 'Очистить чат'); undoChip.onclick = undoClear;
   function syncChips() {
     var on = cfg.ui === 'new' && mode === 'ai';
     clrChip.style.display = on && cfg.tools.clear !== 0 && hasContent() ? '' : 'none';
@@ -10761,7 +11099,8 @@ $('welcome').addEventListener('click', function (e) {
   function toNum(v) { if (isNum(v)) return v; if (typeof v === 'string') { var t = v.replace(/\s/g, '').replace(',', '.').replace('\u2212', '-'); if (/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return parseFloat(t); } return null; }
   function fmtN(v) { return String(+v.toFixed(3)).replace('.', ',').replace('-', '\u2212'); }
   function str(v) { return v == null || typeof v === 'object' ? '' : String(v); }
-  function colorOf(c) { return typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim()) ? c.trim() : null; }
+  var onLight = false;
+  function colorOf(c) { return typeof c === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c.trim()) ? window.__whReadable(c.trim(), onLight) : null; }
   function T(x, y, s, o) {
     o = o || {};
     return '<text x="' + r(x) + '" y="' + r(y) + '" text-anchor="' + (o.a || 'middle') + '" style="font-size:' + (o.s || 12) + 'px;fill:' + (o.f || INK) + (o.i ? ';font-style:italic' : '') + (o.w ? ';font-weight:' + o.w : '') + (o.halo ? ';paint-order:stroke;stroke:' + BG + ';stroke-width:3.5px;stroke-linejoin:round' : '') + '">' + esc(s) + '</text>';
@@ -10801,7 +11140,7 @@ $('welcome').addEventListener('click', function (e) {
 
   /* ---------- координатная плоскость ---------- */
   function drawCoord(o) {
-    var paper = o.paper !== false, pal = paper ? PP : DP, i;
+    var paper = o.paper !== false, pal = paper ? PP : DP, i; onLight = paper;
     var fl = o.fns || o.functions || o.fn || o.f || o.expr || o.formula || o.y; if (fl != null && !Array.isArray(fl)) fl = [fl];
     var fns = [];
     (fl || []).slice(0, 6).forEach(function (it, k) {
@@ -10876,7 +11215,7 @@ $('welcome').addEventListener('click', function (e) {
     var gridOn = o.grid !== false, gs = 1;
     if (Math.max(xr, yr) > 24) gs = niceStep(Math.max(xr, yr) / 12);
     var ls = Math.max(1, Math.ceil(26 / u)); ls = ls <= 1 ? 1 : ls <= 2 ? 2 : ls <= 5 ? 5 : 10; if (ls < gs) ls = gs;
-    var gstyle = 'stroke:' + INK + ';stroke-opacity:' + (paper ? .22 : .14) + ';stroke-width:.9';
+    var gstyle = 'stroke:' + INK + ';stroke-opacity:' + (paper ? .22 : .24) + ';stroke-width:.9';
     var gx, gy;
     if (gridOn) {
       for (gx = Math.ceil(xmin / gs) * gs; gx <= xmax + 1e-9; gx += gs) out += '<line x1="' + r(sx(gx)) + '" x2="' + r(sx(gx)) + '" y1="' + r(py0) + '" y2="' + r(py0 + ph) + '" style="' + gstyle + '"/>';
@@ -11014,7 +11353,7 @@ $('welcome').addEventListener('click', function (e) {
     return { P: P, items: items };
   }
   function drawGeo(o) {
-    var paper = o.paper !== false, pal = paper ? PP : DP;
+    var paper = o.paper !== false, pal = paper ? PP : DP; onLight = paper;
     var sol = solvePoints(o.points), P = sol.P, ids = Object.keys(P);
     if (!ids.length) return null;
     function id2(s) { return typeof s === 'string' || typeof s === 'number' ? String(s) : null; }
@@ -11068,7 +11407,7 @@ $('welcome').addEventListener('click', function (e) {
     ids.forEach(function (k) { if (k.charAt(0) !== '_') { cx0 += S[k][0]; cy0 += S[k][1]; n0++; } }); cx0 /= n0 || 1; cy0 /= n0 || 1;
     if (o.grid) {
       var gs = 1; while (bw / gs > 24 || bh / gs > 24) gs *= 2;
-      var gst = 'stroke:' + INK + ';stroke-opacity:.16;stroke-width:.9';
+      var gst = 'stroke:' + INK + ';stroke-opacity:.24;stroke-width:.9';
       for (var gx = Math.floor(minx / gs) * gs; gx <= maxx + 1e-9; gx += gs) out += '<line x1="' + r(sx(gx)) + '" x2="' + r(sx(gx)) + '" y1="' + r(mt + 8) + '" y2="' + r(H - 8) + '" style="' + gst + '"/>';
       for (var gy = Math.floor(miny / gs) * gs; gy <= maxy + 1e-9; gy += gs) out += '<line x1="8" x2="' + (W - 8) + '" y1="' + r(sy(gy)) + '" y2="' + r(sy(gy)) + '" style="' + gst + '"/>';
     }
@@ -11149,7 +11488,7 @@ $('welcome').addEventListener('click', function (e) {
 
   /* ---------- числовая прямая ---------- */
   function drawNum(o) {
-    var paper = o.paper !== false, pal = paper ? PP : DP;
+    var paper = o.paper !== false, pal = paper ? PP : DP; onLight = paper;
     var mn = toNum(o.min), mx = toNum(o.max), pts = [], ivs = [];
     (o.points || []).slice(0, 30).forEach(function (p) {
       var x = toNum(p && p.x != null ? p.x : p); if (x == null) return; pts.push({ x: x, label: str(p && (p.label || p.name)), open: !!(p && p.open), color: colorOf(p && p.color) });
@@ -11418,6 +11757,461 @@ $('welcome').addEventListener('click', function (e) {
   document.head.appendChild(css);
 })();
 /* ═════════ конец ADDON 18 ═════════ */
+/* ═════════ ADDON 19: игры на двоих ═════════ */
+(function () {
+  var N8 = [[-1, -1], [-1, 1], [1, -1], [1, 1]], FLEET = [4, 3, 3, 2, 2, 2, 1, 1, 1, 1];
+  function rnd(n) { return (Math.random() * n) | 0; }
+  function isCell(c, n) { return typeof c === 'number' && c % 1 === 0 && c >= 0 && c < n; }
+
+  /* ─── «в ряд»: крестики-нолики, пять в ряд, четыре в ряд ─── */
+  function lineAt(b, w, h, c, need) {
+    var x0 = c % w, y0 = (c / w) | 0, v = b[c], D = [[1, 0], [0, 1], [1, 1], [1, -1]];
+    for (var d = 0; d < 4; d++) {
+      var cells = [c];
+      for (var s = -1; s <= 1; s += 2) for (var k = 1; k < w + h; k++) { var x = x0 + D[d][0] * k * s, y = y0 + D[d][1] * k * s; if (x < 0 || y < 0 || x >= w || y >= h || b[y * w + x] !== v) break; cells.push(y * w + x); }
+      if (cells.length >= need) return cells;
+    }
+    return null;
+  }
+  function rowGame(w, h, need, gravity) {
+    return {
+      w: w, h: h,
+      init: function () { return { b: new Array(w * h).fill(0), line: [], last: -1 }; },
+      step: function (st, s, d) {
+        if (st.turn !== s) return false;
+        var c = d && d.c; if (!isCell(c, gravity ? w : w * h)) return false;
+        if (gravity) { var y = h - 1; while (y >= 0 && st.b[y * w + c]) y--; if (y < 0) return false; c = y * w + c; }
+        if (st.b[c]) return false;
+        st.b[c] = s + 1; st.last = c;
+        var l = lineAt(st.b, w, h, c, need);
+        if (l) { st.line = l; st.over = { w: s }; } else if (st.b.every(Boolean)) st.over = { w: -1 }; else st.turn = 1 - s;
+        return true;
+      }
+    };
+  }
+
+  /* ─── русские шашки ─── */
+  function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+  function caps(b, from, dead) {
+    var p = b[from], r = from >> 3, c = from & 7, out = [];
+    N8.forEach(function (d) {
+      var y = r + d[0], x = c + d[1];
+      if (p.k) while (inB(y, x) && !b[y * 8 + x]) { y += d[0]; x += d[1]; }
+      if (!inB(y, x)) return;
+      var mid = y * 8 + x, v = b[mid]; if (!v || v.s === p.s || dead.indexOf(mid) >= 0) return;
+      var lands = []; y += d[0]; x += d[1];
+      while (inB(y, x) && !b[y * 8 + x]) { lands.push({ to: y * 8 + x, cap: mid }); if (!p.k) break; y += d[0]; x += d[1]; }
+      /* дамка обязана встать туда, откуда можно бить дальше, если такое поле есть */
+      if (p.k && lands.length > 1) {
+        var more = lands.filter(function (m) { var nb = b.slice(); nb[from] = 0; nb[m.to] = p; return caps(nb, m.to, dead.concat([mid])).length; });
+        if (more.length) lands = more;
+      }
+      out = out.concat(lands);
+    });
+    return out;
+  }
+  function quietMoves(b, from) {
+    var p = b[from], r = from >> 3, c = from & 7, out = [], fwd = p.s === 0 ? -1 : 1;
+    N8.forEach(function (d) {
+      if (!p.k && d[0] !== fwd) return;
+      var y = r + d[0], x = c + d[1];
+      while (inB(y, x) && !b[y * 8 + x]) { out.push({ to: y * 8 + x }); if (!p.k) break; y += d[0]; x += d[1]; }
+    });
+    return out;
+  }
+  function mustCap(st, s) { return st.b.some(function (p, i) { return p && p.s === s && caps(st.b, i, []).length; }); }
+  function movesFor(st, from) {
+    var p = st.b[from]; if (st.over || !p || p.s !== st.turn) return [];
+    if (st.chain != null) return from === st.chain ? caps(st.b, from, st.dead) : [];
+    return mustCap(st, st.turn) ? caps(st.b, from, []) : quietMoves(st.b, from);
+  }
+  var CHECK = {
+    init: function () {
+      var b = new Array(64).fill(0);
+      for (var i = 0; i < 64; i++) if (((i >> 3) + (i & 7)) % 2) { if (i < 24) b[i] = { s: 1, k: false }; else if (i >= 40) b[i] = { s: 0, k: false }; }
+      return { b: b, chain: null, dead: [], quiet: 0, last: [] };
+    },
+    step: function (st, s, d) {
+      if (st.turn !== s || !d || !isCell(d.f, 64) || !isCell(d.t, 64)) return false;
+      var mv = movesFor(st, d.f).filter(function (m) { return m.to === d.t; })[0]; if (!mv) return false;
+      var p = st.b[d.f], wasKing = p.k;
+      p = { s: p.s, k: p.k }; st.b[d.f] = 0; st.b[d.t] = p;
+      if ((d.t >> 3) === (p.s === 0 ? 0 : 7)) p.k = true;
+      st.last = st.chain != null ? st.last.concat([d.t]) : [d.f, d.t];
+      if (mv.cap != null) {
+        st.dead.push(mv.cap); st.quiet = 0;
+        if (caps(st.b, d.t, st.dead).length) { st.chain = d.t; return true; }
+        st.dead.forEach(function (i) { st.b[i] = 0; }); st.dead = []; st.chain = null;
+      } else st.quiet = wasKing ? st.quiet + 1 : 0;
+      st.turn = 1 - s;
+      var can = st.b.some(function (q, i) { return q && q.s === st.turn && movesFor(st, i).length; });
+      if (!can) st.over = { w: s }; else if (st.quiet >= 30) st.over = { w: -1 };
+      return true;
+    }
+  };
+
+  /* ─── морской бой ─── */
+  function around(c) { var x = c % 10, y = (c / 10) | 0, out = []; for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) { var a = x + dx, b = y + dy; if (a >= 0 && a < 10 && b >= 0 && b < 10) out.push(b * 10 + a); } return out; }
+  function makeFleet() {
+    for (;;) {
+      var g = new Array(100).fill(0), ships = [];
+      FLEET.every(function (len) {
+        for (var t = 0; t < 300; t++) {
+          var hor = Math.random() < .5, x = rnd(hor ? 11 - len : 10), y = rnd(hor ? 10 : 11 - len), cells = [];
+          for (var i = 0; i < len; i++) cells.push((y + (hor ? 0 : i)) * 10 + x + (hor ? i : 0));
+          if (cells.every(function (c) { return around(c).every(function (n) { return !g[n]; }); })) { cells.forEach(function (c) { g[c] = 1; }); ships.push(cells); return true; }
+        }
+        return false;
+      });
+      if (ships.length === FLEET.length) return ships;
+    }
+  }
+  function cleanShips(a) { return Array.isArray(a) && a.length <= 10 ? a.filter(function (s) { return Array.isArray(s) && s.length <= 4 && s.every(function (c) { return isCell(c, 100); }); }) : []; }
+  var SEA = {
+    init: function () { return { ready: [false, false], shots: [{}, {}], pending: null, fleets: [null, null] }; },
+    step: function (st, s, d, first) {
+      if (!d) return false;
+      if (d.ready) { if (st.ready[s]) return false; st.ready[s] = true; if (st.ready[0] && st.ready[1]) st.turn = first; return true; }
+      if (d.reveal) { if (!st.over) return false; st.fleets[s] = cleanShips(d.reveal); return true; }
+      if (st.over || !st.ready[0] || !st.ready[1]) return false;
+      if (d.shot != null) { if (st.turn !== s || st.pending || !isCell(d.shot, 100) || st.shots[s][d.shot]) return false; st.shots[s][d.shot] = 'wait'; st.pending = { by: s, c: d.shot }; return true; }
+      if (d.res != null) {
+        var pe = st.pending; if (!pe || s !== 1 - pe.by || d.res !== pe.c) return false;
+        var mine = st.shots[pe.by]; mine[pe.c] = d.hit ? 'hit' : 'miss';
+        if (d.hit && Array.isArray(d.sunk)) d.sunk.slice(0, 4).forEach(function (c) { if (!isCell(c, 100)) return; mine[c] = 'sunk'; around(c).forEach(function (n) { if (!mine[n]) mine[n] = 'miss'; }); });
+        if (!d.hit) st.turn = 1 - pe.by;
+        st.pending = null;
+        if (d.lost) { st.over = { w: pe.by }; st.fleets[s] = cleanShips(d.fleet); }
+        return true;
+      }
+      return false;
+    }
+  };
+
+  var DUO = {
+    check: Object.assign({ name: 'Шашки', icon: '⚫', about: 'русские: бить обязательно' }, CHECK),
+    sea: Object.assign({ name: 'Морской бой', icon: '🚢', about: 'корабли расставятся сами', netOnly: true }, SEA),
+    four: Object.assign({ name: 'Четыре в ряд', icon: '🔴', about: 'бросайте фишки в столбцы' }, rowGame(7, 6, 4, true)),
+    five: Object.assign({ name: 'Пять в ряд', icon: '✳️', about: 'поле 10×10' }, rowGame(10, 10, 5, false)),
+    ttt3: Object.assign({ name: 'Крестики-нолики', icon: '❌', about: 'классика 3×3' }, rowGame(3, 3, 3, false))
+  };
+
+  /* ─── партия ─── */
+  var M = jget('wh_duo', null);
+  if (M && (!DUO[M.g] || !Array.isArray(M.log))) M = null;
+  function saveM() { jset('wh_duo', M); }
+  function first() { return M.r % 2; }
+  function replay() {
+    var def = DUO[M.g], st = def.init(); st.turn = first(); st.over = null; if (M.g === 'sea') st.turn = -1;
+    M.log.forEach(function (e) { if (e && (e.s === 0 || e.s === 1)) def.step(st, e.s, e.d, first()); });
+    return st;
+  }
+  function pname() { return M && !M.local ? (M.pname || 'Друг') : 'Соперник'; }
+  function live() { return M && !M.local && p2pOk() && rtc.v >= 2 && rtc.pid === M.pid; }
+  function gm(o) { if (!M || M.local) return false; o.t = 'gm'; o.mid = M.mid; o.g = M.g; o.r = M.r; return p2pRaw(o); }
+  function newMatch(g, mid, side, local) {
+    M = { g: g, mid: mid, side: side, r: 0, log: [], ships: null, score: [0, 0], counted: -1, local: !!local, pid: local ? '' : rtc.pid, pname: local ? '' : (rtc.peer || 'Друг'), waiting: false, seen: -1 };
+    saveM();
+  }
+  /* добавить свой ход: проверяем, записываем, отправляем */
+  function mine(side, d) {
+    var st = replay(); if (!DUO[M.g].step(st, side, d, first())) return false;
+    var n = M.log.length; M.log.push({ s: side, d: d }); saveM(); gm({ k: 'mv', n: n, s: side, d: d }); settle(); return true;
+  }
+  /* то, что делается без участия игрока: ответ на выстрел, подсчёт очков */
+  function settle() {
+    if (!M) return;
+    var st = replay(), me = M.side;
+    if (M.g === 'sea' && M.ships && !M.local) {
+      var pe = st.pending;
+      if (pe && pe.by !== me) {
+        var shot = st.shots[pe.by], ship = M.ships.filter(function (s) { return s.indexOf(pe.c) >= 0; })[0], done = function (c) { return c === pe.c || shot[c] === 'hit' || shot[c] === 'sunk'; };
+        var sunk = ship && ship.every(done) ? ship : null, lost = !!ship && M.ships.every(function (s) { return s.every(done); });
+        var d = { res: pe.c, hit: ship ? 1 : 0, sunk: sunk, lost: lost ? 1 : 0 }; if (lost) d.fleet = M.ships;
+        vib(ship ? [30, 30, 30] : 10); return void mine(me, d);
+      }
+      if (st.over && st.over.w === me && !st.fleets[me]) return void mine(me, { reveal: M.ships });
+    }
+    if (st.over && M.counted !== M.r) { M.counted = M.r; if (st.over.w >= 0) M.score[st.over.w]++; saveM(); }
+  }
+  function myTurn(st) {
+    if (!M || st.over || M.waiting) return false;
+    if (M.g === 'sea') return !st.ready[M.side] || (st.ready[1 - M.side] && st.turn === M.side && !st.pending);
+    return M.local || st.turn === M.side;
+  }
+  function nextRound(r) { M.r = r; M.log = []; M.ships = null; M.seen = -1; saveM(); repaint(); updateUI(); }
+  function again() {
+    if (!M.local && !live()) { toast('Нет связи с другом'); return; }
+    var r = M.r + 1; M.r = r; gm({ k: 'again' }); nextRound(r);
+  }
+  function quit() { if (M) gm({ k: 'bye' }); M = null; saveM(); updateUI(); if (viewing()) gMenu(); }
+  function invite(g) {
+    if (!p2pOk()) { toast('Сначала подключитесь к другу'); pendingInvite = g; closeGames(); p2pSheet(); return; }
+    if (rtc.v < 2) { toast('У друга старая версия приложения'); return; }
+    if (M && !M.local) gm({ k: 'bye' });
+    newMatch(g, uid(), 0, false); M.waiting = true; saveM(); gm({ k: 'inv' }); closeSheet(); open(); updateUI();
+  }
+  var pendingInvite = null;
+  function local(g) { if (M && !M.local) gm({ k: 'bye' }); newMatch(g, uid(), 0, true); closeSheet(); open(); updateUI(); }
+
+  /* ─── экран партии ─── */
+  function viewing() { return gameOpen && G && G.duo; }
+  function repaint() { if (viewing()) gStart(view); }
+  function open() { if (!M) return; if (!gameOpen) openGames(); gStart(view); }
+  var view = { id: 'duo', get name() { return M ? DUO[M.g].name : 'Игра'; }, run: function (g) { g.duo = true; if (!M) { g.info('Партия закончена'); g.button('К списку игр', gMenu, 'main'); return; } draw(g); } };
+
+  function statusText(st) {
+    var me = M.side;
+    if (M.waiting) return 'Ждём, пока ' + pname() + ' примет приглашение…';
+    if (!M.local && !live()) return 'Связь прервалась — партия подождёт';
+    if (st.over) return st.over.w < 0 ? 'Ничья' : M.local ? 'Победили ' + (st.over.w ? 'белые' : 'цветные') : st.over.w === me ? 'Вы победили!' : pname() + ' побеждает';
+    if (M.g === 'sea') {
+      if (!st.ready[me]) return 'Расставьте корабли';
+      if (!st.ready[1 - me]) return pname() + ' расставляет корабли…';
+      return st.turn === me ? 'Ваш выстрел' : 'Стреляет ' + pname();
+    }
+    var cont = M.g === 'check' && st.chain != null ? ' — бейте дальше' : M.g === 'check' && mustCap(st, st.turn) ? ' — нужно бить' : '';
+    if (M.local) return 'Ходят ' + (st.turn ? 'белые' : 'цветные') + cont;
+    return (st.turn === me ? 'Ваш ход' : 'Ходит ' + pname()) + cont;
+  }
+  function draw(g) {
+    var def = DUO[M.g], st = replay(), me = M.side, can = myTurn(st) && (M.local || live()), turnSide = M.local ? st.turn : me;
+    var score = M.local ? 'цветные ' + M.score[0] + ' : ' + M.score[1] + ' белые' : 'вы ' + M.score[me] + ' : ' + M.score[1 - me] + ' ' + pname();
+    g.info(statusText(st) + ' · ' + score);
+    function tap(d) { if (can && mine(turnSide, d)) { vib(8); repaint(); updateUI(); } }
+    if (M.g === 'sea') drawSea(g, st, can);
+    else if (M.g === 'check') drawCheck(g, st, can, tap);
+    else {
+      var four = M.g === 'four', board = g.board('g-duo g-' + M.g, def.w, def.h);
+      st.b.forEach(function (v, i) {
+        var b = el('button', (v ? 'p' + (v - 1) : '') + (st.line.indexOf(i) >= 0 ? ' win' : '') + (i === st.last ? ' last' : '')); b.setAttribute('data-c', i);
+        if (!four && v) b.textContent = v === 1 ? '✕' : '◯';
+        if (four) b.appendChild(el('i'));
+        b.onclick = function () { tap({ c: four ? i % def.w : i }); }; board.appendChild(b);
+      });
+      g.fit(board, def.w / def.h, M.g === 'five' ? 480 : 420, function (w) { board.style.gap = M.g === 'five' ? '3px' : '6px'; board.style.fontSize = Math.floor(w / def.w * .55) + 'px'; });
+    }
+    if (M.waiting) g.button('Отменить приглашение', quit);
+    else {
+      if (st.over) g.button('🔁 Ещё раз', again, 'main');
+      if (!M.local) g.button('💬 Чат' + (unread ? ' (' + unread + ')' : ''), function () { closeGames(); setMode('p2p'); unread = 0; updateUI(); renderChat(); p2pRead(); });
+      g.button('Выйти из партии', quit);
+    }
+    if (!M.local && !M.waiting) {
+      var em = el('div', 'duo-em');
+      ['👍', '😂', '😮', '😢', '🔥'].forEach(function (e) { var b = el('button', '', e); b.onclick = function () { if (live()) { gm({ k: 'em', e: e }); float(e); } }; em.appendChild(b); });
+      g.ctrl.appendChild(em);
+    }
+    if (st.over && M.seen !== M.r) g.msg(st.over.w < 0 ? 'Ничья' : M.local ? 'Победили ' + (st.over.w ? 'белые' : 'цветные') : st.over.w === me ? 'Победа! 🎉' : 'Вы проиграли', '', [['Ещё раз', again], ['Посмотреть поле', function () { M.seen = M.r; saveM(); }]]);
+  }
+  var sel = null, selKey = '';
+  function drawCheck(g, st, can, tap) {
+    var key = M.mid + ':' + M.r + ':' + M.log.length; if (key !== selKey) { selKey = key; sel = null; }
+    if (st.chain != null && can) sel = st.chain;
+    var flip = !M.local && M.side === 1, board = g.board('g-duo g-check', 8, 8), cells = [];
+    for (var v = 0; v < 64; v++) (function (i) {
+      var p = st.b[i], dark = ((i >> 3) + (i & 7)) % 2, b = el('button', dark ? 'd' : 'l'); b.setAttribute('data-c', i); cells[i] = b;
+      if (p) b.appendChild(el('i', 'pc s' + p.s + (p.k ? ' king' : '') + (st.dead.indexOf(i) >= 0 ? ' dead' : ''), p.k ? '♛' : ''));
+      if (st.last.indexOf(i) >= 0) b.classList.add('last');
+      b.onclick = function () {
+        if (!can) return;
+        if (sel != null && movesFor(st, sel).some(function (m) { return m.to === i; })) { var f = sel; sel = null; tap({ f: f, t: i }); return; }
+        if (p && p.s === st.turn && st.chain == null) {
+          if (!movesFor(st, i).length) { toast(mustCap(st, st.turn) ? 'Сейчас нужно бить другой шашкой' : 'Этой шашке некуда ходить'); return; }
+          sel = i; mark();
+        }
+      };
+      board.appendChild(b);
+    })(flip ? 63 - v : v);
+    function mark() {
+      cells.forEach(function (c) { c.classList.remove('sel', 'to'); });
+      if (sel == null) return;
+      cells[sel].classList.add('sel'); movesFor(st, sel).forEach(function (m) { cells[m.to].classList.add('to'); });
+    }
+    mark();
+    g.fit(board, 1, 460, function (w) { board.style.gap = '0'; board.style.fontSize = Math.floor(w / 18) + 'px'; });
+  }
+  function seaGrid(cls, paint, onTap) {
+    var d = el('div', 'sea ' + cls);
+    for (var i = 0; i < 100; i++) (function (i) { var b = el('button', paint(i)); b.setAttribute('data-c', i); if (onTap) b.onclick = function () { onTap(i); }; else b.tabIndex = -1; d.appendChild(b); })(i);
+    return d;
+  }
+  function drawSea(g, st, can) {
+    var me = M.side, wrap = el('div', 'sea-wrap'), placing = !st.ready[me];
+    if (!M.ships && placing) { M.ships = makeFleet(); saveM(); }
+    var ship = {}; (M.ships || []).forEach(function (s) { s.forEach(function (c) { ship[c] = 1; }); });
+    var foe = st.shots[1 - me], own = function (i) { return (ship[i] ? 'ship ' : '') + (foe[i] || ''); };
+    g.area.appendChild(wrap);
+    if (placing) {
+      wrap.appendChild(seaGrid('big', own));
+      if (!M.waiting) {
+        g.button('🔀 Заново', function () { M.ships = makeFleet(); saveM(); repaint(); });
+        g.button('✅ Готов', function () { if (!live()) { toast('Нет связи с другом'); return; } if (mine(me, { ready: 1 })) { repaint(); updateUI(); } }, 'main');
+      }
+    } else {
+      var shots = st.shots[me], their = {}; (st.fleets[1 - me] || []).forEach(function (s) { s.forEach(function (c) { their[c] = 1; }); });
+      wrap.appendChild(el('div', 'sea-t', 'Поле соперника'));
+      wrap.appendChild(seaGrid('big' + (can ? ' aim' : ''), function (i) { return (their[i] && !shots[i] ? 'ship ghost ' : '') + (shots[i] || ''); }, function (i) { if (can && st.ready[1 - me] && !shots[i] && mine(me, { shot: i })) { vib(8); repaint(); } }));
+      wrap.appendChild(el('div', 'sea-t', 'Ваши корабли'));
+      wrap.appendChild(seaGrid('small', own));
+    }
+    g.fit(wrap, placing ? 1 : .62, placing ? 420 : 400, function (w, h) { wrap.style.height = h + 'px'; });
+  }
+  function float(e) { var f = el('div', 'duo-float', esc(e)); app.appendChild(f); setTimeout(function () { f.remove(); }, 1600); }
+
+  /* ─── сообщения от друга ─── */
+  function note(text) { if (viewing()) repaint(); else toast(text); updateUI(); }
+  function accept(j) {
+    newMatch(j.g, String(j.mid), 1, false); gm({ k: 'ok' }); closeSheet(); closeDrawer(); open(); updateUI();
+  }
+  p2pHooks.gm = function (j) {
+    var g = j.g, mid = typeof j.mid === 'string' ? j.mid.slice(0, 24) : '', r = +j.r || 0, name = rtc.peer || 'Друг';
+    if (!DUO.hasOwnProperty(g) || !mid) return;
+    var same = M && !M.local && M.mid === mid && M.g === g;
+    if (j.k === 'inv') {
+      if (same) { gm({ k: 'ok' }); return; }
+      /* позвали друг друга одновременно: берём приглашение с меньшим номером */
+      if (M && M.waiting && M.g === g) { if (mid < M.mid) accept(j); return; }
+      vib([30, 40, 30]);
+      openSheet('Приглашение в игру', function (b) {
+        b.appendChild(el('div', 'banner ok', '<span>' + DUO[g].icon + ' ' + esc(name) + ' зовёт играть: <b>' + esc(DUO[g].name) + '</b></span>'));
+        var row = el('div', 'row'), y = el('button', 'btn main', 'Играть'), n = el('button', 'btn', 'Не сейчас');
+        y.onclick = function () { if (!p2pOk()) { closeSheet(); toast('Связь прервалась'); return; } accept(j); };
+        n.onclick = function () { closeSheet(); p2pRaw({ t: 'gm', k: 'no', g: g, mid: mid, r: 0 }); };
+        row.appendChild(y); row.appendChild(n); b.appendChild(row);
+      });
+      scrim.classList.add('duo-top');
+      return;
+    }
+    if (j.k === 'sync') {
+      var log = Array.isArray(j.log) ? j.log.slice(0, 600) : [];
+      if (!same) {
+        /* партии у нас нет (перезагрузили страницу) — восстанавливаем доску; для морского боя корабли пропали */
+        if (M && M.g === g && !M.local) return;
+        if (g === 'sea') { p2pRaw({ t: 'gm', k: 'bye', g: g, mid: mid, r: r }); return; }
+        newMatch(g, mid, j.side === 0 ? 1 : 0, false); M.r = r; M.log = log; saveM(); note('Партия восстановлена'); return;
+      }
+      M.waiting = false;
+      if (r > M.r || (r === M.r && log.length > M.log.length)) { M.r = r; M.log = log; saveM(); settle(); note('Партия обновлена'); }
+      else if (r < M.r || log.length < M.log.length) { gm({ k: 'sync', side: M.side, log: M.log }); saveM(); }
+      else { saveM(); settle(); note('Партия на месте'); }
+      return;
+    }
+    if (!same) return;
+    if (j.k === 'ok') { if (M.waiting) { M.waiting = false; saveM(); if (!viewing()) open(); else repaint(); updateUI(); toast(name + ' в игре'); } }
+    else if (j.k === 'no') { M = null; saveM(); note(name + ' не может сейчас играть'); }
+    else if (j.k === 'bye') { M = null; saveM(); toast(name + ' вышел из партии'); if (viewing()) gMenu(); updateUI(); }
+    else if (j.k === 'em') { float(String(j.e || '').slice(0, 2)); }
+    else if (j.k === 'again') { if (r === M.r + 1) { nextRound(r); note('Новый раунд'); } }
+    else if (j.k === 'mv') {
+      var s = j.s, d = j.d; if (r !== M.r || s !== 1 - M.side || !d || typeof d !== 'object') return;
+      /* расстановка и открытие кораблей могут идти одновременно с обеих сторон */
+      if (j.n !== M.log.length && !d.ready && !d.reveal) { if (j.n > M.log.length) gm({ k: 'sync', side: M.side, log: M.log }); return; }
+      var st = replay(); if (!DUO[g].step(st, s, d, first())) return;
+      M.log.push({ s: s, d: d }); saveM(); settle(); var now = replay();
+      if (!viewing()) { if (now.over) toast(DUO[g].name + ': партия окончена'); else if (myTurn(now)) { toast(name + ' сделал ход — теперь вы'); vib([20, 40, 20]); } } else { repaint(); vib(10); }
+      updateUI();
+    }
+  };
+  p2pHooks.duoReady = function () {
+    if (M && !M.local && M.pid === rtc.pid && rtc.v >= 2) { if (M.waiting) gm({ k: 'inv' }); else gm({ k: 'sync', side: M.side, log: M.log }); repaint(); }
+    if (pendingInvite) { var g = pendingInvite; pendingInvite = null; if (rtc.v >= 2) invite(g); }
+  };
+  var baseDown = p2pDown;
+  p2pDown = function (msg) { baseDown(msg); repaint(); };
+
+  p2pHooks.duoLabel = function () {
+    if (!M || M.local) return '';
+    var st = replay(); return DUO[M.g].name + (M.waiting ? ' · ждём' : st.over ? ' · итог' : myTurn(st) ? ' · ваш ход' : '');
+  };
+  p2pHooks.duoBack = open;
+
+  /* ─── выбор игры ─── */
+  function rows(box) {
+    Object.keys(DUO).forEach(function (g) {
+      var d = DUO[g], row = el('div', 'duo-row', '<i>' + d.icon + '</i><div><b>' + esc(d.name) + '</b><span>' + esc(d.about) + '</span></div>');
+      var a = el('button', 'btn main', 'С другом'); a.setAttribute('data-duo', g); a.onclick = function () { invite(g); }; row.appendChild(a);
+      if (!d.netOnly) { var b = el('button', 'btn', 'Рядом'); b.setAttribute('data-duolocal', g); b.title = 'Вдвоём на одном телефоне'; b.onclick = function () { local(g); }; row.appendChild(b); }
+      box.appendChild(row);
+    });
+  }
+  p2pHooks.duoSheet = function () {
+    openSheet('Игры вдвоём', function (b) {
+      if (M) { var back = el('button', 'btn main', '▶ Вернуться: ' + esc(DUO[M.g].name)); back.style.cssText = 'width:100%;margin-bottom:10px'; back.onclick = function () { closeSheet(); open(); }; b.appendChild(back); }
+      b.appendChild(el('p', 'note', '«С другом» — по сети, каждый на своём телефоне. «Рядом» — вдвоём на этом.'));
+      rows(b);
+    });
+  };
+  var baseMenu = gMenu;
+  gMenu = function () {
+    baseMenu();
+    var m = gameEl.querySelector('.g-menu'); if (!m) return;
+    var c = el('button', 'g-card g-duocard', '<i>👥</i>Игры вдвоём<span>' + (M ? 'есть партия' : 'с другом или рядом') + '</span>');
+    c.onclick = function () { closeGames(); p2pHooks.duoSheet(); }; m.insertBefore(c, m.firstChild);
+  };
+  var baseSheetFn = openSheet;
+  openSheet = function (t, b) { scrim.classList.remove('duo-top'); return baseSheetFn.apply(this, arguments); };
+  var baseClose = closeGames;
+  closeGames = function () { baseClose(); updateUI(); p2pRead(); };
+
+  var css = el('style');
+  css.textContent =
+    '.scrim.duo-top{z-index:45}' +
+    '.duo-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.duo-row>i{font-style:normal;font-size:24px;width:30px;text-align:center}.duo-row>div{flex:1;min-width:0;display:flex;flex-direction:column}.duo-row span{font-size:11px;color:var(--dim)}.duo-row .btn{flex:0 0 auto;padding:9px 12px}' +
+    '.g-duo button{display:flex;align-items:center;justify-content:center}.g-duo button.p0{color:var(--ac)}.g-duo button.p1{color:#fff}.g-duo button.win{background:rgba(var(--acrgb),.35);border-color:var(--ac)}' +
+    '.g-five button{border-radius:5px}.g-five button.last,.g-ttt3 button.last{border-color:var(--ac2)}' +
+    '.g-four button{background:var(--p1);border-radius:50%;padding:11%}.g-four button i{display:block;width:100%;height:100%;border-radius:50%;background:rgba(255,255,255,.05)}.g-four button.p0 i{background:var(--ac)}.g-four button.p1 i{background:#fff}.g-four button.win{box-shadow:0 0 0 3px var(--ac2)}.g-four button.last{border-color:var(--ac2)}' +
+    '.g-check{border:2px solid var(--line2);gap:0}.g-check button{border:0;border-radius:0;position:relative}.g-check button.l{background:#8d8b86}.g-check button.d{background:#26262b}.g-check button.last{background:#3a3430}.g-check button.sel{box-shadow:inset 0 0 0 3px var(--ac2)}.g-check button.to::after{content:"";position:absolute;width:28%;height:28%;border-radius:50%;background:var(--ac2);opacity:.75}' +
+    '.g-check .pc{display:flex;align-items:center;justify-content:center;width:76%;height:76%;border-radius:50%;font-style:normal;font-size:inherit;line-height:1;box-shadow:0 3px 0 rgba(0,0,0,.45),inset 0 0 0 3px rgba(0,0,0,.18)}.g-check .pc.s0{background:var(--ac);color:#111}.g-check .pc.s1{background:#f1f1f1;color:#111}.g-check .pc.dead{opacity:.3}' +
+    '.sea-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}.sea{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);gap:2px;width:100%;aspect-ratio:1;flex-shrink:0}.sea.small{width:52%}.sea-t{font:600 11px var(--mono);color:var(--dim);text-transform:uppercase;letter-spacing:.1em}' +
+    '.sea button{border:1px solid var(--line);background:var(--p2);border-radius:3px;padding:0;min-width:0;min-height:0;position:relative}.sea.aim button{border-color:rgba(var(--acrgb),.45)}.sea button.ship{background:#7d7f8a}.sea button.ghost{background:#4a4b55}.sea button.hit{background:#c2452f}.sea button.sunk{background:#7a1d1d;border-color:#ff6b55}.sea button.wait{background:var(--ac)}.sea button.miss::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:var(--mid)}.sea button.hit::before,.sea button.sunk::before{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}' +
+    '.duo-em{display:flex;gap:6px;justify-content:center;width:100%}.duo-em button{background:var(--p2);border:1px solid var(--line2);border-radius:999px;font-size:18px;padding:5px 11px}' +
+    '.duo-float{position:absolute;left:50%;top:38%;z-index:47;font-size:74px;pointer-events:none;animation:duoup 1.6s ease-out forwards}@keyframes duoup{0%{transform:translate(-50%,20px) scale(.4);opacity:0}20%{transform:translate(-50%,0) scale(1.15);opacity:1}100%{transform:translate(-50%,-90px) scale(1);opacity:0}}';
+  document.head.appendChild(css);
+  setTimeout(updateUI, 0);
+})();
+/* ═════════ конец ADDON 19 ═════════ */
+/* ═════════ круглые кнопки «Очистить» и «Усилие» + меню усилия ═════════ */
+(function () {
+  var css = el('style'), R = '.app .round.round.round';
+  css.textContent =
+    R + '{flex:0 0 44px;width:44px;height:44px;min-width:44px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;gap:0;border-width:1.5px!important;border-style:solid!important;background:transparent!important;box-shadow:none}' +
+    '.app .sub .round.round.round{flex-basis:38px;width:38px;height:38px;min-width:38px}' +
+    R + '.rclr{border-color:#ff4d4d!important;color:#ff7b7b!important}.app .round.round.round.rclr svg{color:#ff7b7b!important}' +
+    R + '.reff{border-color:#3d8bff!important;color:#6aa8ff!important}.app .round.round.round.reff svg{color:#6aa8ff!important}' +
+    R + '.rclr:active{background:rgba(255,77,77,.22)!important}' +
+    R + '.reff:active,' + R + '.reff.on{background:rgba(61,139,255,.2)!important}' +
+    '.app .tools{align-items:center}' +
+    '.app .round.round.round svg{width:22px;height:22px}.app .sub .round.round.round svg{width:19px;height:19px}' +
+    '.app.app:not(.ui-cmd) #micBtn svg{width:24px;height:24px}' +
+    '.app.app:not(.ui-cmd) #sendBtn,.app.app:not(.ui-cmd) #plusBtn{flex:0 0 46px;width:46px;height:46px;min-width:46px;border-radius:calc(23px*var(--rk,1))}' +
+    '.app.app:not(.ui-cmd) #sendBtn svg,.app.app:not(.ui-cmd) #plusBtn svg{width:23px;height:23px}' +
+    '.app.app:not(.ui-cmd) .dock .tool:not(.round),.app.app .fbar button:not(.round){min-height:42px;padding:9px 15px;font-size:13.5px}' +
+    '.app.app:not(.ui-cmd) #micBtn{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;padding:0;border:0;border-radius:14px;background:transparent;box-shadow:none;color:var(--fg);cursor:pointer}' +
+    '.app.app:not(.ui-cmd) #micBtn:active{background:rgba(255,255,255,.1)}.app.app:not(.ui-cmd) #micBtn.on{color:#ff6b5a;background:rgba(255,90,90,.16);animation:pulse 1s infinite}' +
+    '.effback{position:absolute;inset:0;z-index:33}' +
+    '.effpop{position:absolute;width:min(270px,calc(100% - 16px));background:#26262a;border:1px solid var(--line2);border-radius:20px;padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;box-shadow:0 18px 48px rgba(0,0,0,.65);animation:effin .14s ease-out}' +
+    '@keyframes effin{from{opacity:0;transform:translateY(6px)}}' +
+    '.efft{font-size:15px;font-weight:700;color:#8ec3ff}.effpop.auto .efft{color:var(--fg)}' +
+    '.effm{max-width:100%;display:flex;gap:4px;background:none;border:0;color:var(--mid);font:inherit;font-size:13px;padding:2px 8px 10px;cursor:pointer}.effm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.effr{position:absolute;right:8px;top:8px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:none;border:0;border-radius:50%;color:var(--mid);padding:0;cursor:pointer}.effr:disabled{opacity:.3}' +
+    '.effs{position:relative;width:100%;height:30px;border-radius:999px;background:#3a3a3f;overflow:hidden}' +
+    '.efff{position:absolute;left:0;top:0;bottom:0;width:calc(30px + var(--p) * (100% - 30px));background:#0a84ff;border-radius:999px;transition:width .16s}' +
+    '.effs u{position:absolute;top:13px;left:calc(13px + var(--p) * (100% - 30px));width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.4);text-decoration:none}' +
+    '.effk{position:absolute;top:2px;left:calc(2px + var(--p) * (100% - 30px));width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.4);transition:left .16s}' +
+    '.effpop.auto .efff{opacity:0}.effpop.auto .effk{background:#9a9aa2}' +
+    '.effpop.low .efff{background:#4b5566}.effpop.low .effk::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#4cc3ff;box-shadow:0 0 6px rgba(76,195,255,.8)}' +
+    '.effpop.med .efff{background:linear-gradient(90deg,#6cc6ff 0,#2e86ff 50%,#1b55d9 100%)}' +
+    '.effx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}.effpop.max .effx,.effpop.med .effx{opacity:1}' +
+    '.effpop.max .efff{background:linear-gradient(90deg,#9be8ff 0,#3aa0ff 24%,#1748c9 55%,#0a1a6b 100%)}.effpop.max .effs{box-shadow:0 0 16px rgba(58,160,255,.55)}.effpop.max .effs u{display:none}' +
+    '.effs input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;z-index:2;cursor:pointer;-webkit-appearance:none;appearance:none;touch-action:none}' +
+    '.effs input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px}.effs input::-moz-range-thumb{width:30px;height:30px;border:0}' +
+    '.effs:focus-within{outline:2px solid #8ec3ff;outline-offset:2px}.effs:has(input:focus:not(:focus-visible)){outline:0}';
+  document.head.appendChild(css);
+  ICONS.reset = '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5"/>';
+  if (cfg.effort === 'xhigh') { cfg.effort = 'high'; saveCfg(); }
+  updateUI();
+})();
 document.addEventListener('visibilitychange', function () { if (document.hidden) { saveNow(); saveP2P(); } });
 window.addEventListener('pagehide', function () { saveNow(); saveP2P(); });
 $('importIn').accept = 'application/json,.json';
