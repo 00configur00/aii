@@ -1669,7 +1669,11 @@ function p2pHTML(m, i) {
 }
 /* длинный чат рисуем не целиком, а с конца: последние WIN сообщений, остальное — по кнопке (так отправка не тормозит) */
 var WIN = 60, viewWin = {};
+var nocvT = 0;
+/* на время прыжков по чату считаем все сообщения, чтобы попадать точно */
+function allRows(ms) { tr.classList.add('nocv'); clearTimeout(nocvT); nocvT = setTimeout(function () { tr.classList.remove('nocv'); }, ms); }
 function findInDom(id) {
+  allRows(2500);
   var t = tr.querySelector('[data-id="' + id + '"]');
   if (t) return t;
   var chat = cur(), idx = -1; chat.msgs.forEach(function (m, i) { if (m.id === id) idx = i; });
@@ -1680,6 +1684,7 @@ function findInDom(id) {
   return tr.querySelector('[data-id="' + id + '"]');
 }
 function showOlder(chat) {
+  allRows(600);
   var h0 = tr.scrollHeight, t0 = tr.scrollTop;
   viewWin[chat.id] = (viewWin[chat.id] || WIN) + WIN;
   renderChat(true); tr.scrollTop = t0 + (tr.scrollHeight - h0);
@@ -1704,7 +1709,11 @@ function renderChat(keep) {
       if (term) h += cmdLines(term, chat.msgs[i]);
     }
   } else p2pLog.forEach(function (m, i) { h += p2pHTML(m, i); });
+  /* запоминаем высоты, чтобы после перерисовки прокрутка не прыгала */
+  var tall = {};
+  Array.prototype.forEach.call(tr.children, function (n) { var id = n.getAttribute('data-id'); if (id && n.offsetHeight) tall[id] = n.offsetHeight; });
   stopThink(); tr.innerHTML = h;
+  Array.prototype.forEach.call(tr.children, function (n) { var t = tall[n.getAttribute('data-id')]; if (t) n.style.containIntrinsicSize = 'auto ' + t + 'px'; });
   if (mode === 'ai' && busy && busyId === chat.id) { var lm = chat.msgs[chat.msgs.length - 1]; if (!(lm && lm.pending)) showThink(); if (slow) showSlow(); }
   if (stick) toBottom(); else updToBot();
 }
@@ -1963,7 +1972,12 @@ async function generate(chat) {
     if (res.ok && streaming && res.body && ct.indexOf('json') < 0) {
       var reader = res.body.getReader(), dec = new TextDecoder(), buf = '', full = '', usage = null, am = null, raf = 0, bubEl = null;
       partial = function () { return { am: am, text: full, usage: usage }; };
-      function paint() { raf = 0; if (bubEl && bubEl.isConnected) { var s = nearBottom(); bubEl.innerHTML = renderBody(cleanReply(full) || '…'); if (s) toBottom(); } }
+      var painted = 0, gap = 60;
+      function paint() {
+        var t = performance.now(); if (t - painted < gap) { raf = requestAnimationFrame(paint); return; }
+        raf = 0; if (bubEl && bubEl.isConnected) { var s = nearBottom(); bubEl.innerHTML = renderBody(cleanReply(full) || '…'); if (s) toBottom(); }
+        painted = performance.now(); gap = Math.min(300, Math.max(60, (painted - t) * 6));
+      }
       while (true) {
         var rd = await reader.read();
         if (rd.done) { if (!buf.trim()) break; buf += '\n'; } /* последняя строка могла прийти без перевода строки */
@@ -2079,7 +2093,7 @@ function autoGrow() {
   inp.style.height = Math.min(inp.scrollHeight, 120) + 'px';
   if (syncTypebar) syncTypebar();
 }
-inp.addEventListener('input', function () { autoGrow(); if (mode === 'ai') { cur().draft = inp.value; save(); } });
+inp.addEventListener('input', function () { autoGrow(); if (mode === 'ai') { cur().draft = inp.value; clearTimeout(saveT); saveT = setTimeout(saveNow, 900); } });
 /* ═════════ проверка ключа и моделей ═════════ */
 /* ═════════ диагностика связи ═════════ */
 function ping(url, ms) {
@@ -2669,6 +2683,9 @@ function settingsSheet() {
       w.appendChild(l); w.appendChild(r); b.appendChild(w);
     }
     if (!isCmd()) { var wb = el('button', 'btn', '❄ Зимнее оформление'); wb.style.cssText = 'width:100%;margin-bottom:10px'; wb.setAttribute('data-winter', '1'); wb.onclick = function () { p2pHooks.winter(); }; b.appendChild(wb); }
+    sec('Батарея');
+    var eco = el('button', 'sw' + (cfg.eco ? ' on' : ''), '<i></i>'); eco.setAttribute('data-eco', ''); eco.setAttribute('aria-label', 'Эконом-режим');
+    eco.onclick = function () { runTool('eco'); }; row('Эконом-режим', 'Без фона и снегопада; ИИ помнит 10 сообщений и отвечает не длиннее 2048 токенов', eco);
     sec('Время');
     var tzb = el('div', 'set-col'); tzChips(tzb); b.appendChild(tzb);
     sec('Интерфейс');
@@ -4255,6 +4272,11 @@ function drawRainGlass() {
 }
 FXMORE.eclipse = drawEclipse; FXMORE.rainglass = drawRainGlass;
 var lastFrame = 0, backgroundFrame = 0, tableOpen = false;
+var touched = performance.now();
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (t) { document.addEventListener(t, function () { touched = performance.now(); }, { capture: true, passive: true }); });
+/* пора ли рисовать: такты у всех холстов общие, иначе экран обновляется вдвое чаще, чем нужно.
+   Полминуты без касаний — такт растягивается на треть */
+function due(now, last, ms) { if (now - touched > 30000) ms = ms * 4 / 3; return Math.floor(now / ms) !== Math.floor(last / ms); }
 function syncBackground() {
   if (document.hidden || gameOpen || tableOpen || isCmd() || cfg.fx === 'none') {
     cancelAnimationFrame(backgroundFrame);
@@ -4264,7 +4286,7 @@ function syncBackground() {
 document.addEventListener('visibilitychange', syncBackground);
 function frame(now) {
   backgroundFrame = requestAnimationFrame(frame);
-  if (now - lastFrame < 33 || !W) return;
+  if (!W || !due(now, lastFrame, app.classList.contains('chat') ? 100 : 50)) return;
   var dt = Math.min((now - lastFrame) / 1000, .1); lastFrame = now; var k = Math.min(1, dt * 2.5);
   spin += ((busy ? 4 : 1) - spin) * k; gain += ((busy ? 1.25 : 1) - gain) * k; T += dt * spin;
   if (cfg.fx !== 'matrix') ctx2.clearRect(0, 0, W, H);
@@ -10113,7 +10135,7 @@ $('welcome').addEventListener('click', function (e) {
     } else {
       cfg.ecoPrev = { fx: cfg.fx, ctx: cfg.ctx, maxTok: cfg.maxTok };
       cfg.fx = 'none'; cfg.ctx = 10; if (!cfg.maxTok || cfg.maxTok > 2048) cfg.maxTok = 2048; cfg.eco = true;
-      ctx2.clearRect(0, 0, W, H); toast('Эконом-режим: фон выключен, память 10 сообщений, ответ до 2048 токенов');
+      ctx2.clearRect(0, 0, W, H); toast('Эконом-режим: без фона и снегопада, память 10 сообщений, ответ до 2048 токенов');
     }
     cfgChanged(true); syncBackground();
   }
@@ -12335,7 +12357,7 @@ $('welcome').addEventListener('click', function (e) {
 /* ═════════ ADDON 20: зимнее обновление ═════════ */
 (function () {
   function season() { var m = zDate().getMonth(); return cfg.winter === true || (cfg.winter !== false && (m === 11 || m <= 1)); }
-  function on(key) { return season() && !isCmd() && cfg[key] !== false; }
+  function on(key) { return season() && !isCmd() && cfg[key] !== false && !(cfg.eco && key === 'wsnow'); }
   function isNt() { return app.classList.contains('nt'); }
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12371,19 +12393,21 @@ $('welcome').addEventListener('click', function (e) {
   function tick(now) {
     raf = 0; if (!wanted()) { cv.style.display = 'none'; return; }
     raf = requestAnimationFrame(tick);
-    if (last && now - last < 31) return;
-    var dt = last ? Math.min(.06, (now - last) / 1000) : .03; last = now;
+    if (last && !due(now, last, sparks.length || now < until ? 33 : 50)) return;
+    var dt = last ? Math.min(.1, (now - last) / 1000) : .03; last = now;
     var w = app.clientWidth, h = app.clientHeight; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     cx.clearRect(0, 0, w, h);
     if (on('wsnow') && !still) {
       var chat = app.classList.contains('chat'), n = Math.round(Math.min(120, w * h / 4200) * (chat ? .45 : 1)), sq = isNt();
       while (flakes.length < n) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: .7 + Math.random() * 1.9, v: 14 + Math.random() * 30, p: Math.random() * 6.3 });
       cx.fillStyle = '#fff'; cx.globalAlpha = chat ? .42 : .75;
+      cx.beginPath();
       for (var i = 0; i < n; i++) {
         var f = flakes[i]; f.y += f.v * (.4 + f.r / 2.6) * dt; f.x += Math.sin(now / 1100 + f.p) * 9 * dt;
         if (f.y > h + 3) { f.y = -3; f.x = Math.random() * w; }
-        if (sq) cx.fillRect(f.x | 0, f.y | 0, f.r > 1.6 ? 3 : 2, f.r > 1.6 ? 3 : 2); else { cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill(); }
+        if (sq) cx.fillRect(f.x | 0, f.y | 0, f.r > 1.6 ? 3 : 2, f.r > 1.6 ? 3 : 2); else { cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.3); }
       }
+      cx.fill();
     }
     if (now < until && Math.random() < dt * 3.2) burst(w, h);
     sparks = sparks.filter(function (s) { s.t -= dt * .75; s.vy += 60 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .985; s.vy *= .985; return s.t > 0; });
@@ -12471,7 +12495,7 @@ $('welcome').addEventListener('click', function (e) {
     '.sub .tk.wchip{white-space:nowrap;background:rgba(77,184,255,.14);border-color:rgba(77,184,255,.45);color:#a8dcff;cursor:pointer}' +
     '.garland{position:absolute;left:0;right:0;top:0;height:18px;pointer-events:none;z-index:3}.garland svg{position:absolute;left:0;top:0;width:100%;height:18px}' +
     '.garland i{position:absolute;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 7px 1px var(--c);animation:wblink 1.8s ease-in-out infinite}' +
-    '@keyframes wblink{50%{opacity:.28;box-shadow:none}}' +
+    '@keyframes wblink{50%{opacity:.28}}.app .garland i{will-change:opacity;animation-timing-function:steps(3,end)}' +
     '.inbox{position:relative}.snowcap{position:absolute;left:14px;right:14px;top:-7px;height:11px;pointer-events:none}.snowcap svg{display:block;width:100%;height:100%}' +
     '.wbig{text-align:center;padding:6px 0 12px;display:flex;flex-direction:column;gap:2px}.wbig em{font-style:normal;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.wbig span{font:700 30px/1.2 var(--mono);color:#a8dcff}.wbig small{font-size:14px;color:var(--mid)}' +
     '.ny{position:absolute;left:0;right:0;top:34%;z-index:26;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;animation:nyin .6s ease-out;cursor:pointer}.ny b{font-size:30px;color:#fff;text-shadow:0 0 18px #4cc3ff,0 2px 8px #000}.ny span{font:700 52px/1.1 var(--mono);color:#ffd24a;text-shadow:0 0 22px rgba(255,180,40,.8),0 2px 8px #000}' +
@@ -12590,70 +12614,118 @@ function tzChips(box) {
   paint();
 })();
 /* ═════════ конец ADDON 22 ═════════ */
-/* ═════════ ADDON 23: сугроб, снежки и снеговики на поле ввода (когда функции спрятаны) ═════════ */
+/* ═════════ ADDON 23: сугроб на поле ввода, снежки по всему экрану и снеговики (когда функции спрятаны) ═════════ */
 (function () {
   var dock = $('dock'), cv = el('canvas', 'snowcv'), zone = el('div', 'snowzone'), cx = cv.getContext('2d');
   cv.setAttribute('aria-hidden', 'true'); zone.setAttribute('role', 'img');
   zone.setAttribute('aria-label', 'Сугроб: катайте шары из снега и собирайте снеговиков');
-  dock.appendChild(cv); dock.appendChild(zone);
-  var COL = 4, DEEP = 13, BIG = 16, MANY = 5, EDGE = 14;
-  var pile = [], stacks = [], flakes = [], puffs = [], held = null, W = 0, H = 0, G = 0, minX = 6, raf = 0, last = 0, on = false, tap = { t: 0, s: null }, loaded = false;
+  app.appendChild(cv); dock.appendChild(zone);
+  var COL = 4, DEEP = 13, BIG = 36, MANY = 5, EDGE = 14, FLING = 480, HARD = 620;
+  var pile = [], stacks = [], flakes = [], puffs = [], held = null, AW = 0, AH = 0, L = 0, W = 0, G = 0, ZT = 0, grips = [], splats = [], minX = 6, threw = false, raf = 0, last = 0, on = false, tap = { t: 0, s: null }, loaded = false;
   var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function active() {
     return !!cfg.fnHide && app.classList.contains('winter') && cfg.wsnow !== false && mode === 'ai' && cfg.ui !== 'new' && !isCmd() && !pending.length && !gameOpen && !document.hidden;
   }
+  /* всё считается в координатах приложения: шар можно унести куда угодно */
   function layout() {
-    var box = dock.querySelector('.inbox'), top = dock.querySelector('.fnrow').offsetTop - 6, w = box.offsetWidth, h = box.offsetTop + 4 - top;
-    var eff = toolsEl.querySelector('.reff'), mx = eff && eff.offsetWidth ? eff.offsetLeft + eff.offsetWidth - box.offsetLeft + 6 : 6;
-    if (w !== W || h !== H || mx !== minX) {
-      var old = pile.slice(), n = Math.ceil(w / COL), k = W ? w / W : 1;
+    var box = dock.querySelector('.inbox'), ar = app.getBoundingClientRect(), k = app.clientWidth / (ar.width || 1);
+    var b = box.getBoundingClientRect(), f = dock.querySelector('.fnrow').getBoundingClientRect(), eff = toolsEl.querySelector('.reff');
+    var w = Math.round(b.width * k), l = (b.left - ar.left) * k, g = (b.top - ar.top) * k;
+    var er = eff && eff.offsetWidth ? eff.getBoundingClientRect() : null, mx = er ? (er.right - ar.left) * k + 6 : l + 6;
+    ZT = (f.top - ar.top) * k - 6;
+    if (w !== W) {
+      var old = pile.slice(), n = Math.ceil(w / COL);
       pile = []; for (var i = 0; i < n; i++) pile.push(old.length ? old[Math.min(old.length - 1, Math.floor(i * old.length / n))] : (calm ? DEEP * .8 : 4.5 + Math.random() * 1.8));
-      stacks.forEach(function (s) { s.x *= k; });
-      W = w; H = h; G = h - 4; minX = mx;
-      var d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(w * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, 0);
+      if (W) stacks.forEach(function (s) { s.x = l + (s.x - L) * w / W; });
+    } else if (l !== L && L) stacks.forEach(function (s) { if (!s.air) s.x += l - L; });
+    W = w; L = l; G = g; minX = mx;
+    AW = app.clientWidth; AH = app.clientHeight;
+    /* зона у сугроба живёт внутри нижней панели, поэтому её позиция — от панели */
+    var dr = dock.getBoundingClientRect(), z = dr.width / (dock.offsetWidth || 1);
+    var zs = 'display:block;left:' + (er ? (er.right - dr.left) / z + 6 : (b.left - dr.left) / z + 6) + 'px;top:' + ((f.top - dr.top) / z - 6) + 'px;width:' + Math.max(0, (b.right - dr.left) / z - (er ? (er.right - dr.left) / z + 6 : (b.left - dr.left) / z + 6)) + 'px;height:' + Math.max(0, (b.top - f.top) / z + 6) + 'px';
+    if (zone._s !== zs) { zone._s = zs; zone.style.cssText = zs; }
+    fitGrips();
+  }
+  var view = { t: -1, h: -1, w: -1 };
+  function fitCanvas() {
+    var full = splats.length || (held && held.lifted) || stacks.some(function (s) { return s.air; }), top = 0, bottom = AH;
+    if (!full) {
+      top = ZT - 90; stacks.forEach(function (s) { top = Math.min(top, topOf(s) - 30); });
+      /* шагами по 40, чтобы не пересоздавать холст на каждый пиксель роста */
+      top = Math.max(0, Math.floor(top / 40) * 40); bottom = Math.min(AH, Math.ceil(G + 10));
     }
-    cv.style.cssText = 'display:block;left:' + box.offsetLeft + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px';
-    zone.style.cssText = 'display:block;left:' + (box.offsetLeft + minX) + 'px;top:' + top + 'px;width:' + Math.max(0, w - minX) + 'px;height:' + Math.max(0, h - 4) + 'px';
+    var h = Math.max(1, bottom - top), d = Math.min(1.5, window.devicePixelRatio || 1);
+    if (top !== view.t || h !== view.h || AW !== view.w) {
+      view = { t: top, h: h, w: AW };
+      cv.width = Math.round(AW * d); cv.height = Math.round(h * d); cx.setTransform(d, 0, 0, d, 0, -top * d);
+      cv.style.cssText = 'display:block;top:' + top + 'px;height:' + h + 'px';
+    }
+  }
+  function slashOpen() { var n = dock.querySelector('.slash'); return !!n && n.offsetParent !== null; }
+  /* на всё, что вне зоны у сугроба, — своя «ручка», чтобы не перекрывать чат целиком */
+  function fitGrips() {
+    var busy = slashOpen();
+    zone.style.pointerEvents = busy ? 'none' : '';
+    while (grips.length < stacks.length) { var g = el('div', 'snowzone grip'); listen(g); app.appendChild(g); grips.push(g); }
+    grips.forEach(function (g, i) {
+      var s = stacks[i], keep = held && held.el === g;
+      /* ручку, которую сейчас держат пальцем, не прячем: иначе телефон оборвёт жест */
+      if (!s || s.air) { if (!keep) show(g, ''); return; }
+      var r = Math.max.apply(null, s.p) + 5, up = topOf(s) - 6, low = s.y + s.p[0] + 4;
+      if (!keep && (busy || (up >= ZT && low <= G + 6 && s.x > minX))) { show(g, ''); return; }
+      show(g, 'display:block;left:' + Math.round(s.x - r) + 'px;top:' + Math.round(up) + 'px;width:' + Math.round(r * 2) + 'px;height:' + Math.round(Math.min(low, up >= ZT ? low : Math.max(G, low)) - up) + 'px');
+    });
   }
 
+  function show(g, css) { if (g._s !== css) { g._s = css; g.style.cssText = css || 'display:none'; } }
+
   /* ─── снег ─── */
-  function inPile(x) { return x >= EDGE && x <= W - EDGE; }
-  function depth(x) { return inPile(x) ? pile[Math.max(0, Math.min(pile.length - 1, Math.floor(x / COL)))] || 0 : 0; }
-  function cap(i) { var x = i * COL + 2; return (x < minX - 4 ? 7 : DEEP) * Math.max(0, Math.min(1, (x - EDGE) / 18, (W - EDGE - x) / 18)); }
+  function inPile(x) { return x >= L + EDGE && x <= L + W - EDGE; }
+  function col(x) { return Math.floor((x - L) / COL); }
+  function depth(x) { return inPile(x) ? pile[Math.max(0, Math.min(pile.length - 1, col(x)))] || 0 : 0; }
+  function cap(i) { var x = i * COL + 2; return (L + x < minX - 4 ? 7 : DEEP) * Math.max(0, Math.min(1, (x - EDGE) / 18, (W - EDGE - x) / 18)); }
   function add(x, amount) {
-    var i = Math.floor(x / COL), spread = [[0, .4], [-1, .2], [1, .2], [-2, .1], [2, .1]];
+    var i = col(x), spread = [[0, .4], [-1, .2], [1, .2], [-2, .1], [2, .1]];
     spread.forEach(function (p) { var j = i + p[0]; if (j >= 0 && j < pile.length) pile[j] = Math.max(0, Math.min(cap(j), pile[j] + amount * p[1])); });
   }
   /* забрать снег из-под шара; возвращает площадь взятого */
   function scoop(x, half, most) {
     var got = 0;
-    for (var i = Math.max(0, Math.floor((x - half) / COL)); i <= Math.min(pile.length - 1, Math.floor((x + half) / COL)); i++) {
+    for (var i = Math.max(0, col(x - half)); i <= Math.min(pile.length - 1, col(x + half)); i++) {
       var t = Math.max(0, Math.min(most, pile[i] - .6)); pile[i] -= t; got += t * COL;
     }
     return got;
   }
-  function grow(s, area) { s.p[0] = Math.min(BIG, Math.sqrt(s.p[0] * s.p[0] + area * .42)); }
+  function grow(s, area) { s.p[0] = Math.min(BIG, Math.sqrt(s.p[0] * s.p[0] + area)); }
+  /* катим на dist пикселей: пока под шаром есть хоть немного снега, он растёт; чем глубже снег, тем быстрее */
+  function roll(s, dist) {
+    var snow = Math.max(.4, Math.min(1, depth(s.x) / 4));
+    scoop(s.x, Math.min(14, s.p[0]), dist * .07);
+    grow(s, dist * 1.2 * snow);
+  }
   function ground(s) { return G - s.p[0] - depth(s.x) * .55; }
   /* центры шаров снизу вверх */
   function centers(s) { var out = [s.y]; for (var i = 1; i < s.p.length; i++) out.push(out[i - 1] - (s.p[i - 1] + s.p[i]) * .8); return out; }
-  function clampX(s, x) { return Math.max(minX + s.p[0], Math.min(W - 6 - s.p[0], x)); }
+  function clampX(s, x) { return Math.max(minX + s.p[0], Math.min(L + W - 6 - s.p[0], x)); }
+  function onScreen(s, x) { var r = Math.max.apply(null, s.p); return Math.max(r, Math.min(AW - r, x)); }
+  function topOf(s) { var c = centers(s); return c[c.length - 1] - s.p[s.p.length - 1] * (s.p.length === 3 ? 1.9 : 1); }
   function puff(x, y, n, c) { for (var i = 0; i < n; i++) puffs.push({ x: x, y: y, vx: (Math.random() - .5) * 90, vy: -20 - Math.random() * 70, t: 1, c: c || '#fff' }); }
 
   /* ─── сохранение ─── */
-  function store() { lsSet('wh_snowmen', JSON.stringify(stacks.map(function (s) { return { f: +(s.x / (W || 1)).toFixed(3), p: s.p.map(function (r) { return +r.toFixed(1); }) }; }))); }
+  function store() { lsSet('wh_snowmen', JSON.stringify(stacks.filter(function (s) { return !s.air; }).map(function (s) { return { f: +Math.max(0, Math.min(1, (s.x - L) / (W || 1))).toFixed(3), p: s.p.map(function (r) { return +r.toFixed(1); }) }; }))); }
   function restore() {
     loaded = true;
     try {
       JSON.parse(lsGet('wh_snowmen', '[]')).slice(0, MANY).forEach(function (o) {
         var p = (o.p || []).slice(0, 3).map(function (r) { return Math.max(4, Math.min(BIG, +r || 4)); });
-        if (p.length) { var s = { x: 0, y: 0, vy: 0, p: p, a: 0, wob: 0 }; s.x = clampX(s, (+o.f || .5) * W); s.y = ground(s); stacks.push(s); }
+        if (p.length) { var s = make(0, p[0]); s.p = p; s.x = clampX(s, L + (+o.f || .5) * W); s.y = ground(s); stacks.push(s); }
       });
     } catch (e) { }
   }
 
   /* ─── палец ─── */
-  function point(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / (r.width || 1), y: (e.clientY - r.top) * H / (r.height || 1) }; }
+  function point(e) { var r = app.getBoundingClientRect(), k = app.clientWidth / (r.width || 1); return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; }
   function hit(q) {
     for (var i = stacks.length - 1; i >= 0; i--) {
       var s = stacks[i], c = centers(s);
@@ -12661,53 +12733,130 @@ function tzChips(box) {
     }
     return null;
   }
-  zone.addEventListener('pointerdown', function (e) {
+  function listen(n) { n.addEventListener('pointerdown', down); n.addEventListener('pointermove', move); n.addEventListener('pointerup', release); n.addEventListener('pointercancel', release); }
+  listen(zone);
+  function down(e) {
     e.preventDefault(); if (held) return;
     var q = point(e), s = hit(q), fresh = false;
-    if (s && s === tap.s && performance.now() - tap.t < 350) { crumble(s); tap.s = null; return; }
+    if (s && !s.air && s === tap.s && performance.now() - tap.t < 350) { crumble(s); tap.s = null; return; }
     if (!s) {
-      if (q.y < G - 34 || stacks.length >= MANY) return;
-      if (depth(q.x) < 1.2) { puff(q.x, G - 4, 4); return; }
-      s = { x: q.x, y: 0, vy: 0, p: [4], a: 0, wob: 0 }; s.x = clampX(s, q.x); grow(s, scoop(s.x, 8, 3)); s.y = ground(s); stacks.push(s); fresh = true; puff(s.x, G - 6, 5); vib(8);
+      if (e.currentTarget !== zone || q.y < G - 34 || stacks.length >= MANY) return;
+      s = make(q.x, 6); s.x = clampX(s, q.x); grow(s, scoop(s.x, 8, 3) * .42); s.y = ground(s); stacks.push(s); fresh = true; puff(s.x, G - 6, 5); vib(8);
     }
+    /* пойманный на лету шар тоже берётся */
+    s.air = false; s.vx = s.vy = 0;
     stacks.splice(stacks.indexOf(s), 1); stacks.push(s);
-    held = { s: s, id: e.pointerId, dx: s.x - q.x, dy: fresh ? 0 : s.y - q.y, sx: q.x, sy: q.y, moved: false, t: performance.now(), fresh: fresh, lifted: false, px: q.x, py: q.y };
-    try { zone.setPointerCapture(e.pointerId); } catch (err) { }
-  });
-  zone.addEventListener('pointermove', function (e) {
+    held = { s: s, id: e.pointerId, dx: s.x - q.x, dy: fresh ? 0 : s.y - q.y, sx: q.x, sy: q.y, moved: false, t: performance.now(), fresh: fresh, lifted: false, el: e.currentTarget, path: [] };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { }
+    track(q);
+  }
+  function make(x, r) { return { x: x, y: 0, vx: 0, vy: 0, p: [r], a: 0, wob: 0, air: false, thrown: false }; }
+  /* последние точки пальца — по ним считается скорость броска */
+  function track(q) { var t = performance.now(), p = held.path; p.push({ x: q.x, y: q.y, t: t }); while (p.length > 2 && t - p[0].t > 110) p.shift(); }
+  function move(e) {
     if (!held || e.pointerId !== held.id) return;
     var q = point(e), s = held.s;
+    track(q);
     if (Math.abs(q.x - held.sx) + Math.abs(q.y - held.sy) > 5) held.moved = true;
-    held.px = q.x; held.py = q.y; if (!held.moved) return;
-    var x = clampX(s, q.x + held.dx), step = x - s.x;
-    /* палец у снега — шар катится и растёт, палец выше — шар в руке */
-    held.lifted = q.y < G - 30;
+    if (!held.moved) return;
+    /* палец у снега — шар катится и растёт, увели палец вверх — шар в руке и летает по всему экрану */
+    held.lifted = q.y < G - 30 && (held.sy - q.y > 28 || q.y < G - s.p[0] * 2 - 6) || q.y > G + 30;
+    var x = held.lifted ? onScreen(s, q.x + held.dx) : clampX(s, q.x + held.dx), step = x - s.x;
     s.x = x; s.a += step / s.p[0];
-    if (held.lifted) { var h = s.y - centers(s)[s.p.length - 1] + s.p[s.p.length - 1]; s.y = Math.max(Math.min(h + 1, ground(s)), Math.min(ground(s), q.y + Math.min(0, held.dy))); }
-    else { if (s.p.length === 1 && step) grow(s, scoop(s.x, 6, Math.abs(step) * .55)); s.y = ground(s); }
-  });
+    if (held.lifted) s.y = Math.max(s.p[0], Math.min(ground(s), q.y + Math.min(0, held.dy)));
+    else { if (s.p.length === 1 && step) { roll(s, Math.abs(step)); s.x = clampX(s, s.x); } s.y = ground(s); }
+    fitGrips();
+  }
   function release(e) {
     if (!held || e.pointerId !== held.id) return;
-    var h = held, s = h.s; held = null; s.vy = 0;
-    if (!h.moved && !h.fresh && performance.now() - h.t < 300) { tap = { t: performance.now(), s: s }; s.wob = 1; return; }
-    if (h.fresh && s.p[0] < 5) { crumble(s); return; }
-    var other = stacks.filter(function (o) { return o !== s && Math.abs(o.x - s.x) < (o.p[0] + s.p[0]) * .85; }).sort(function (a, b) { return Math.abs(a.x - s.x) - Math.abs(b.x - s.x); })[0];
-    if (other && h.lifted && other.p.length + s.p.length <= 3) {
-      var p = other.p.concat(s.p).sort(function (a, b) { return b - a; });
-      /* голове нужно место для лица, а всему снеговику — поместиться по высоте */
-      if (p[1]) p[1] = Math.max(6, Math.min(12.5, p[1])); if (p[2]) p[2] = Math.max(6, Math.min(9, p[2]));
-      other.p = p; other.y = ground(other); other.wob = 1;
-      stacks.splice(stacks.indexOf(s), 1);
-      var c = centers(other);
-      puff(other.x, c[c.length - 1], p.length === 3 ? 22 : 8); if (p.length === 3) { puff(other.x, c[1], 8, '#8ec3ff'); vib([20, 40, 30]); } else vib(15);
-    } else if (other) {
-      var dir = s.x < other.x ? -1 : 1, gap = (other.p[0] + s.p[0]) * .9, nx = clampX(s, other.x + dir * gap);
-      if (Math.abs(nx - other.x) < gap * .8) nx = clampX(s, other.x - dir * gap);
-      s.x = nx;
+    var h = held, s = h.s; held = null;
+    if (!h.moved) {
+      if (h.fresh) crumble(s); else if (performance.now() - h.t < 300) { tap = { t: performance.now(), s: s }; s.wob = 1; }
+      return;
     }
+    var now = performance.now(), p = h.path, a = p[0], b = p[p.length - 1], dt = a && b ? (b.t - a.t) / 1000 : 0, vx = 0, vy = 0;
+    /* если перед отпусканием палец замер, это не бросок */
+    if (e.type === 'pointerup' && dt > .008 && now - b.t < 90) { vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt; }
+    var v = Math.hypot(vx, vy);
+    if (v > FLING && (h.lifted || vy < -FLING * .6)) {
+      var k = Math.min(1, 2100 / v);
+      s.vx = vx * k; s.vy = vy * k; s.air = true; s.thrown = true; threw = true; vib(12);
+    } else if (h.lifted) { s.vx = 0; s.vy = 0; s.air = true; s.thrown = false; }
+    else aside(s);
+    fitGrips(); store();
+  }
+  /* два шара не стоят друг в друге — раздвигаем */
+  function aside(s) {
+    var o = stacks.filter(function (o) { return o !== s && !o.air && Math.abs(o.x - s.x) < (o.p[0] + s.p[0]) * .85; })[0];
+    if (!o) return;
+    var dir = s.x < o.x ? -1 : 1, gap = (o.p[0] + s.p[0]) * .9, nx = clampX(s, o.x + dir * gap);
+    if (Math.abs(nx - o.x) < gap * .8) nx = clampX(s, o.x - dir * gap);
+    s.x = nx;
+  }
+  function join(base, s) {
+    var p = base.p.concat(s.p).sort(function (a, b) { return b - a; });
+    /* голове нужно место для лица, а всему снеговику — поместиться по высоте */
+    if (p[1]) p[1] = Math.max(6, Math.min(p[1], p[0] * .68, 23)); if (p[2]) p[2] = Math.max(6, Math.min(p[2], p[1] * .72, 16));
+    base.p = p; base.y = ground(base); base.wob = 1;
+    stacks.splice(stacks.indexOf(s), 1);
+    var c = centers(base);
+    puff(base.x, c[c.length - 1], p.length === 3 ? 22 : 8); if (p.length === 3) { puff(base.x, c[1], 8, '#8ec3ff'); vib([20, 40, 30]); } else vib(15);
     store();
   }
-  zone.addEventListener('pointerup', release); zone.addEventListener('pointercancel', release);
+  /* шлепок о «стекло»: пятно медленно сползает и тает */
+  function splat(x, y, r) {
+    r = Math.max(15, r);
+    var bits = [];
+    for (var i = 0, n = 10 + Math.round(r / 3); i < n; i++) { var a = Math.random() * 6.3, d = Math.pow(Math.random(), .7) * r * 1.5; bits.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, r: r * (.12 + Math.random() * .26) * (1.6 - d / (r * 1.5)) }); }
+    splats.push({ x: Math.max(4, Math.min(AW - 4, x)), y: Math.max(4, Math.min(AH - 4, y)), r: r, bits: bits, t: 1 });
+    if (splats.length > 12) splats.shift();
+    puff(x, y, Math.min(30, 8 + r)); vib(Math.min(60, 15 + r));
+  }
+  function smash(s, x, y) {
+    var i = stacks.indexOf(s); if (i < 0) return; stacks.splice(i, 1);
+    splat(x, y, s.p.reduce(function (a, r) { return a + r; }, 0) * (s.p.length > 1 ? .7 : 1)); store();
+  }
+  /* что-то прилетело в стоящий шар или снеговика */
+  function strike(s, o, c, y) {
+    var n = o.p.length, speed = Math.hypot(s.vx, s.vy), dir = s.vx < 0 ? -1 : 1;
+    if (n > 1) {
+      /* сбиваем верхний шар */
+      var top = make(o.x, o.p.pop()); top.y = c[n - 1]; top.air = true; top.thrown = true; top.vx = dir * Math.max(160, speed * .35); top.vy = -260; stacks.push(top);
+      o.wob = 1;
+    } else if (s.p[0] >= o.p[0] * .8) { stacks.splice(stacks.indexOf(o), 1); splat(o.x, y, o.p[0]); }
+    else { o.wob = 1; o.x = clampX(o, o.x + dir * 14); }
+    smash(s, s.x, y);
+  }
+  function fly(s, dt) {
+    var steps = Math.max(1, Math.ceil(Math.hypot(s.vx, s.vy) * dt / 8)), h = dt / steps, r = Math.max.apply(null, s.p);
+    for (var k = 0; k < steps; k++) {
+      s.vy += 1100 * h; s.x += s.vx * h; s.y += s.vy * h; s.a += s.vx * h / s.p[0];
+      /* стены и потолок */
+      var wall = s.x < r ? r : s.x > AW - r ? AW - r : null;
+      if (wall !== null) { if (s.thrown && Math.abs(s.vx) > 320) return smash(s, wall < AW / 2 ? r * .7 : AW - r * .7, s.y); s.x = wall; s.vx *= -.5; }
+      if (topOf(s) < 0 && s.vy < 0) { if (s.thrown && s.vy < -320) return smash(s, s.x, r * .8); s.y -= topOf(s); s.vy *= -.35; }
+      /* другие шары */
+      for (var i = 0; i < stacks.length; i++) {
+        var o = stacks[i]; if (o === s || o.air || (held && held.s === o)) continue;
+        var c = centers(o);
+        if (s.thrown && Math.hypot(s.vx, s.vy) > FLING * .8) {
+          for (var j = 0; j < o.p.length; j++) if (Math.hypot(s.x - o.x, s.y - c[j]) < (s.p[0] + o.p[j]) * .85) return strike(s, o, c, c[j]);
+        } else if (s.vy > 0 && o.p.length + s.p.length <= 3 && Math.abs(s.x - o.x) < (o.p[0] + s.p[0]) * .8) {
+          var top = c[c.length - 1] - o.p[o.p.length - 1];
+          if (s.y + s.p[0] >= top && s.y < c[c.length - 1]) return join(o, s);
+        }
+      }
+      /* пол */
+      var g = ground(s);
+      if (s.vy > 0 && s.y >= g) {
+        if (s.thrown && s.vy > HARD) return smash(s, s.x, G - 4);
+        s.y = g;
+        if (s.vy > 170) { puff(s.x, g + s.p[0], 4); s.vy *= -.28; s.vx *= .55; }
+        else { s.air = false; s.thrown = false; s.vy = 0; s.vx = 0; aside(s); store(); return; }
+      }
+    }
+    s.vx *= 1 - dt * .25;
+  }
   function crumble(s) {
     var i = stacks.indexOf(s); if (i < 0) return; stacks.splice(i, 1);
     centers(s).forEach(function (y, k) { puff(s.x, y, 10); for (var j = 0; j < 6; j++) add(s.x + (Math.random() - .5) * s.p[k] * 3, s.p[k] * s.p[k] * .09); });
@@ -12720,69 +12869,88 @@ function tzChips(box) {
     g.addColorStop(0, '#ffffff'); g.addColorStop(.65, '#e8f4ff'); g.addColorStop(1, '#a9cbe9');
     cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, 6.3); cx.fill();
     cx.fillStyle = 'rgba(120,165,205,.45)';
-    for (var i = 0; i < 3; i++) { var b = a + i * 2.1, d = r * (.45 + i * .14); cx.beginPath(); cx.arc(x + Math.cos(b) * d, y + Math.sin(b) * d, Math.max(.6, r * .09), 0, 6.3); cx.fill(); }
+    for (var i = 0, n = 3 + Math.floor(r / 6); i < n; i++) { var b = a + i * 2.1, d = r * (.3 + (i % 4) * .17); cx.beginPath(); cx.arc(x + Math.cos(b) * d, y + Math.sin(b) * d, Math.max(.6, r * .07), 0, 6.3); cx.fill(); }
   }
   function line(c, w, pts) { cx.strokeStyle = c; cx.lineWidth = w; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) cx.lineTo(pts[i], pts[i + 1]); cx.stroke(); }
   function dot(x, y, r, c) { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, r, 0, 6.3); cx.fill(); }
   function stack(s) {
     cx.save();
-    if (s.wob > 0) { cx.translate(s.x, G); cx.rotate(Math.sin(s.wob * 18) * .09 * s.wob); cx.translate(-s.x, -G); }
+    if (s.wob > 0) { var foot = s.y + s.p[0]; cx.translate(s.x, foot); cx.rotate(Math.sin(s.wob * 18) * .09 * s.wob); cx.translate(-s.x, -foot); }
     var c = centers(s), x = s.x, man = s.p.length === 3;
-    if (man) { var m = c[1], r = s.p[1]; line('#8a5a36', 1.8, [x - r * .8, m, x - r - 8, m - 7, x - r - 13, m - 6]); line('#8a5a36', 1.4, [x - r - 8, m - 7, x - r - 9, m - 12]); line('#8a5a36', 1.8, [x + r * .8, m, x + r + 8, m - 7, x + r + 13, m - 6]); line('#8a5a36', 1.4, [x + r + 8, m - 7, x + r + 9, m - 12]); }
+    if (man) {
+      var m = c[1], r = s.p[1], q = Math.max(.9, r / 10);
+      [-1, 1].forEach(function (d) {
+        line('#8a5a36', 1.8 * q, [x + d * r * .8, m, x + d * (r + 8 * q), m - 7 * q, x + d * (r + 13 * q), m - 6 * q]);
+        line('#8a5a36', 1.4 * q, [x + d * (r + 8 * q), m - 7 * q, x + d * (r + 9 * q), m - 12 * q]);
+      });
+    }
     for (var i = 0; i < s.p.length; i++) ball(x, c[i], s.p[i], man ? i : s.a + i);
     if (man) {
       var y = c[2], k = s.p[2], mr = s.p[1];
       dot(x - k * .36, y - k * .2, Math.max(1, k * .13), '#161a20'); dot(x + k * .36, y - k * .2, Math.max(1, k * .13), '#161a20');
       cx.fillStyle = '#ff8a1f'; cx.beginPath(); cx.moveTo(x, y - k * .05); cx.lineTo(x + k * 1.05, y + k * .2); cx.lineTo(x, y + k * .32); cx.fill();
-      for (var d = -2; d <= 2; d++) dot(x + d * k * .17, y + k * (.62 - Math.abs(d) * .07), .7, '#161a20');
-      line('#e5383b', 3, [x - k * .8, y + k * .9, x, y + k * 1.05, x + k * .8, y + k * .9]); line('#e5383b', 3, [x - k * .45, y + k, x - k * .7, y + k + 8]);
-      dot(x, c[1] + mr * .05, 1.3, '#161a20'); dot(x, c[1] + mr * .45, 1.3, '#161a20');
-      cx.fillStyle = '#22252c'; cx.fillRect(x - k * .95, y - k - 1, k * 1.9, 2.6); cx.fillRect(x - k * .62, y - k - 8, k * 1.24, 8); cx.fillStyle = '#e5383b'; cx.fillRect(x - k * .62, y - k - 3.4, k * 1.24, 2.4);
+      for (var d = -2; d <= 2; d++) dot(x + d * k * .17, y + k * (.62 - Math.abs(d) * .07), Math.max(.7, k * .08), '#161a20');
+      var sw = Math.max(3, k * .32); line('#e5383b', sw, [x - k * .8, y + k * .9, x, y + k * 1.05, x + k * .8, y + k * .9]); line('#e5383b', sw, [x - k * .45, y + k, x - k * .7, y + k * 1.9]);
+      dot(x, c[1] + mr * .05, Math.max(1.3, mr * .11), '#161a20'); dot(x, c[1] + mr * .45, Math.max(1.3, mr * .11), '#161a20');
+      cx.fillStyle = '#22252c'; cx.fillRect(x - k * .95, y - k - 1, k * 1.9, Math.max(2.6, k * .24)); cx.fillRect(x - k * .62, y - k * 1.85, k * 1.24, k * .9); cx.fillStyle = '#e5383b'; cx.fillRect(x - k * .62, y - k * 1.32, k * 1.24, Math.max(2.4, k * .24));
     }
     cx.restore();
   }
   function draw(now) {
-    cx.clearRect(0, 0, W, H);
+    fitCanvas(); cx.clearRect(0, view.t, AW, view.h);
     var g = cx.createLinearGradient(0, G - DEEP, 0, G + 4); g.addColorStop(0, '#fff'); g.addColorStop(1, '#bcd8f2');
-    cx.fillStyle = g; cx.beginPath(); cx.moveTo(EDGE - 4, G + 3);
-    for (var i = 0; i < pile.length; i++) { var x = i * COL + 2; if (x < EDGE || x > W - EDGE) continue; var v = ((pile[i - 1] || 0) + pile[i] * 2 + (pile[i + 1] || 0)) / 4; cx.lineTo(x, G - v + (v < .8 ? 1.5 : 0)); }
-    cx.lineTo(W - EDGE + 4, G + 3); cx.quadraticCurveTo(W / 2, G + 5, EDGE - 4, G + 3); cx.fill();
-    cx.fillStyle = '#fff'; flakes.forEach(function (f) { cx.globalAlpha = .9; cx.beginPath(); cx.arc(f.x, f.y, f.r, 0, 6.3); cx.fill(); });
+    cx.fillStyle = g; cx.beginPath(); cx.moveTo(L + EDGE - 4, G + 3);
+    for (var i = 0; i < pile.length; i++) { var x = L + i * COL + 2; if (!inPile(x)) continue; var v = ((pile[i - 1] || 0) + pile[i] * 2 + (pile[i + 1] || 0)) / 4; cx.lineTo(x, G - v + (v < .8 ? 1.5 : 0)); }
+    cx.lineTo(L + W - EDGE + 4, G + 3); cx.quadraticCurveTo(L + W / 2, G + 5, L + EDGE - 4, G + 3); cx.fill();
+    cx.fillStyle = '#fff'; cx.globalAlpha = .9; cx.beginPath(); flakes.forEach(function (f) { cx.moveTo(f.x + f.r, f.y); cx.arc(f.x, f.y, f.r, 0, 6.3); }); cx.fill();
+    cx.globalAlpha = 1;
+    splats.forEach(function (p) {
+      cx.globalAlpha = Math.min(.92, p.t * 2.2); cx.fillStyle = '#eef7ff';
+      p.bits.forEach(function (b) { cx.beginPath(); cx.arc(p.x + b.x, p.y + b.y, b.r, 0, 6.3); cx.fill(); });
+      cx.beginPath(); cx.arc(p.x, p.y, p.r * .7, 0, 6.3); cx.fill();
+    });
     cx.globalAlpha = 1;
     stacks.forEach(stack);
     puffs.forEach(function (p) { cx.globalAlpha = Math.max(0, p.t); cx.fillStyle = p.c; cx.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4); }); cx.globalAlpha = 1;
     var built = stacks.some(function (s) { return s.p.length > 1; });
-    if (!built && !held) {
-      cx.font = '11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(200,225,255,.7)';
-      cx.fillText(!stacks.length ? 'Веди пальцем по снегу — слепишь шар' : 'Подними шар на другой — будет снеговик', (minX + W) / 2, 13, W - minX - 8);
+    if (!held && (!stacks.length || !built)) {
+      var text = !stacks.length ? (threw ? '' : 'Веди пальцем по снегу — слепишь шар') : !threw ? 'Швырни шар — хоть по всему экрану' : 'Подними шар на другой — будет снеговик';
+      cx.font = '11px system-ui,sans-serif'; cx.textAlign = 'center'; cx.fillStyle = 'rgba(200,225,255,.75)';
+      if (text) cx.fillText(text, (minX + L + W) / 2, ZT + 13, L + W - minX - 8);
     }
   }
   function step(now) {
     raf = 0; if (!on) return;
     raf = requestAnimationFrame(step);
-    if (last && now - last < 31) return;
-    var dt = last ? Math.min(.06, (now - last) / 1000) : .03; last = now;
+    /* пока что-то летит или в руке — рисуем каждый кадр, в покое бережём батарею */
+    var fast = !!held || splats.length > 0 || stacks.some(function (s) { return s.air; });
+    if (last && (fast ? now - last < 14 : !due(now, last, cfg.eco ? 100 : 50))) return;
+    var dt = last ? Math.min(.1, (now - last) / 1000) : .03; last = now;
     if (!calm) {
-      if (flakes.length < 26 && Math.random() < dt * 22) flakes.push({ x: EDGE + Math.random() * (W - EDGE * 2), y: -3, v: 28 + Math.random() * 30, r: .9 + Math.random() * 1.3, p: Math.random() * 6 });
+      if (flakes.length < 26 && Math.random() < dt * 14) flakes.push({ x: L + EDGE + Math.random() * (W - EDGE * 2), y: ZT - 90, v: 28 + Math.random() * 30, r: .9 + Math.random() * 1.3, p: Math.random() * 6 });
       flakes = flakes.filter(function (f) {
         f.y += f.v * dt; f.x += Math.sin(now / 700 + f.p) * 10 * dt;
-        if (f.y >= G - depth(f.x)) { if (inPile(f.x)) add(f.x, 1.5 + f.r * .5); return false; }
+        if (f.y >= G - depth(f.x)) { if (inPile(f.x)) add(f.x, 3.6 + f.r); return false; }
         return true;
       });
     } else for (var i = 0; i < pile.length; i++) pile[i] = Math.min(cap(i), pile[i] + dt * .5);
-    stacks.forEach(function (s) {
+    stacks.slice().forEach(function (s) {
+      if (stacks.indexOf(s) < 0) return;
       s.wob = Math.max(0, s.wob - dt * 1.4);
       if (held && held.s === s) {
         /* держим на месте у снега — шар потихоньку набирает */
-        if (!held.lifted && s.p.length === 1) { grow(s, scoop(s.x, 7, dt * 2.2)); s.y = ground(s); }
+        if (!held.lifted && s.p.length === 1) { grow(s, scoop(s.x, 7, dt * 2.2) * .42); s.x = clampX(s, s.x); s.y = ground(s); }
         return;
       }
+      if (s.air) return fly(s, dt);
+      /* упавший в стороне шар сам скатывается на сугроб и не мешает кнопкам */
+      var want = clampX(s, s.x); if (want !== s.x) { var m = Math.sign(want - s.x) * Math.min(Math.abs(want - s.x), dt * 260); s.x += m; s.a += m / s.p[0]; }
       var t = ground(s);
-      if (s.y < t) { s.vy += 420 * dt; s.y += s.vy * dt; if (s.y >= t) { s.y = t; if (s.vy > 90) puff(s.x, t + s.p[0], 4); s.vy = 0; } }
-      else s.y = t;
+      if (s.y < t - 2) { s.air = true; s.thrown = false; } else s.y = t;
     });
+    splats = splats.filter(function (p) { p.t -= dt * .22; p.y += dt * 9 * (1.3 - p.t); return p.t > 0; });
     puffs = puffs.filter(function (p) { p.t -= dt * 1.5; p.vy += 190 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t > 0; });
-    draw(now);
+    fitGrips(); draw(now);
   }
   function sync() {
     var want = active();
@@ -12791,25 +12959,51 @@ function tzChips(box) {
       if (!loaded) restore();
       if (!on) { on = true; last = 0; raf = requestAnimationFrame(step); }
     } else if (on) {
-      on = false; cancelAnimationFrame(raf); raf = 0; held = null; flakes = []; puffs = [];
-      cv.style.display = zone.style.display = 'none'; app.classList.remove('snowplay');
+      on = false; cancelAnimationFrame(raf); raf = 0; held = null; flakes = []; puffs = []; splats = [];
+      stacks.forEach(function (s) { if (s.air) { s.air = false; s.thrown = false; s.x = clampX(s, s.x); s.y = ground(s); } });
+      cv.style.display = zone.style.display = 'none'; view.t = -1; zone._s = ''; grips.forEach(function (g) { g._s = null; }); grips.forEach(function (g) { g.style.display = 'none'; }); app.classList.remove('snowplay');
     }
   }
   setInterval(sync, 300);
+  function remeasure() { if (on) requestAnimationFrame(function () { if (on) layout(); }); }
+  window.addEventListener('resize', remeasure); inp.addEventListener('input', remeasure);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', remeasure);
   var baseUI = updateUI;
   updateUI = function () { baseUI.apply(this, arguments); sync(); };
   dock.addEventListener('click', function () { setTimeout(sync, 0); });
   /* для проверки */
-  window.__snowPlay = function () { return { on: on, W: W, H: H, G: G, minX: minX, snow: pile.reduce(function (a, b) { return a + b; }, 0), stacks: stacks.map(function (s) { return { x: s.x, y: s.y, p: s.p.slice() }; }) }; };
+  window.__snowPlay = function () { return { on: on, L: L, W: W, AW: AW, AH: AH, ZT: ZT, splats: splats.length, G: G, minX: minX, snow: pile.reduce(function (a, b) { return a + b; }, 0), stacks: stacks.map(function (s) { return { x: s.x, y: s.y, p: s.p.slice(), air: s.air }; }) }; };
 
   var css = el('style');
   css.textContent =
-    '.snowcv,.snowzone{position:absolute;display:none}.snowcv{pointer-events:none;z-index:2}' +
+    '.snowcv,.snowzone{position:absolute;display:none}.snowcv{pointer-events:none;z-index:14;left:0;width:100%}' +
     '.snowzone{z-index:3;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.snowzone:active{cursor:grabbing}' +
+    '.snowzone.grip{z-index:13;border-radius:40%}' +
     '.app.snowplay .snowcap{display:none!important}';
   document.head.appendChild(css);
 })();
 /* ═════════ конец ADDON 23 ═════════ */
+/* ═════════ ADDON 24: оптимизация ═════════ */
+(function () {
+  var css = el('style');
+  css.textContent = '.app .transcript>.msg{contain-intrinsic-size:auto 300px}.app .transcript:not(.nocv)>.msg:nth-last-child(n+9){content-visibility:auto}' +
+    '.app .bub,.app .think,.app .inbox,.app .typebar,.app .tobot,.app .scrim,.scrim{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.app .tbt::after{animation-timing-function:steps(3,end)}';
+  css.textContent +=
+    '.app .garland i,.app .blink::after,.app .ntcolon{animation:none!important;will-change:auto}' +
+    '.app .garland.s0 i:nth-of-type(4n+1),.app .garland.s1 i:nth-of-type(4n+2),.app .garland.s2 i:nth-of-type(4n+3),.app .garland.s3 i:nth-of-type(4n){opacity:.28;box-shadow:none}' +
+    '.app.bk .blink::after{opacity:0}.app.bk2 .ntcolon{opacity:.15}' +
+    '.typebar:not(.show) .tbt::after{animation:none!important}';
+  document.head.appendChild(css);
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var n = 0;
+  setInterval(function () {
+    if (document.hidden) return;
+    n++;
+    app.classList.toggle('bk', n % 2 === 1); app.classList.toggle('bk2', n % 4 > 1);
+    var g = app.querySelector('.garland'); if (!cfg.eco && g && g.style.display !== 'none') g.className = 'garland s' + (n % 4);
+  }, 500);
+})();
+/* ═════════ конец ADDON 24 ═════════ */
 document.addEventListener('visibilitychange', function () { if (document.hidden) { saveNow(); saveP2P(); } });
 window.addEventListener('pagehide', function () { saveNow(); saveP2P(); });
 $('importIn').accept = 'application/json,.json';
